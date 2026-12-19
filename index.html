@@ -52,7 +52,7 @@ button { font-family:inherit; cursor:pointer;}
 .btn-endturn:disabled { opacity:.4;}
 
 /* ===== 地圖 ===== */
-#map-wrap { background:#0D0B16; border:2px solid #57507A; border-radius:16px; padding:3px;}
+#map-wrap { background:#0D0B16; border:2px solid #57507A; border-radius:16px; padding:3px; position:relative;}
 #map { display:grid; gap:2px;}
 .tile { position:relative; border-radius:5px; aspect-ratio:1/1; overflow:visible;}
 .tile .terr { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:15px;}
@@ -144,6 +144,19 @@ button { font-family:inherit; cursor:pointer;}
 .result-title { text-align:center; font-size:24px; font-weight:900; color:#F5D67B; margin-bottom:8px;}
 .result-body { text-align:center; font-size:14px; line-height:1.8; color:#E7E2F7; white-space:pre-line;}
 #toast { position:fixed; left:50%; bottom:26px; transform:translateX(-50%); z-index:80; background:rgba(20,16,36,.95); border:1.5px solid #8A7433; color:#FFF3C4; font-size:13.5px; font-weight:800; padding:10px 18px; border-radius:999px; box-shadow:0 10px 26px rgba(0,0,0,.55); max-width:92vw; text-align:center;}
+
+  /* ===== 技能動畫（棋盤中央） ===== */
+  #skill-fx { position:absolute; left:50%; top:50%; width:230px; height:230px; transform:translate(-50%,-54%); z-index:45; pointer-events:none; display:flex; align-items:center; justify-content:center; }
+  .sfx-glow { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle, var(--sfx-c, #F5D67B) 0%, transparent 62%); opacity:.55; animation:sfxGlow .95s ease-out forwards; }
+  #sfx-sprite { height:168px; max-width:215px; object-fit:contain; filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)); animation:sfxIn .95s ease forwards; position:relative; z-index:2; }
+  #sfx-name { position:absolute; left:50%; bottom:-4px; transform:translateX(-50%); white-space:nowrap; z-index:3; background:rgba(16,12,30,.93); border:1.5px solid #C9962E; color:#FFE9A8; font-weight:900; font-size:15px; letter-spacing:.06em; padding:6px 14px; border-radius:999px; box-shadow:0 8px 20px rgba(0,0,0,.5); animation:sfxName .95s ease forwards; }
+  #sfx-parts span { position:absolute; left:50%; top:42%; font-size:26px; z-index:1; animation:sfxPart .8s ease-out forwards; }
+  @keyframes sfxIn { 0% { opacity:0; transform:scale(.4) translateY(16px);} 25% { opacity:1; transform:scale(1.12) translateY(0);} 45% { transform:scale(1) translateX(0);} 62% { transform:scale(1.07) translateX(var(--sfx-lunge, 10px));} 100% { opacity:1; transform:scale(1) translateX(0);} }
+  @keyframes sfxGlow { 0% { opacity:0; transform:scale(.5);} 30% { opacity:.6;} 100% { opacity:0; transform:scale(1.3);} }
+  @keyframes sfxName { 0% { opacity:0; transform:translate(-50%,8px);} 25% { opacity:1; transform:translate(-50%,0);} 85% { opacity:1;} 100% { opacity:0;} }
+  @keyframes sfxPart { 0% { opacity:0; transform:translate(0,0) scale(.5);} 25% { opacity:1;} 100% { opacity:0; transform:translate(var(--dx), var(--dy)) scale(1.3);} }
+  #map-wrap.sfx-shake { animation:sfxShake .32s ease; }
+  @keyframes sfxShake { 0%,100% { transform:translate(0,0);} 25% { transform:translate(3px,-2px);} 55% { transform:translate(-3px,2px);} 80% { transform:translate(2px,1px);} }
 </style>
 </head>
 <body>
@@ -174,7 +187,7 @@ button { font-family:inherit; cursor:pointer;}
 <button class="top-btn" onclick="restartStage()">↩ 重開本關</button>
 <button class="top-btn" onclick="backToTitle()">標題</button>
 </div>
-<div id="map-wrap"><div id="map"></div></div>
+<div id="map-wrap"><div id="map"></div><div id="skill-fx" class="hidden"><div class="sfx-glow"></div><img id="sfx-sprite" alt=""><div id="sfx-parts"></div><div id="sfx-name"></div></div></div>
 <div id="unit-panel"><div class="panel-hint">點選一位我方仙人開始行動<br>（藍格＝可移動・紅格＝可攻擊）</div></div>
 <div id="action-menu" class="hidden">
 <button id="act-attack" onclick="chooseAttack()">⚔️ 攻擊</button>
@@ -677,7 +690,29 @@ await sleep(650);
 }
 async function closeBattleScene(delay) { await sleep(delay || 500); $('battle-overlay').classList.add('hidden');}
 
+const SKILL_FX = { '太極符印':{e:'🟣',c:'#A855F7'}, '命之吐息':{e:'💚',c:'#4ADE80'}, '火尖槍・乾坤圈':{e:'🔥',c:'#F97316'}, '哮天犬襲擊':{e:'💨',c:'#93C5FD'}, '莫邪宝劍':{e:'⚔️',c:'#FACC15'}, '風雷轟擊':{e:'⚡',c:'#FDE047'}, '捆仙繩':{e:'🪢',c:'#D6A05A'}, '降魔杵':{e:'💥',c:'#FB923C'}, '開天珠':{e:'🔮',c:'#C084FC'}, '雌雄双鞭・雷撃':{e:'⚡',c:'#FDE047'}, '定海珠連撃':{e:'🔵',c:'#60A5FA'}, '魅惑妖香':{e:'🌸',c:'#F9A8D4'} };
+async function playSkillFx(caster, target, sk) {
+if (!sk) return;
+if (!G._fxLog) G._fxLog = [];
+G._fxLog.push(sk.name);
+const fx = SKILL_FX[sk.name] || { e:'✨', c:'#F5D67B'};
+const box = $('skill-fx'); if (!box) return;
+const img = $('sfx-sprite');
+img.src = SPRITES[caster.cid] || caster.img || '';
+const dir = target && target.x < caster.x? -1: 1;
+box.style.setProperty('--sfx-c', fx.c);
+img.style.setProperty('--sfx-lunge', (dir * 14) + 'px');
+$('sfx-name').textContent = caster.name + '「' + sk.name + '」';
+const parts = $('sfx-parts'); parts.innerHTML = '';
+[[-70,-46],[0,-64],[70,-46],[-88,6],[88,6],[0,44]].forEach(([dx, dy], i) => { const sp = document.createElement('span'); sp.textContent = fx.e; sp.style.setProperty('--dx', dx + 'px'); sp.style.setProperty('--dy', dy + 'px'); sp.style.animationDelay = (i * 0.05) + 's'; parts.appendChild(sp);});
+box.classList.remove('hidden');
+if (sk.type!== 'heal') { const mw = $('map-wrap'); mw.classList.remove('sfx-shake'); void mw.offsetWidth; mw.classList.add('sfx-shake');}
+await sleep(950);
+box.classList.add('hidden');
+}
+
 async function strike(att, def, mult, label) {
+if (label && label.indexOf('宝貝') === 0 && att.skill) await playSkillFx(att, def, att.skill);
 const dmg = calcDamage(att, def, mult);
 def.hp = Math.max(0, def.hp - dmg);
 floatText(def, '-' + dmg, '');
@@ -737,11 +772,13 @@ if (sk.type === 'heal') {
 const amt = sk.power + u.lv;
 target.hp = Math.min(target.maxhp, target.hp + amt);
 floatText(target, '+' + amt, 'heal');
+await playSkillFx(u, target, sk);
 await battleScene(u, target, `${u.name} 施展「${sk.name}」！\n${target.name} 回復 ${amt} 點 HP`);
 await closeBattleScene(500);
 if (u!== target) gainExp(u, 10);
 } else if (sk.type === 'aoe') {
 const victims = G.units.filter(v => v.hp > 0 && v.side!== u.side && Math.abs(v.x - target.x) + Math.abs(v.y - target.y) <= 1);
+await playSkillFx(u, target, sk);
 await battleScene(u, target, `${u.name} 施展「${sk.name}」！\n⚡ 落雷轟向 ${target.name} 周圍！`);
 for (const v of victims) { const dmg = calcDamage(u, v, sk.power); v.hp = Math.max(0, v.hp - dmg); floatText(v, '-' + dmg, '');}
 await sleep(500);
