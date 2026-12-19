@@ -87,7 +87,7 @@ button { font-family:inherit; cursor:pointer;}
 .unit.boss { box-shadow:0 0 0 3px #FFB020, 0 0 12px rgba(255,176,32,.8);}
 .unit.acted { filter:grayscale(.85) brightness(.72);}
 .unit.selected { animation:unitPulse.7s ease-in-out infinite alternate;}
-@keyframes unitPulse { from { transform:scale(1);} to { transform:scale(1.13);}}
+@keyframes unitPulse { from { translate:0 0; } to { translate:0 -4px; } }
 .unit .hpbar { position:absolute; left:8%; right:8%; bottom:-4px; height:5px; border-radius:3px; background:rgba(0,0,0,.65); overflow:hidden; z-index:4;}
 .unit .hpbar i { display:block; height:100%; background:#4ADE80;}
 .unit.enemy .hpbar i { background:#F87171;}
@@ -699,6 +699,8 @@ st.foes.forEach(f => G.units.push(makeFoe(f[0], f[1], f[2], f[3])));
 if (saveData) { saveData.chapter = ch; saveData.stage = idx; persistSave();}
 $('title-screen').classList.add('hidden');
 $('game-screen').classList.remove('hidden');
+$('result-overlay').classList.add('hidden');
+$('battle-overlay').classList.add('hidden');
 $('stage-name').textContent = st.name;
 buildMap();
 renderAll();
@@ -1057,6 +1059,7 @@ const g = HEROES[u.cid].growth;
 u.maxhp += g.hp; u.hp += g.hp; u.maxmp += g.mp; u.mp += g.mp; u.atk += g.atk; u.def += g.def;
 leveled = u.lv;
 }
+if (!saveData) saveData = { chapter: (typeof G !== 'undefined' && G && G.chapter) || 0, stage: (typeof G !== 'undefined' && G && G.stageIdx) || 0, units:{}, cleared:[] };
 if (!saveData.units) saveData.units = {};
 saveData.units[u.cid] = { lv: u.lv, exp: u.exp};
 persistSave();
