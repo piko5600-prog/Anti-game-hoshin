@@ -73,7 +73,7 @@ button { font-family:inherit; cursor:pointer;}
 .tile.hl-skill { box-shadow:inset 0 0 0 3px rgba(200,110,255,.95), inset 0 0 0 99px rgba(200,110,255,.25); cursor:pointer;}
 .tile.hl-aoe { box-shadow:inset 0 0 0 99px rgba(255,170,40,.35);}
 .unit { position:absolute; inset:6%; border-radius:50%; z-index:3; display:flex; align-items:center; justify-content:center;}
-.unit.fig { inset:auto; left:-17%; right:-17%; bottom:0; height:172%; border-radius:0; background:transparent !important; box-shadow:none !important; flex-direction:column; justify-content:flex-end; pointer-events:none; transform-origin:50% 100%; }
+.unit.fig { inset:auto; left:-17%; right:-17%; bottom:0; height:172%; border-radius:0; background:transparent !important; box-shadow:none !important; flex-direction:column; justify-content:flex-end; pointer-events:auto; transform-origin:50% 100%; }
 .unit.fig .base { position:absolute; left:13%; right:13%; bottom:0; height:11px; border-radius:50%; background:radial-gradient(ellipse at center, rgba(59,110,246,.95) 0%, rgba(59,110,246,.45) 55%, rgba(59,110,246,0) 75%); }
 .unit.fig.enemy .base { background:radial-gradient(ellipse at center, rgba(229,72,77,.95) 0%, rgba(229,72,77,.45) 55%, rgba(229,72,77,0) 75%); }
 .unit.fig.boss .base { background:radial-gradient(ellipse at center, rgba(255,176,32,.95) 0%, rgba(255,176,32,.5) 55%, rgba(255,176,32,0) 78%); }
@@ -1150,7 +1150,7 @@ if (eHere > 0 || G.map[y][x] === 'B') { const f1 = document.createElement('i'); 
 d.dataset.x = x; d.dataset.y = y;
 const t = TERRAIN[G.map[y][x]];
 if (t.emoji) { const sp = document.createElement('span'); sp.className = 'terr'; sp.textContent = t.emoji; d.appendChild(sp);}
-d.addEventListener('click', () => onTileClick(x, y));
+d.addEventListener('click', e => routeBoardClick(x, y, e));
 m.appendChild(d);
 }
 }
@@ -1163,6 +1163,7 @@ if (u.hp <= 0) return;
 const el = document.createElement('div');
 el.className = 'unit ' + u.side + (u.boss? ' boss': '') + (u.acted? ' acted': '') + (G.selected === u? ' selected': '');
 el.dataset.uid = u.uid;
+el.addEventListener('click', e => { e.stopPropagation(); routeBoardClick(u.x, u.y, e); });
 const spr = SPRITES[u.cid];
     if (spr) { el.classList.add('fig'); const bs = document.createElement('div'); bs.className = 'base'; el.appendChild(bs); const im = document.createElement('img'); im.className = 'sprite'; im.src = spr; im.alt = u.name; el.appendChild(im);}
     else if (u.img) { const im = document.createElement('img'); im.src = u.img; im.alt = u.name; el.appendChild(im);}
@@ -1245,6 +1246,43 @@ return out;
 }
 
 /* ================= 玩家操作 ================= */
+function routeBoardClick(x, y, e) {
+  if (!G) { return; }
+  if (e && e.clientX !== undefined) {
+    const hitTile = tileEl(x, y);
+    const hitIsTarget = hitTile && (hitTile.classList.contains('hl-move') || hitTile.classList.contains('hl-atk') || hitTile.classList.contains('hl-skill'));
+    if (!hitIsTarget) {
+      let cand = null, candKey = -Infinity;
+      G.units.forEach(u => {
+        if (u.hp <= 0 || (u.x === x && u.y === y)) return;
+        const el = document.querySelector('#map .unit[data-uid="' + u.uid + '"]');
+        if (!el) return;
+        const im = el.querySelector('img.sprite') || el;
+        const r = im.getBoundingClientRect();
+        if (e.clientX >= r.x - 2 && e.clientX <= r.x + r.width + 2 && e.clientY >= r.y - 2 && e.clientY <= r.y + r.height + 2) {
+          const t = tileEl(u.x, u.y);
+          const isTarget = t && (t.classList.contains('hl-atk') || t.classList.contains('hl-skill'));
+          if (G.mode === 'idle' || isTarget) {
+            const key = (u.x + u.y) * 100000 - r.width * r.height;
+            if (key > candKey) { candKey = key; cand = u; }
+          }
+        }
+      });
+      if (cand) { onTileClick(cand.x, cand.y); return; }
+    }
+  }
+  onTileClick(x, y);
+}
+document.getElementById('map').addEventListener('click', e => {
+  if (e.target !== e.currentTarget || !G) return;
+  let best = null, bestD = Infinity;
+  document.querySelectorAll('#map .tile').forEach(t => {
+    const r = t.getBoundingClientRect();
+    const d = Math.hypot(e.clientX - (r.x + r.width / 2), e.clientY - (r.y + r.height / 2));
+    if (d < bestD) { bestD = d; best = t; }
+  });
+  if (best && bestD < 64) routeBoardClick(+best.dataset.x, +best.dataset.y, e);
+});
 function onTileClick(x, y) {
 if (!G || G.over || G.busy || G.phase!== 'player') return;
 const u = G.selected;
