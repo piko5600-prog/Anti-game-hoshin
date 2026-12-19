@@ -225,6 +225,17 @@ button { font-family:inherit; cursor:pointer;}
   .cx-bar { display:inline-block; width:58px; height:6px; background:#17132A; border-radius:3px; vertical-align:middle; overflow:hidden; margin:0 3px; }
   .cx-bar i { display:block; height:100%; background:linear-gradient(90deg,#B98A2F,#F5D67B); }
   .cx-skill { margin-top:5px; background:#17132A; border:1px solid #57507A; border-radius:9px; padding:5px 8px; font-size:12px; color:#E8E2FF; line-height:1.55; }
+  .cx-preview-btn { margin-top:6px; padding:6px 12px; border-radius:999px; border:1.5px solid #C9962E; background:linear-gradient(180deg,#8A6D1F,#6E5514); color:#FFE9A8; font-weight:900; font-size:12.5px; cursor:pointer; font-family:inherit; }
+  #cx-preview { position:fixed; inset:0; z-index:80; background:rgba(8,6,16,.86); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; }
+  .cx-stage { position:relative; width:280px; height:300px; display:flex; align-items:center; justify-content:center; }
+  .cx-stage .sfx-glow { animation:sfxGlow 2.4s ease-out infinite alternate; }
+  #cx-pv-sigil { position:absolute; inset:0; z-index:1; display:flex; align-items:center; justify-content:center; animation:pvIn .45s ease forwards; }
+  #cx-pv-sigil svg { width:262px; height:262px; }
+  #cx-pv-sprite { height:190px; max-width:240px; object-fit:contain; filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)); animation:sfxIn 1.25s ease forwards; position:relative; z-index:2; }
+  #cx-pv-name { position:absolute; left:50%; top:-6px; transform:translateX(-50%); white-space:nowrap; z-index:3; background:rgba(16,12,30,.93); border:1.5px solid #C9962E; color:#FFE9A8; font-weight:900; font-size:19px; letter-spacing:.08em; padding:8px 18px; border-radius:999px; box-shadow:0 8px 20px rgba(0,0,0,.55); }
+  #cx-pv-parts span { position:absolute; left:50%; top:42%; font-size:26px; z-index:1; animation:sfxPart .8s ease-out forwards; }
+  .cx-pv-hint { position:absolute; left:50%; bottom:-34px; transform:translateX(-50%); white-space:nowrap; color:#CFC8EC; font-size:13px; font-weight:700; }
+  @keyframes pvIn { 0% { opacity:0; transform:scale(.65);} 100% { opacity:1; transform:scale(1);} }
   .cx-skill b { color:#F5D67B; }
   .cx-bio { font-size:11.5px; color:#9D94C4; line-height:1.6; margin-top:5px; }
   .cx-sprite { width:44px; height:58px; object-fit:contain; flex-shrink:0; align-self:center; filter:drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
@@ -284,6 +295,7 @@ button { font-family:inherit; cursor:pointer;}
 <div id="title-screen">
 <div class="title-card">
 <div class="title-seal">封</div>
+<div id="cx-preview" class="hidden" onclick="closeSkillPreview()"><div class="cx-stage"><div class="sfx-glow"></div><div id="cx-pv-sigil"></div><img id="cx-pv-sprite" alt=""><div id="cx-pv-parts"></div><div id="cx-pv-name"></div><div class="cx-pv-hint">點任意處關閉</div></div></div>
 <div class="game-title">封神演義</div>
 <div class="game-sub">封 神 戰 棋</div>
 <p class="title-desc">率領太公望與崑崙山眾仙，在格子戰場上運籌帷幄——<br>迎戰聞仲、趙公明與狐媚妲己，完成封神大業！</p>
@@ -1269,6 +1281,21 @@ dakki_fox: '妲己的真身——千年九尾狐。平日以美人姿態惑主�
 let codexFilter = 'all';
 function openCodex() { renderCodex(); $('codex-overlay').classList.remove('hidden'); }
 function closeCodex() { $('codex-overlay').classList.add('hidden'); }
+function previewSkill(key) {
+const d = HEROES[key] || FOES[key]; if (!d || !d.skill) return;
+const fx = SKILL_FX[d.skill.name] || { e:'✨', c:'#F5D67B' };
+const box = $('cx-preview'); box.style.setProperty('--sfx-c', fx.c);
+const sg = $('cx-pv-sigil'); sg.innerHTML = ''; void sg.offsetWidth;
+sg.innerHTML = (SIGILS[fx.s] || SIGILS.ring)(fx);
+const img = $('cx-pv-sprite'); img.src = SPRITES[key] || PORTRAITS[key] || '';
+img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
+$('cx-pv-name').textContent = d.name + '「' + d.skill.name + '」';
+const parts = $('cx-pv-parts'); parts.innerHTML = '';
+[[-80,-52],[0,-72],[80,-52],[-98,8],[98,8],[0,52]].forEach(([dx, dy], i) => { const sp = document.createElement('span'); sp.textContent = fx.e; sp.style.setProperty('--dx', dx + 'px'); sp.style.setProperty('--dy', dy + 'px'); sp.style.animationDelay = (i * 0.05) + 's'; parts.appendChild(sp);});
+box.classList.remove('hidden');
+speakSkill(d, d.skill);
+}
+function closeSkillPreview() { $('cx-preview').classList.add('hidden'); if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} } }
 function setCodexFilter(f) { codexFilter = f; renderCodex(); }
 function renderCodex() {
 ['all', 'hero', 'foe'].forEach(f => { const b = $('cx-tab-' + f); if (b) b.classList.toggle('on', codexFilter === f); });
@@ -1296,7 +1323,7 @@ if (d.skill) {
 const sk = d.skill;
 const desc = sk.desc || ('威力 ' + Math.round(sk.power * 100) + '% 的宝貝攻擊');
 const skRange = sk.rmin === sk.rmax? '' + sk.rmax: sk.rmin + '~' + sk.rmax;
-skillHtml = '<div class="cx-skill">🔮 <b>' + sk.name + '</b>（耗魔 ' + sk.cost + '・射程 ' + skRange + '）<br>' + desc + '</div>';
+skillHtml = '<div class="cx-skill">🔮 <b>' + sk.name + '</b>（耗魔 ' + sk.cost + '・射程 ' + skRange + '）<br>' + desc + '<br><button class="cx-preview-btn" onclick="previewSkill(\'' + key + '\')">▶ 試看技能動畫</button></div>';
 }
 const bio = CODEX_BIO[key]? '<div class="cx-bio">' + CODEX_BIO[key] + '</div>': '';
 const chip = camp === 'hero'? '<span class="cx-chip hero">崑崙</span>': (d.boss? '<span class="cx-chip foe">殷商</span><span class="cx-chip bosschip">頭目</span>': '<span class="cx-chip foe">殷商兵種</span>');
