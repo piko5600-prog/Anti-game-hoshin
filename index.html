@@ -478,8 +478,8 @@ m.appendChild(d);
 }
 function tileEl(x, y) { return $('map').children[y * 12 + x];}
 function renderAll() {
-document.querySelectorAll('#map.unit').forEach(e => e.remove());
-document.querySelectorAll('#map.dmg-float').forEach(e => e.remove());
+document.querySelectorAll('#map .unit').forEach(e => e.remove());
+document.querySelectorAll('#map .dmg-float').forEach(e => e.remove());
 G.units.forEach(u => {
 if (u.hp <= 0) return;
 const el = document.createElement('div');
@@ -501,7 +501,7 @@ pl.className = 'phase-pill ' + (G.phase === 'player'? 'phase-hero': 'phase-enemy
 $('btn-end-turn').disabled = G.phase!== 'player' || G.busy || G.over;
 }
 function clearHighlights() {
-document.querySelectorAll('#map.tile').forEach(t => t.classList.remove('hl-move', 'hl-atk', 'hl-skill', 'hl-aoe'));
+document.querySelectorAll('#map .tile').forEach(t => t.classList.remove('hl-move', 'hl-atk', 'hl-skill', 'hl-aoe'));
 }
 function showPanel(u) {
 const p = $('unit-panel');
