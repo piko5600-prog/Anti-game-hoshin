@@ -156,6 +156,48 @@ button { font-family:inherit; cursor:pointer;}
   #sfx-sprite { height:168px; max-width:215px; object-fit:contain; filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)); animation:sfxIn 1.25s ease forwards; position:relative; z-index:2; }
   #sfx-name { position:absolute; left:50%; top:-16px; transform:translateX(-50%); white-space:nowrap; z-index:3; background:rgba(16,12,30,.93); border:1.5px solid #C9962E; color:#FFE9A8; font-weight:900; font-size:19px; letter-spacing:.08em; padding:8px 18px; border-radius:999px; box-shadow:0 8px 20px rgba(0,0,0,.55); text-shadow:0 2px 6px rgba(0,0,0,.6); animation:sfxName 1.25s ease forwards; }
   #sfx-parts span { position:absolute; left:50%; top:42%; font-size:26px; z-index:1; animation:sfxPart .8s ease-out forwards; }
+  #sfx-sigil { position:absolute; inset:0; z-index:1; display:flex; align-items:center; justify-content:center; animation:sigIn 1.25s ease forwards; }
+  @keyframes sigIn { 0% { opacity:0; transform:scale(.65);} 18% { opacity:1; transform:scale(1.05);} 26% { transform:scale(1);} 85% { opacity:1;} 100% { opacity:0; transform:scale(1.03);} }
+  .sig-spin-slow { transform-origin:center; transform-box:fill-box; animation:sigSpin 3.6s linear infinite; }
+  .sig-spin-rev { transform-origin:center; transform-box:fill-box; animation:sigSpinRev 3.6s linear infinite; }
+  @keyframes sigSpin { to { transform:rotate(360deg);} }
+  @keyframes sigSpinRev { to { transform:rotate(-360deg);} }
+  .sig-ring { transform-origin:center; transform-box:fill-box; animation:sigRing 1.1s ease-out forwards; }
+  .sig-ring.d2 { animation-delay:.18s; }
+  @keyframes sigRing { 0% { transform:scale(.35); opacity:.95;} 100% { transform:scale(1.65); opacity:0;} }
+  .sig-pulse { transform-origin:center; transform-box:fill-box; animation:sigPulse 1.15s ease-out forwards; }
+  @keyframes sigPulse { 0% { transform:scale(.55); opacity:.9;} 100% { transform:scale(1.35); opacity:0;} }
+  .sig-flame { transform-origin:50% 92%; transform-box:fill-box; animation:sigFlame .45s ease-in-out infinite alternate; }
+  @keyframes sigFlame { from { transform:scaleY(.92) scaleX(1);} to { transform:scaleY(1.08) scaleX(.96);} }
+  .sig-bolt { opacity:0; animation:sigBolt .95s linear forwards; }
+  .sig-bolt.d2 { animation-delay:.16s; } .sig-bolt.d3 { animation-delay:.32s; }
+  @keyframes sigBolt { 0% { opacity:0;} 12% { opacity:1;} 30% { opacity:.15;} 45% { opacity:1;} 72% { opacity:.9;} 100% { opacity:0;} }
+  .sig-rise { opacity:0; animation:sigRise 1.15s ease-out forwards; }
+  .sig-rise.d1 { animation-delay:.14s; } .sig-rise.d2 { animation-delay:.28s; } .sig-rise.d3 { animation-delay:.42s; }
+  @keyframes sigRise { 0% { opacity:0; transform:translateY(14px) scale(.7);} 30% { opacity:1;} 100% { opacity:0; transform:translateY(-26px) scale(1.12);} }
+  .sig-slash { transform-origin:center; transform-box:fill-box; animation:sigSlash .75s ease-out forwards; }
+  @keyframes sigSlash { 0% { transform:rotate(-55deg) scale(.7); opacity:0;} 25% { opacity:1;} 100% { transform:rotate(38deg) scale(1.06); opacity:1;} }
+  .sig-draw { stroke-dasharray:320; stroke-dashoffset:320; animation:sigDraw .6s .08s ease-out forwards; }
+  @keyframes sigDraw { to { stroke-dashoffset:0; } }
+  .sig-tighten { transform-origin:center; transform-box:fill-box; animation:sigTighten 1.1s ease-out forwards; }
+  @keyframes sigTighten { 0% { transform:scale(1.3) rotate(0deg);} 100% { transform:scale(.94) rotate(24deg);} }
+  .sig-burst { transform-origin:center; transform-box:fill-box; animation:sigBurst .85s ease-out forwards; }
+  @keyframes sigBurst { 0% { transform:scale(.3); opacity:1;} 100% { transform:scale(1.3); opacity:0;} }
+  .sig-sweep { stroke-dasharray:230; stroke-dashoffset:230; animation:sigDraw .55s ease-out forwards; }
+  .sig-sweep.d2 { animation-delay:.14s; } .sig-sweep.d3 { animation-delay:.28s; }
+  .sig-dash { opacity:0; animation:sigDash .8s ease-out forwards; }
+  @keyframes sigDash { 0% { opacity:0; transform:translateX(-38px);} 30% { opacity:1;} 100% { opacity:0; transform:translateX(38px);} }
+  .sig-sweep2 { animation:sigSweep2 1s ease-in-out infinite alternate; }
+  .sig-sweep2.d2 { animation-delay:.2s; } .sig-sweep2.d3 { animation-delay:.4s; }
+  @keyframes sigSweep2 { from { transform:translateX(-13px);} to { transform:translateX(13px);} }
+  .sig-drop { animation:sigDrop .8s cubic-bezier(.2,1.5,.4,1) forwards; }
+  @keyframes sigDrop { 0% { transform:translateY(-52px); opacity:0;} 100% { transform:translateY(0); opacity:1;} }
+  .sig-pop { opacity:0; transform-origin:center; transform-box:fill-box; animation:sigPop .55s ease-out forwards; }
+  .sig-pop.d2 { animation-delay:.22s; }
+  @keyframes sigPop { 0% { opacity:0; transform:scale(.4);} 100% { opacity:1; transform:scale(1);} }
+  .sig-fall { opacity:0; animation:sigFall .7s ease-in forwards; }
+  .sig-fall.d1 { animation-delay:.15s; } .sig-fall.d2 { animation-delay:.3s; }
+  @keyframes sigFall { 0% { opacity:0; transform:translateY(-26px);} 25% { opacity:1;} 100% { opacity:0; transform:translateY(30px);} }
   @keyframes sfxIn { 0% { opacity:0; transform:scale(.4) translateY(16px);} 25% { opacity:1; transform:scale(1.12) translateY(0);} 45% { transform:scale(1) translateX(0);} 62% { transform:scale(1.07) translateX(var(--sfx-lunge, 10px));} 100% { opacity:1; transform:scale(1) translateX(0);} }
   @keyframes sfxGlow { 0% { opacity:0; transform:scale(.5);} 30% { opacity:.6;} 100% { opacity:0; transform:scale(1.3);} }
   @keyframes sfxName { 0% { opacity:0; transform:translate(-50%,10px) scale(.7);} 18% { opacity:1; transform:translate(-50%,0) scale(1.1);} 30% { transform:translate(-50%,0) scale(1);} 88% { opacity:1;} 100% { opacity:0;} }
@@ -286,7 +328,7 @@ button { font-family:inherit; cursor:pointer;}
 <button class="top-btn" onclick="backToTitle()">標題</button>
 <button class="top-btn" id="btn-voice" onclick="toggleVoice()">🔊 語音</button>
 </div>
-<div id="map-wrap"><div id="map"></div><div id="skill-fx" class="hidden"><div class="sfx-glow"></div><img id="sfx-sprite" alt=""><div id="sfx-parts"></div><div id="sfx-name"></div></div></div>
+<div id="map-wrap"><div id="map"></div><div id="skill-fx" class="hidden"><div class="sfx-glow"></div><div id="sfx-sigil"></div><img id="sfx-sprite" alt=""><div id="sfx-parts"></div><div id="sfx-name"></div></div></div>
 <div id="unit-panel"><div class="panel-hint">點選一位我方仙人開始行動<br>（藍格＝可移動・紅格＝可攻擊）</div></div>
 <div id="action-menu" class="hidden">
 <button id="act-attack" onclick="chooseAttack()">⚔️ 攻擊</button>
@@ -909,7 +951,25 @@ await sleep(650);
 }
 async function closeBattleScene(delay) { await sleep(delay || 500); $('battle-overlay').classList.add('hidden');}
 
-const SKILL_FX = { '太極符印':{e:'🟣',c:'#A855F7'}, '命之吐息':{e:'💚',c:'#4ADE80'}, '火尖槍・乾坤圈':{e:'🔥',c:'#F97316'}, '哮天犬襲擊':{e:'💨',c:'#93C5FD'}, '莫邪宝劍':{e:'⚔️',c:'#FACC15'}, '風雷轟擊':{e:'⚡',c:'#FDE047'}, '捆仙繩':{e:'🪢',c:'#D6A05A'}, '降魔杵':{e:'💥',c:'#FB923C'}, '開天珠':{e:'🔮',c:'#C084FC'}, '雌雄双鞭・雷撃':{e:'⚡',c:'#FDE047'}, '定海珠連撃':{e:'🔵',c:'#60A5FA'}, '魅惑妖香':{e:'🌸',c:'#F9A8D4'}, '通天神火柱':{e:'🔥',c:'#F97316'}, '九龍神火罩':{e:'🐉',c:'#EF4444'}, '玲瓏寶塔':{e:'🗼',c:'#FACC15'}, '畫戟寒波':{e:'🌊',c:'#38BDF8'}, '琵琶魔音':{e:'🎵',c:'#E879F9'}, '讒言惑眾':{e:'💬',c:'#A8A29E'}, '佞臣令箭':{e:'🏹',c:'#F87171'} };
+const SKILL_FX = { '太極符印':{e:'🟣',c:'#A855F7',s:'taichi'}, '命之吐息':{e:'💚',c:'#4ADE80',s:'heal'}, '火尖槍・乾坤圈':{e:'🔥',c:'#F97316',s:'fire'}, '哮天犬襲擊':{e:'💨',c:'#93C5FD',s:'dog'}, '莫邪宝劍':{e:'⚔️',c:'#FACC15',s:'sword'}, '風雷轟擊':{e:'⚡',c:'#FDE047',s:'thunder'}, '捆仙繩':{e:'🪢',c:'#D6A05A',s:'bind'}, '降魔杵':{e:'💥',c:'#FB923C',s:'crush'}, '開天珠':{e:'🔮',c:'#C084FC',s:'orb'}, '雌雄双鞭・雷撃':{e:'⚡',c:'#FDE047',s:'thunder'}, '定海珠連撃':{e:'🔵',c:'#60A5FA',s:'orb'}, '魅惑妖香':{e:'🌸',c:'#F9A8D4',s:'charm'}, '通天神火柱':{e:'🔥',c:'#F97316',s:'fire'}, '九龍神火罩':{e:'🐉',c:'#EF4444',s:'fire'}, '玲瓏寶塔':{e:'🗼',c:'#FACC15',s:'tower'}, '畫戟寒波':{e:'🌊',c:'#38BDF8',s:'wave'}, '琵琶魔音':{e:'🎵',c:'#E879F9',s:'music'}, '讒言惑眾':{e:'💬',c:'#A8A29E',s:'speech'}, '佞臣令箭':{e:'🏹',c:'#F87171',s:'arrow'} };
+const SIGILS = {
+ring: fx => '<svg viewBox="0 0 200 200" width="190" height="190"><circle class="sig-ring" cx="100" cy="100" r="42" fill="none" stroke="' + fx.c + '" stroke-width="5"/><circle class="sig-ring d2" cx="100" cy="100" r="42" fill="none" stroke="' + fx.c + '" stroke-width="3"/></svg>',
+taichi: fx => { let tri = ''; const T = ['☰','☱','☲','☳','☴','☵','☶','☷']; for (let i = 0; i < 8; i++) { const a = i * 45 * Math.PI / 180; const x = 100 + 79 * Math.sin(a), y = 100 - 79 * Math.cos(a); tri += '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="17" fill="#F5D67B" text-anchor="middle" dominant-baseline="central" transform="rotate(' + (i * 45) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')">' + T[i] + '</text>'; } return '<svg viewBox="0 0 200 200" width="248" height="248"><circle cx="100" cy="100" r="97" fill="rgba(88,28,135,.30)"/><circle cx="100" cy="100" r="95" fill="none" stroke="#C9962E" stroke-width="2.5"/><g class="sig-spin-slow">' + tri + '</g><circle cx="100" cy="100" r="57" fill="none" stroke="#C9962E" stroke-width="1.6" opacity=".85"/><g class="sig-spin-rev"><path d="M100,58 A42,42 0 0 1 100,142 A21,21 0 0 1 100,100 A21,21 0 0 0 100,58 Z" fill="#F5D67B"/><path d="M100,58 A42,42 0 0 0 100,142 A21,21 0 0 0 100,100 A21,21 0 0 1 100,58 Z" fill="#241E3E"/><circle cx="100" cy="79" r="6.5" fill="#241E3E"/><circle cx="100" cy="121" r="6.5" fill="#F5D67B"/><circle cx="100" cy="100" r="42" fill="none" stroke="#FFE9A8" stroke-width="2"/></g></svg>'; },
+fire: fx => '<svg viewBox="0 0 200 200" width="200" height="200"><circle class="sig-ring" cx="100" cy="104" r="40" fill="none" stroke="#F97316" stroke-width="5"/><circle class="sig-ring d2" cx="100" cy="104" r="40" fill="none" stroke="#EF4444" stroke-width="3"/><g class="sig-flame"><path d="M100,36 C113,65 133,79 133,109 A33,33 0 1 1 67,109 C67,79 87,65 100,36 Z" fill="#F97316"/><path d="M100,65 C108,83 121,91 121,109 A21,21 0 1 1 79,109 C79,91 92,83 100,65 Z" fill="#FBBF24"/><path d="M100,88 C105,98 111,102 111,112 A11,11 0 1 1 89,112 C89,102 95,98 100,88 Z" fill="#FEF3C7"/></g></svg>',
+thunder: fx => '<svg viewBox="0 0 200 200" width="200" height="200" style="filter:drop-shadow(0 0 7px rgba(253,224,71,.85))"><path class="sig-bolt" d="M72,14 L50,84 L66,84 L44,150 L92,66 L72,66 L94,14 Z" fill="#FDE047" stroke="#F59E0B" stroke-width="2"/><path class="sig-bolt d2" d="M118,8 L92,92 L112,92 L84,178 L146,74 L120,74 L146,8 Z" fill="#FEF08A" stroke="#F59E0B" stroke-width="2"/><path class="sig-bolt d3" d="M158,20 L140,74 L154,74 L136,124 L176,58 L158,58 L176,20 Z" fill="#FDE047" stroke="#F59E0B" stroke-width="2"/></svg>',
+heal: fx => '<svg viewBox="0 0 200 200" width="252" height="252"><circle class="sig-pulse" cx="100" cy="104" r="58" fill="none" stroke="#4ADE80" stroke-width="4"/><path class="sig-rise" d="M100,36 l3.2,7.8 7.8,3.2 -7.8,3.2 -3.2,7.8 -3.2,-7.8 -7.8,-3.2 7.8,-3.2 Z" fill="#BBF7D0"/><path class="sig-rise d1" d="M14,92 l2.6,6.4 6.4,2.6 -6.4,2.6 -2.6,6.4 -2.6,-6.4 -6.4,-2.6 6.4,-2.6 Z" fill="#4ADE80"/><path class="sig-rise d2" d="M186,86 l2.6,6.4 6.4,2.6 -6.4,2.6 -2.6,6.4 -2.6,-6.4 -6.4,-2.6 6.4,-2.6 Z" fill="#4ADE80"/><path class="sig-rise d3" d="M30,142 l2.2,5.4 5.4,2.2 -5.4,2.2 -2.2,5.4 -2.2,-5.4 -5.4,-2.2 5.4,-2.2 Z" fill="#86EFAC"/><path class="sig-rise d1" d="M172,146 l2.2,5.4 5.4,2.2 -5.4,2.2 -2.2,5.4 -2.2,-5.4 -5.4,-2.2 5.4,-2.2 Z" fill="#86EFAC"/></svg>',
+sword: fx => '<svg viewBox="0 0 200 200" width="200" height="200"><path class="sig-draw" d="M34,150 A88,88 0 0 1 166,44" fill="none" stroke="#FEF9C3" stroke-width="4" stroke-linecap="round"/><g class="sig-slash"><path d="M100,22 L108,34 L104,118 L96,118 L92,34 Z" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5"/><rect x="78" y="118" width="44" height="8" rx="4" fill="#C9962E"/><rect x="95" y="126" width="10" height="24" rx="4" fill="#7C4A21"/><circle cx="100" cy="156" r="6" fill="#C9962E"/></g></svg>',
+bind: fx => '<svg viewBox="0 0 200 200" width="190" height="190"><g class="sig-tighten"><circle cx="100" cy="100" r="34" fill="none" stroke="#B45309" stroke-width="6" stroke-dasharray="8 5"/><circle cx="100" cy="100" r="50" fill="none" stroke="#D6A05A" stroke-width="6" stroke-dasharray="8 5"/><circle cx="100" cy="100" r="66" fill="none" stroke="#92400E" stroke-width="6" stroke-dasharray="8 5"/></g></svg>',
+crush: fx => '<svg viewBox="0 0 200 200" width="200" height="200"><path class="sig-burst" d="M100,26 L113,76 L164,62 L124,98 L164,136 L113,124 L100,174 L87,124 L36,136 L76,98 L36,62 L87,76 Z" fill="#FB923C" stroke="#EA580C" stroke-width="2"/><circle class="sig-ring" cx="100" cy="100" r="36" fill="none" stroke="#FDBA74" stroke-width="4"/></svg>',
+dog: fx => '<svg viewBox="0 0 200 200" width="200" height="200"><path class="sig-sweep" d="M14,72 Q100,52 186,70" fill="none" stroke="#93C5FD" stroke-width="6" stroke-linecap="round"/><path class="sig-sweep d2" d="M14,102 Q100,84 186,100" fill="none" stroke="#BFDBFE" stroke-width="5" stroke-linecap="round"/><path class="sig-sweep d3" d="M14,130 Q100,114 186,128" fill="none" stroke="#93C5FD" stroke-width="4" stroke-linecap="round"/><text class="sig-dash" x="100" y="108" font-size="44" text-anchor="middle">🐾</text></svg>',
+orb: fx => '<svg viewBox="0 0 200 200" width="190" height="190"><circle cx="100" cy="100" r="52" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/><g class="sig-spin-slow"><circle cx="100" cy="48" r="13" fill="#60A5FA"/><circle cx="145" cy="126" r="13" fill="#C084FC"/><circle cx="55" cy="126" r="13" fill="#F5D67B"/></g><circle cx="100" cy="100" r="17" fill="#FFE9A8" stroke="#C9962E" stroke-width="2"/></svg>',
+tower: fx => '<svg viewBox="0 0 200 200" width="180" height="180"><g class="sig-drop"><rect x="97" y="14" width="6" height="16" fill="#C9962E"/><circle cx="100" cy="12" r="5" fill="#F5D67B"/><path d="M64,44 L136,44 L122,30 L78,30 Z" fill="#B45309"/><rect x="80" y="44" width="40" height="14" fill="#FDE68A"/><path d="M56,74 L144,74 L128,58 L72,58 Z" fill="#B45309"/><rect x="74" y="74" width="52" height="16" fill="#FDE68A"/><path d="M48,108 L152,108 L134,90 L66,90 Z" fill="#B45309"/><rect x="66" y="108" width="68" height="20" fill="#FDE68A"/><rect x="92" y="112" width="16" height="16" fill="#92400E"/></g><circle class="sig-ring" cx="100" cy="140" r="30" fill="none" stroke="#FACC15" stroke-width="4"/></svg>',
+wave: fx => '<svg viewBox="0 0 200 200" width="200" height="200"><path class="sig-sweep2" d="M8,86 Q34,62 60,86 T112,86 T164,86 T216,86" fill="none" stroke="#38BDF8" stroke-width="7" stroke-linecap="round"/><path class="sig-sweep2 d2" d="M-16,116 Q10,92 36,116 T88,116 T140,116 T192,116" fill="none" stroke="#7DD3FC" stroke-width="6" stroke-linecap="round"/><path class="sig-sweep2 d3" d="M8,144 Q34,124 60,144 T112,144 T164,144 T216,144" fill="none" stroke="#0284C7" stroke-width="5" stroke-linecap="round"/></svg>',
+music: fx => '<svg viewBox="0 0 200 200" width="190" height="190"><circle class="sig-pulse" cx="100" cy="100" r="44" fill="none" stroke="#E879F9" stroke-width="3"/><text class="sig-rise" x="100" y="96" font-size="42" text-anchor="middle" fill="#F0ABFC">♪</text><text class="sig-rise d1" x="58" y="118" font-size="30" text-anchor="middle" fill="#E879F9">♩</text><text class="sig-rise d2" x="144" y="112" font-size="32" text-anchor="middle" fill="#E879F9">♫</text><text class="sig-rise d3" x="76" y="66" font-size="24" text-anchor="middle" fill="#F5D0FE">♪</text><text class="sig-rise d2" x="128" y="60" font-size="22" text-anchor="middle" fill="#F5D0FE">♩</text></svg>',
+charm: fx => { let h = ''; for (let i = 0; i < 6; i++) { const a = i * 60 * Math.PI / 180; const x = 100 + 54 * Math.sin(a), y = 100 - 54 * Math.cos(a); h += '<path transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') rotate(' + (i * 60) + ') scale(1.5)" d="M0,3 C0,0 -3,-3 -6,-1 C-10,2 -6,9 0,14 C6,9 10,2 6,-1 C3,-3 0,0 0,3 Z" fill="#F472B6"/>'; } return '<svg viewBox="0 0 200 200" width="190" height="190"><g class="sig-spin-slow">' + h + '</g><path transform="translate(100,86) scale(2.1)" d="M0,3 C0,0 -3,-3 -6,-1 C-10,2 -6,9 0,14 C6,9 10,2 6,-1 C3,-3 0,0 0,3 Z" fill="#EC4899"/></svg>'; },
+speech: fx => '<svg viewBox="0 0 200 200" width="190" height="190"><g class="sig-pop"><rect x="52" y="52" width="66" height="42" rx="12" fill="#E7E5E4" stroke="#78716C" stroke-width="2"/><path d="M66,94 L62,110 L82,94 Z" fill="#E7E5E4" stroke="#78716C" stroke-width="2"/><circle cx="70" cy="73" r="4.5" fill="#57534E"/><circle cx="85" cy="73" r="4.5" fill="#57534E"/><circle cx="100" cy="73" r="4.5" fill="#57534E"/></g><g class="sig-pop d2"><rect x="104" y="100" width="52" height="34" rx="10" fill="#D6D3D1" stroke="#78716C" stroke-width="2"/><path d="M140,134 L144,148 L128,134 Z" fill="#D6D3D1" stroke="#78716C" stroke-width="2"/><circle cx="118" cy="117" r="3.8" fill="#57534E"/><circle cx="130" cy="117" r="3.8" fill="#57534E"/><circle cx="142" cy="117" r="3.8" fill="#57534E"/></g></svg>',
+arrow: fx => '<svg viewBox="0 0 200 200" width="190" height="190"><g stroke="#F87171" stroke-width="5" stroke-linecap="round"><g class="sig-fall"><line x1="52" y1="30" x2="76" y2="86"/><path d="M64,84 L76,90 L78,74" fill="none"/></g><g class="sig-fall d1"><line x1="98" y1="18" x2="122" y2="74"/><path d="M110,72 L122,78 L124,62" fill="none"/></g><g class="sig-fall d2"><line x1="142" y1="34" x2="166" y2="90"/><path d="M154,88 L166,94 L168,78" fill="none"/></g></g></svg>'
+};
 let voiceOn = true;
 try { voiceOn = localStorage.getItem('hoshin_voice_on')!== '0'; } catch (e) {}
 function refreshVoiceBtn() { const b = $('btn-voice'); if (b) b.textContent = voiceOn? '🔊 語音': '🔇 靜音'; }
@@ -941,6 +1001,7 @@ img.style.setProperty('--sfx-lunge', (dir * 14) + 'px');
 $('sfx-name').textContent = caster.name + '「' + sk.name + '」';
 speakSkill(caster, sk);
 const parts = $('sfx-parts'); parts.innerHTML = '';
+const sg = $('sfx-sigil'); if (sg) sg.innerHTML = (SIGILS[fx.s] || SIGILS.ring)(fx);
 [[-70,-46],[0,-64],[70,-46],[-88,6],[88,6],[0,44]].forEach(([dx, dy], i) => { const sp = document.createElement('span'); sp.textContent = fx.e; sp.style.setProperty('--dx', dx + 'px'); sp.style.setProperty('--dy', dy + 'px'); sp.style.animationDelay = (i * 0.05) + 's'; parts.appendChild(sp);});
 box.classList.remove('hidden');
 if (sk.type!== 'heal') { const mw = $('map-wrap'); mw.classList.remove('sfx-shake'); void mw.offsetWidth; mw.classList.add('sfx-shake');}
