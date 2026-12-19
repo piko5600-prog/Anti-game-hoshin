@@ -41,8 +41,8 @@ button { font-family:inherit; cursor:pointer;}
 /* ===== 遊戲畫面 ===== */
 #game-screen { max-width:680px; margin:0 auto; padding:6px 4px 12px;}
 .topbar { display:flex; align-items:center; gap:6px; background:rgba(30,27,46,.94); border:1.5px solid #57507A; border-radius:14px; padding:7px 9px; margin-bottom:8px;}
-.topbar.stage-name { font-weight:900; font-size:14px; color:#F5D67B; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-.topbar.turn-label { font-size:11px; font-weight:800; color:#B8AEE0; white-space:nowrap;}
+.topbar .stage-name { font-weight:900; font-size:14px; color:#F5D67B; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.topbar .turn-label { font-size:11px; font-weight:800; color:#B8AEE0; white-space:nowrap;}
 .phase-pill { font-size:11px; font-weight:900; padding:3px 9px; border-radius:999px; white-space:nowrap;}
 .phase-hero { background:#2D4BD7; color:#EAF0FF;}
 .phase-enemy { background:#B3261E; color:#FFE9E7;}
@@ -55,7 +55,7 @@ button { font-family:inherit; cursor:pointer;}
 #map-wrap { background:#0D0B16; border:2px solid #57507A; border-radius:16px; padding:3px;}
 #map { display:grid; gap:2px;}
 .tile { position:relative; border-radius:5px; aspect-ratio:1/1; overflow:visible;}
-.tile.terr { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:15px;}
+.tile .terr { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:15px;}
 .t-plain { background:linear-gradient(145deg,#B4A67F,#A08E66);}
 .t-road { background:linear-gradient(145deg,#CDBD97,#BBA87E);}
 .t-forest{ background:linear-gradient(145deg,#3F7050,#2F5A3E);}
@@ -76,16 +76,16 @@ button { font-family:inherit; cursor:pointer;}
 .unit.fig.acted img.sprite { filter:grayscale(.85) brightness(.68); }
 .unit.fig .hpbar { position:relative; left:auto; right:auto; bottom:auto; width:72%; flex:none; margin-top:1px; }
 .unit img { width:100%; height:100%; border-radius:50%; object-fit:cover; pointer-events:none;}
-.unit.token { font-size:19px; pointer-events:none;}
+.unit .token { font-size:19px; pointer-events:none;}
 .unit.hero { box-shadow:0 0 0 2.5px #4D7CFE, 0 3px 7px rgba(0,0,0,.5); background:#DBE7FF;}
 .unit.enemy { box-shadow:0 0 0 2.5px #E5484D, 0 3px 7px rgba(0,0,0,.5); background:#F6D9C8;}
 .unit.boss { box-shadow:0 0 0 3px #FFB020, 0 0 12px rgba(255,176,32,.8);}
 .unit.acted { filter:grayscale(.85) brightness(.72);}
 .unit.selected { animation:unitPulse.7s ease-in-out infinite alternate;}
 @keyframes unitPulse { from { transform:scale(1);} to { transform:scale(1.13);}}
-.unit.hpbar { position:absolute; left:8%; right:8%; bottom:-4px; height:5px; border-radius:3px; background:rgba(0,0,0,.65); overflow:hidden; z-index:4;}
-.unit.hpbar i { display:block; height:100%; background:#4ADE80;}
-.unit.enemy.hpbar i { background:#F87171;}
+.unit .hpbar { position:absolute; left:8%; right:8%; bottom:-4px; height:5px; border-radius:3px; background:rgba(0,0,0,.65); overflow:hidden; z-index:4;}
+.unit .hpbar i { display:block; height:100%; background:#4ADE80;}
+.unit.enemy .hpbar i { background:#F87171;}
 .dmg-float { position:absolute; z-index:9; font-weight:900; font-size:17px; color:#FFE066; text-shadow:0 2px 4px #000, 0 0 8px rgba(0,0,0,.6); animation:dmgUp 1s ease-out forwards; pointer-events:none; left:50%; top:6%; transform:translateX(-50%); white-space:nowrap;}
 .dmg-float.heal { color:#7CFC9A;}
 .dmg-float.miss { color:#DDD; font-size:13px;}
@@ -96,8 +96,8 @@ button { font-family:inherit; cursor:pointer;}
 #unit-panel .p-img { width:52px; height:52px; border-radius:14px; object-fit:cover; border:2px solid #8A7433; background:#2A2440; display:flex; align-items:center; justify-content:center; font-size:30px; flex-shrink:0;}
 #unit-panel .p-main { flex:1; min-width:0;}
 .p-name { font-weight:900; font-size:16px;}
-.p-name.lv { color:#F5D67B; font-size:12px; margin-left:5px;}
-.p-name.cls { color:#B8AEE0; font-size:11px; font-weight:700; margin-left:5px;}
+.p-name .lv { color:#F5D67B; font-size:12px; margin-left:5px;}
+.p-name .cls { color:#B8AEE0; font-size:11px; font-weight:700; margin-left:5px;}
 .bar { height:9px; border-radius:5px; background:rgba(255,255,255,.14); overflow:hidden; margin-top:4px;}
 .bar i { display:block; height:100%; transition:width.35s ease;}
 .bar.hp i { background:linear-gradient(90deg,#22C55E,#4ADE80);}
@@ -122,10 +122,10 @@ button { font-family:inherit; cursor:pointer;}
 .ov-card { width:100%; max-width:430px; background:#221E36; border:2px solid #8A7433; border-radius:20px; padding:18px 16px; box-shadow:0 22px 50px -12px rgba(0,0,0,.8);}
 .bo-stage { display:flex; align-items:center; justify-content:space-between; gap:8px;}
 .bo-unit { width:42%; text-align:center;}
-.bo-unit img,.bo-unit.bo-token { width:86px; height:86px; border-radius:50%; object-fit:cover; margin:0 auto; display:flex; align-items:center; justify-content:center; font-size:44px; background:#2A2440;}
+.bo-unit img,.bo-unit .bo-token { width:86px; height:86px; border-radius:50%; object-fit:cover; margin:0 auto; display:flex; align-items:center; justify-content:center; font-size:44px; background:#2A2440;}
 .bo-unit img { border:3px solid #4D7CFE;}
 .bo-unit.foe img { border-color:#E5484D;}
-.bo-unit.bo-token { border:3px solid #E5484D;}
+.bo-unit .bo-token { border:3px solid #E5484D;}
 .bo-name { font-weight:900; font-size:14px; margin-top:6px;}
 .bo-hp { height:10px; border-radius:5px; background:rgba(255,255,255,.15); overflow:hidden; margin-top:5px;}
 .bo-hp i { display:block; height:100%; background:#4ADE80; transition:width.4s ease;}
@@ -411,12 +411,13 @@ if (!saveData) return;
 startStage(Math.min(saveData.stage || 0, STAGES.length - 1), true);
 }
 function backToTitle() {
+if (G && !G.over && (G.phase !== 'player' || G.busy)) { toast('敵方回合結束後再操作'); return; }
 G = null;
 $('game-screen').classList.add('hidden');
 $('title-screen').classList.remove('hidden');
 loadSave();
 }
-function restartStage() { if (G) startStage(G.stageIdx, false);}
+function restartStage() { if (!G) return; if (!G.over && (G.phase !== 'player' || G.busy)) { toast('敵方回合結束後再操作'); return; } startStage(G.stageIdx, false);}
 
 function startStage(idx, showIntro) {
 const st = STAGES[idx];
