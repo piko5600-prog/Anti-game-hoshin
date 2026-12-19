@@ -157,6 +157,30 @@ button { font-family:inherit; cursor:pointer;}
   @keyframes sfxPart { 0% { opacity:0; transform:translate(0,0) scale(.5);} 25% { opacity:1;} 100% { opacity:0; transform:translate(var(--dx), var(--dy)) scale(1.3);} }
   #map-wrap.sfx-shake { animation:sfxShake .32s ease; }
   @keyframes sfxShake { 0%,100% { transform:translate(0,0);} 25% { transform:translate(3px,-2px);} 55% { transform:translate(-3px,2px);} 80% { transform:translate(2px,1px);} }
+
+  /* ===== 角色名鑑 ===== */
+  #codex-overlay .ov-card { max-width:520px; }
+  .codex-tabs { display:flex; gap:6px; margin:10px 0; }
+  .codex-tabs button { flex:1; padding:8px 4px; border-radius:10px; border:1.5px solid #57507A; background:#241F3D; color:#CFC8EC; font-weight:800; font-size:13px; cursor:pointer; font-family:inherit; }
+  .codex-tabs button.on { background:linear-gradient(180deg,#8A6D1F,#6E5514); border-color:#C9962E; color:#FFE9A8; }
+  #codex-grid { display:flex; flex-direction:column; gap:9px; max-height:56vh; overflow-y:auto; padding-right:2px; }
+  .cx-card { display:flex; gap:10px; background:#241F3D; border:1.5px solid #57507A; border-radius:14px; padding:10px; text-align:left; }
+  .cx-card.boss { border-color:#8A3B3B; }
+  .cx-face { width:74px; height:74px; border-radius:12px; object-fit:cover; border:2px solid #8A7433; background:#17132A; flex-shrink:0; }
+  .cx-card.boss .cx-face { border-color:#B04A4A; }
+  .cx-main { flex:1; min-width:0; }
+  .cx-name { font-weight:900; font-size:16px; color:#FFF3D6; }
+  .cx-chip { display:inline-block; font-size:10.5px; font-weight:800; padding:1.5px 7px; border-radius:999px; margin-left:5px; vertical-align:2px; }
+  .cx-chip.hero { background:#2E4A7A; color:#BCD7FF; }
+  .cx-chip.foe { background:#6E2A2A; color:#FFC9C9; }
+  .cx-chip.bosschip { background:#8A6D1F; color:#FFE9A8; }
+  .cx-stats { font-size:12px; color:#CFC8EC; margin-top:3px; line-height:1.7; }
+  .cx-bar { display:inline-block; width:58px; height:6px; background:#17132A; border-radius:3px; vertical-align:middle; overflow:hidden; margin:0 3px; }
+  .cx-bar i { display:block; height:100%; background:linear-gradient(90deg,#B98A2F,#F5D67B); }
+  .cx-skill { margin-top:5px; background:#17132A; border:1px solid #57507A; border-radius:9px; padding:5px 8px; font-size:12px; color:#E8E2FF; line-height:1.55; }
+  .cx-skill b { color:#F5D67B; }
+  .cx-bio { font-size:11.5px; color:#9D94C4; line-height:1.6; margin-top:5px; }
+  .cx-sprite { width:44px; height:58px; object-fit:contain; flex-shrink:0; align-self:center; filter:drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
 </style>
 </head>
 <body>
@@ -172,11 +196,24 @@ button { font-family:inherit; cursor:pointer;}
 <button class="btn-main" onclick="newGame()">⚔️ 新的封神之戰</button>
 <button class="btn-sub" id="btn-continue" onclick="continueGame()">📜 繼續作戰</button>
 <button class="btn-sub" onclick="showHelp()">📖 玩法說明</button>
+<button class="btn-sub" onclick="openCodex()">🗂️ 角色名鑑</button>
 <p class="title-note">點選我方角色 → 藍格移動 → 紅格攻擊敵人<br>善用宝貝（技能）與地形防禦，別讓太公望倒下！</p>
 </div>
 </div>
 
 <!-- ===== 遊戲畫面 ===== -->
+<div id="codex-overlay" class="overlay hidden">
+<div class="ov-card">
+<div class="ov-title">🗂️ 角色名鑑</div>
+<div class="codex-tabs">
+<button id="cx-tab-all" class="on" onclick="setCodexFilter('all')">全部 16</button>
+<button id="cx-tab-hero" onclick="setCodexFilter('hero')">崑崙仙人 8</button>
+<button id="cx-tab-foe" onclick="setCodexFilter('foe')">殷商陣營 8</button>
+</div>
+<div id="codex-grid"></div>
+<button class="dlg-next" onclick="closeCodex()">關閉</button>
+</div>
+</div>
 <div id="game-screen" class="hidden">
 <div class="topbar">
 <div>
@@ -946,6 +983,56 @@ G.busy = false; renderAll();
 }
 
 /* ================= 初始化 ================= */
+const CODEX_BIO = {
+taikobo: '崑崙山道士，奉元始天尊之命下山執行封神計畫。看似吊兒郎當，實則智謀深遠，是眾仙的總指揮。',
+supushan: '太公望的靈獸坐騎，性情溫馴可靠。吐息能治癒同伴，是隊伍裡的療癒擔當。',
+nataku: '陳塘關李靖之子，蓮花化身的神童。腳踏風火輪、手持火尖槍與乾坤圈，衝鋒陷陣一馬當先。',
+youzen: '玉泉山道士，額上天眼能看破一切虛妄。與哮天犬並肩作戰，冷靜沉著的實力派。',
+tenka: '黃飛虎之子，清虛道德真君的弟子。莫邪宝劍出鞘，斬妖除魔毫不手軟。',
+raishinshi: '周文王第一百子，背生風雷雙翼。振翅之間喚來萬鈞雷霆，轟擊成群敵人。',
+dokouson: '懼留孫的弟子，遁地之術來去無蹤。捆仙繩一出，連仙人也難逃束縛。',
+igo: '道行天尊的弟子，沉默寡言卻實力驚人。降魔杵全力一擊，無人敢攖其鋒。',
+shinkouhyou: '崑崙叛徒，一句「道友請留步」蛊惑無數仙人下山助紂。與太公望處處作對的宿敵。',
+bunchuu: '殷商太師，額生天眼，雌雄双鞭威震天下。對商朝忠心耿耿，是朝歌最堅固的屏障。',
+choukoumei: '峨嵋山道士，二十四顆定海珠連環齊發。為截教同門的義氣，毅然下山迎戰崑崙眾仙。',
+dakki: '千年狐狸精化身，魅惑妖香惑亂君臣。她是紂王宮中最大的妖氛，也是封神之戰的元兇。',
+};
+let codexFilter = 'all';
+function openCodex() { renderCodex(); $('codex-overlay').classList.remove('hidden'); }
+function closeCodex() { $('codex-overlay').classList.add('hidden'); }
+function setCodexFilter(f) { codexFilter = f; renderCodex(); }
+function renderCodex() {
+['all', 'hero', 'foe'].forEach(f => { const b = $('cx-tab-' + f); if (b) b.classList.toggle('on', codexFilter === f); });
+const grid = $('codex-grid'); if (!grid) return; grid.innerHTML = '';
+const entries = [];
+for (const [key, d] of Object.entries(HEROES)) entries.push({ key, d, camp: 'hero' });
+for (const [key, d] of Object.entries(FOES)) entries.push({ key, d, camp: 'foe' });
+entries.filter(e => codexFilter === 'all' || e.camp === codexFilter).forEach(({ key, d, camp }) => {
+const img = PORTRAITS[key];
+const spr = SPRITES[key];
+const face = img? '<img class="cx-face" src="' + img + '" alt="' + d.name + '">': '<div class="cx-face" style="display:flex;align-items:center;justify-content:center;font-size:34px;">' + (d.token || '🙂') + '</div>';
+const savedLv = camp === 'hero' && saveData && saveData.units && saveData.units[key]? saveData.units[key].lv: null;
+const lvTxt = savedLv? ' <span style="color:#8FE3A8;font-size:12px;">・目前 Lv' + savedLv + '</span>': '';
+const moveTxt = d.mtype === 'fly'? '✈️ 飛行': d.mtype === 'dig'? '🕳️ 遁地': '🚶 步行';
+const rangeTxt = d.rmin === d.rmax? '' + d.rmax: d.rmin + '~' + d.rmax;
+const atkPct = Math.min(100, Math.round(d.atk / 30 * 100));
+const defPct = Math.min(100, Math.round(d.def / 30 * 100));
+let skillHtml = '';
+if (d.skill) {
+const sk = d.skill;
+const desc = sk.desc || ('威力 ' + Math.round(sk.power * 100) + '% 的宝貝攻擊');
+const skRange = sk.rmin === sk.rmax? '' + sk.rmax: sk.rmin + '~' + sk.rmax;
+skillHtml = '<div class="cx-skill">🔮 <b>' + sk.name + '</b>（耗魔 ' + sk.cost + '・射程 ' + skRange + '）<br>' + desc + '</div>';
+}
+const bio = CODEX_BIO[key]? '<div class="cx-bio">' + CODEX_BIO[key] + '</div>': '';
+const chip = camp === 'hero'? '<span class="cx-chip hero">崑崙</span>': (d.boss? '<span class="cx-chip foe">殷商</span><span class="cx-chip bosschip">頭目</span>': '<span class="cx-chip foe">殷商兵種</span>');
+const clsTxt = d.cls || (camp === 'foe'? '殷商軍勢': '');
+const card = document.createElement('div');
+card.className = 'cx-card' + (d.boss? ' boss': '');
+card.innerHTML = face + '<div class="cx-main"><div class="cx-name">' + d.name + chip + lvTxt + '</div><div style="font-size:12px;color:#B8AEE0;">' + clsTxt + '</div><div class="cx-stats">HP ' + d.hp + '・MP ' + d.mp + '<br>攻擊<span class="cx-bar"><i style="width:' + atkPct + '%"></i></span>' + d.atk + ' 防禦<span class="cx-bar"><i style="width:' + defPct + '%"></i></span>' + d.def + '<br>移動 ' + d.mov + '・射程 ' + rangeTxt + '・' + moveTxt + '</div>' + skillHtml + bio + '</div>' + (spr? '<img class="cx-sprite" src="' + spr + '" alt="">': '');
+grid.appendChild(card);
+});
+}
 function showHelp() { $('help-overlay').classList.remove('hidden');}
 function initTitleCast() {
 const cast = ['taikobo', 'nataku', 'youzen', 'supushan', 'dakki'];
