@@ -225,6 +225,22 @@ button { font-family:inherit; cursor:pointer;}
   .cx-bar { display:inline-block; width:58px; height:6px; background:#17132A; border-radius:3px; vertical-align:middle; overflow:hidden; margin:0 3px; }
   .cx-bar i { display:block; height:100%; background:linear-gradient(90deg,#B98A2F,#F5D67B); }
   .cx-skill { margin-top:5px; background:#17132A; border:1px solid #57507A; border-radius:9px; padding:5px 8px; font-size:12px; color:#E8E2FF; line-height:1.55; }
+  .cx-zoom { cursor:pointer; }
+  #cx-detail { position:fixed; inset:0; z-index:75; background:rgba(8,6,16,.86); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; padding:16px; }
+  .cxd-card { position:relative; width:100%; max-width:400px; max-height:88vh; overflow-y:auto; background:#221E36; border:2px solid #8A7433; border-radius:20px; padding:20px 18px 16px; box-shadow:0 22px 50px -12px rgba(0,0,0,.85); animation:pvIn .3s ease; }
+  .cxd-close { position:absolute; top:10px; right:10px; width:34px; height:34px; border-radius:50%; border:1.5px solid #57507A; background:rgba(87,80,122,.35); color:#E7E2F7; font-size:16px; font-weight:900; cursor:pointer; z-index:2; }
+  .cxd-head { display:flex; gap:14px; align-items:flex-end; justify-content:center; margin-bottom:8px; }
+  .cxd-face { width:126px; height:126px; border-radius:16px; object-fit:cover; border:2.5px solid #C9962E; background:#17132A; display:flex; align-items:center; justify-content:center; font-size:52px; flex-shrink:0; }
+  .cxd-card.boss .cxd-face { border-color:#B04A4A; }
+  .cxd-sprite { height:148px; max-width:148px; object-fit:contain; filter:drop-shadow(0 6px 8px rgba(0,0,0,.5)); }
+  .cxd-name { font-size:25px; font-weight:900; color:#FFF3C4; text-align:center; letter-spacing:.04em; }
+  .cxd-cls { text-align:center; font-size:13.5px; color:#B8AEE0; margin:2px 0 10px; }
+  .cxd-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px 14px; font-size:14px; color:#E7E2F7; background:rgba(23,19,42,.6); border:1px solid #3E3860; border-radius:12px; padding:11px 13px; }
+  .cxd-grid .cx-bar { width:64px; }
+  .cxd-skill { margin-top:10px; font-size:13.5px; line-height:1.65; color:#E7E2F7; background:rgba(124,58,237,.13); border:1px solid rgba(168,85,247,.4); border-radius:12px; padding:10px 13px; }
+  .cxd-skill b { color:#F5D67B; }
+  .cxd-bio { margin-top:10px; font-size:13.5px; line-height:1.75; color:#CFC8EC; }
+  .cxd-growth { margin-top:8px; font-size:12.5px; color:#8FE3A8; text-align:center; }
   .cx-preview-btn { margin-top:6px; padding:6px 12px; border-radius:999px; border:1.5px solid #C9962E; background:linear-gradient(180deg,#8A6D1F,#6E5514); color:#FFE9A8; font-weight:900; font-size:12.5px; cursor:pointer; font-family:inherit; }
   #cx-preview { position:fixed; inset:0; z-index:80; background:rgba(8,6,16,.86); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; }
   .cx-stage { position:relative; width:280px; height:300px; display:flex; align-items:center; justify-content:center; }
@@ -295,6 +311,7 @@ button { font-family:inherit; cursor:pointer;}
 <div id="title-screen">
 <div class="title-card">
 <div class="title-seal">封</div>
+<div id="cx-detail" class="hidden" onclick="if(event.target===this)closeCodexDetail()"><div class="cxd-card" id="cxd-card"></div></div>
 <div id="cx-preview" class="hidden" onclick="closeSkillPreview()"><div class="cx-stage"><div class="sfx-glow"></div><div id="cx-pv-sigil"></div><img id="cx-pv-sprite" alt=""><div id="cx-pv-parts"></div><div id="cx-pv-name"></div><div class="cx-pv-hint">點任意處關閉</div></div></div>
 <div class="game-title">封神演義</div>
 <div class="game-sub">封 神 戰 棋</div>
@@ -1281,6 +1298,29 @@ dakki_fox: '妲己的真身——千年九尾狐。平日以美人姿態惑主�
 let codexFilter = 'all';
 function openCodex() { renderCodex(); $('codex-overlay').classList.remove('hidden'); }
 function closeCodex() { $('codex-overlay').classList.add('hidden'); }
+function openCodexDetail(key) {
+const d = HEROES[key] || FOES[key]; if (!d) return;
+const camp = HEROES[key]? 'hero': 'foe';
+const img = PORTRAITS[key]; const spr = SPRITES[key];
+const face = img? '<img class="cxd-face" src="' + img + '" alt="' + d.name + '">': '<div class="cxd-face">' + (d.token || '🙂') + '</div>';
+const chip = camp === 'hero'? '<span class="cx-chip hero">崑崙</span>': (d.boss? '<span class="cx-chip foe">殷商</span><span class="cx-chip bosschip">頭目</span>': '<span class="cx-chip foe">殷商兵種</span>');
+const savedLv = camp === 'hero' && saveData && saveData.units && saveData.units[key]? saveData.units[key].lv: null;
+const lvTxt = savedLv? ' <span style="color:#8FE3A8;font-size:15px;">・目前 Lv' + savedLv + '</span>': '';
+const moveTxt = d.mtype === 'fly'? '✈️ 飛行': d.mtype === 'dig'? '🕳️ 遁地': '🚶 步行';
+const rangeTxt = d.rmin === d.rmax? '' + d.rmax: d.rmin + '~' + d.rmax;
+const atkPct = Math.min(100, Math.round(d.atk / 30 * 100));
+const defPct = Math.min(100, Math.round(d.def / 30 * 100));
+let skillHtml = '';
+if (d.skill) { const sk = d.skill; const desc = sk.desc || ('威力 ' + Math.round(sk.power * 100) + '% 的宝貝攻擊'); const skRange = sk.rmin === sk.rmax? '' + sk.rmax: sk.rmin + '~' + sk.rmax;
+skillHtml = '<div class="cxd-skill">🔮 宝貝 <b>' + sk.name + '</b>（耗魔 ' + sk.cost + '・射程 ' + skRange + '）<br>' + desc + '<br><button class="cx-preview-btn" onclick="previewSkill(\'' + key + '\')">▶ 試看技能動畫</button></div>'; }
+const growth = d.growth? '<div class="cxd-growth">📈 升級成長：HP +' + d.growth.hp + '・攻 +' + d.growth.atk + '・防 +' + d.growth.def + '・MP +' + d.growth.mp + '</div>': '';
+const bio = CODEX_BIO[key]? '<div class="cxd-bio">' + CODEX_BIO[key] + '</div>': '';
+const card = $('cxd-card');
+card.className = 'cxd-card' + (d.boss? ' boss': '');
+card.innerHTML = '<button class="cxd-close" onclick="closeCodexDetail()">✕</button><div class="cxd-head">' + face + (spr? '<img class="cxd-sprite" src="' + spr + '" alt="">': '') + '</div><div class="cxd-name">' + d.name + ' ' + chip + lvTxt + '</div><div class="cxd-cls">' + (d.cls || (camp === 'foe'? '殷商軍勢': '')) + '</div><div class="cxd-grid"><div>❤️ HP ' + d.hp + '</div><div>🔷 MP ' + d.mp + '</div><div>⚔️ 攻擊 ' + d.atk + ' <span class="cx-bar"><i style="width:' + atkPct + '%"></i></span></div><div>🛡️ 防禦 ' + d.def + ' <span class="cx-bar"><i style="width:' + defPct + '%"></i></span></div><div>👢 移動 ' + d.mov + '</div><div>🎯 射程 ' + rangeTxt + '・' + moveTxt + '</div></div>' + skillHtml + growth + bio;
+$('cx-detail').classList.remove('hidden');
+}
+function closeCodexDetail() { $('cx-detail').classList.add('hidden'); }
 function previewSkill(key) {
 const d = HEROES[key] || FOES[key]; if (!d || !d.skill) return;
 const fx = SKILL_FX[d.skill.name] || { e:'✨', c:'#F5D67B' };
@@ -1311,7 +1351,8 @@ for (const [key, d] of Object.entries(FOES)) entries.push({ key, d, camp: 'foe' 
 entries.filter(e => codexFilter === 'all' || e.camp === codexFilter).forEach(({ key, d, camp }) => {
 const img = PORTRAITS[key];
 const spr = SPRITES[key];
-const face = img? '<img class="cx-face" src="' + img + '" alt="' + d.name + '">': '<div class="cx-face" style="display:flex;align-items:center;justify-content:center;font-size:34px;">' + (d.token || '🙂') + '</div>';
+let face = img? '<img class="cx-face" src="' + img + '" alt="' + d.name + '">': '<div class="cx-face" style="display:flex;align-items:center;justify-content:center;font-size:34px;">' + (d.token || '🙂') + '</div>';
+face = face.replace('class="cx-face"', 'class="cx-face cx-zoom" title="點擊放大" onclick="openCodexDetail(\'' + key + '\')"');
 const savedLv = camp === 'hero' && saveData && saveData.units && saveData.units[key]? saveData.units[key].lv: null;
 const lvTxt = savedLv? ' <span style="color:#8FE3A8;font-size:12px;">・目前 Lv' + savedLv + '</span>': '';
 const moveTxt = d.mtype === 'fly'? '✈️ 飛行': d.mtype === 'dig'? '🕳️ 遁地': '🚶 步行';
@@ -1330,7 +1371,7 @@ const chip = camp === 'hero'? '<span class="cx-chip hero">崑崙</span>': (d.bos
 const clsTxt = d.cls || (camp === 'foe'? '殷商軍勢': '');
 const card = document.createElement('div');
 card.className = 'cx-card' + (d.boss? ' boss': '');
-card.innerHTML = face + '<div class="cx-main"><div class="cx-name">' + d.name + chip + lvTxt + '</div><div style="font-size:12px;color:#B8AEE0;">' + clsTxt + '</div><div class="cx-stats">HP ' + d.hp + '・MP ' + d.mp + '<br>攻擊<span class="cx-bar"><i style="width:' + atkPct + '%"></i></span>' + d.atk + ' 防禦<span class="cx-bar"><i style="width:' + defPct + '%"></i></span>' + d.def + '<br>移動 ' + d.mov + '・射程 ' + rangeTxt + '・' + moveTxt + '</div>' + skillHtml + bio + '</div>' + (spr? '<img class="cx-sprite" src="' + spr + '" alt="">': '');
+card.innerHTML = face + '<div class="cx-main"><div class="cx-name">' + d.name + chip + lvTxt + '</div><div style="font-size:12px;color:#B8AEE0;">' + clsTxt + '</div><div class="cx-stats">HP ' + d.hp + '・MP ' + d.mp + '<br>攻擊<span class="cx-bar"><i style="width:' + atkPct + '%"></i></span>' + d.atk + ' 防禦<span class="cx-bar"><i style="width:' + defPct + '%"></i></span>' + d.def + '<br>移動 ' + d.mov + '・射程 ' + rangeTxt + '・' + moveTxt + '</div>' + skillHtml + bio + '</div>' + (spr? '<img class="cx-sprite cx-zoom" title="點擊放大" onclick="openCodexDetail(\'' + key + '\')" src="' + spr + '" alt="">': '');
 grid.appendChild(card);
 });
 }
