@@ -312,6 +312,50 @@ button { font-family:inherit; cursor:pointer;}
   .t-castle .terr { transform:rotateZ(45deg) rotateX(-55deg); }
   .dmg-float { transform:rotateZ(45deg) rotateX(-55deg) translateX(-50%); }
   @keyframes dmgUp { 0% { opacity:0; transform:rotateZ(45deg) rotateX(-55deg) translate(-50%,6px);} 18% { opacity:1;} 100% { opacity:0; transform:rotateZ(45deg) rotateX(-55deg) translate(-50%,-22px);} }
+
+#skill-banner { position:absolute; top:4.5%; left:50%; transform:translateX(-50%); z-index:62; max-width:94%; text-align:center; pointer-events:none; }
+#skill-banner .sb-plate { position:relative; padding:7px 30px 9px; background:linear-gradient(180deg, rgba(46,16,10,.92), rgba(24,10,8,.94)); border:2px solid var(--sfx-c, #F5D67B); outline:1px solid rgba(0,0,0,.65); outline-offset:3px; box-shadow:0 6px 28px rgba(0,0,0,.55), inset 0 0 22px rgba(0,0,0,.55); overflow:hidden; }
+#skill-banner .sb-plate::before, #skill-banner .sb-plate::after { content:'◆'; position:absolute; top:50%; transform:translateY(-50%); color:var(--sfx-c, #F5D67B); font-size:13px; }
+#skill-banner .sb-plate::before { left:10px; } #skill-banner .sb-plate::after { right:10px; }
+#skill-banner .sb-user { font-size:11px; white-space:nowrap; letter-spacing:.35em; color:#E8D9B0; opacity:.9; }
+#skill-banner .sb-name { font-size:23px; white-space:nowrap; font-weight:900; letter-spacing:.14em; color:#FFF3D6; text-shadow:0 0 14px var(--sfx-c, #F5D67B), 0 2px 3px #000; line-height:1.25; }
+#skill-banner .sb-shine { position:absolute; top:0; bottom:0; width:56px; background:linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); left:-80px; }
+#skill-banner.show .sb-plate { animation:bannerIn .38s cubic-bezier(.2,1.4,.4,1) both; }
+#skill-banner.show .sb-shine { animation:bannerShine .8s .18s ease both; }
+@keyframes bannerIn { from { transform:scaleX(.2); opacity:0; } to { transform:scaleX(1); opacity:1; } }
+@keyframes bannerShine { from { left:-80px; } to { left:110%; } }
+#fx-layer { position:absolute; inset:0; pointer-events:none; z-index:58; overflow:visible; }
+.impact { position:absolute; width:0; height:0; }
+.impact > span { position:absolute; left:0; top:0; pointer-events:none; }
+.p-spark { width:9px; height:9px; margin:-4px; border-radius:50%; background:var(--c, #FFD54F); box-shadow:0 0 8px var(--c, #FFD54F); animation:sparkFly .55s ease-out forwards; }
+@keyframes sparkFly { to { transform:translate(var(--dx), var(--dy)) scale(.25); opacity:0; } }
+.p-blob { width:17px; height:17px; margin:-8px; border-radius:50%; background:radial-gradient(circle, #FFE082 0%, #FB8C00 55%, rgba(230,81,0,0) 78%); animation:blobFly .6s ease-out forwards; }
+@keyframes blobFly { to { transform:translate(var(--dx), var(--dy)) scale(1.7); opacity:0; } }
+.p-ember { width:5px; height:5px; margin:-2px; border-radius:50%; background:#FFCC80; box-shadow:0 0 6px #FF9100; animation:emberUp .85s ease-out forwards; }
+@keyframes emberUp { to { transform:translate(var(--dx), var(--dy)); opacity:0; } }
+.p-bolt { transform:translate(-50%, -96%); animation:boltFlash .4s linear forwards; filter:drop-shadow(0 0 9px rgba(253,224,71,.9)); }
+@keyframes boltFlash { 0% { opacity:0; } 12% { opacity:1; } 30% { opacity:.25; } 48% { opacity:1; } 70% { opacity:.4; } 100% { opacity:0; } }
+.p-slash { width:98px; height:11px; margin:-5px 0 0 -49px; border-radius:6px; background:linear-gradient(90deg, transparent, #FFFDE7 30%, #FFF59D 55%, transparent); transform:rotate(var(--rot, -30deg)) translateX(-26px); animation:slashSweep .42s ease-out forwards; }
+@keyframes slashSweep { to { transform:rotate(var(--rot, -30deg)) translateX(30px); opacity:0; } }
+.p-rock { width:10px; height:10px; margin:-5px; border-radius:2px; background:#8D6E63; box-shadow:inset 0 0 3px rgba(0,0,0,.5); animation:rockFly .55s ease-out forwards; }
+@keyframes rockFly { to { transform:translate(var(--dx), var(--dy)) rotate(160deg) scale(.6); opacity:0; } }
+.p-ring { width:26px; height:26px; margin:-13px; border-radius:50%; border:3px solid var(--c, #FFD54F); animation:ringExpand .5s ease-out forwards; }
+@keyframes ringExpand { from { transform:scale(.4); opacity:.95; } to { transform:scale(3.6); opacity:0; } }
+.p-streak { width:66px; height:4px; margin:-2px 0 0 -33px; border-radius:2px; background:linear-gradient(90deg, transparent, #FFECB3, #FF7043); transform:rotate(36deg) translate(var(--ox), var(--oy)); opacity:0; animation:streakIn .38s ease-in forwards; }
+@keyframes streakIn { 25% { opacity:1; } to { transform:rotate(36deg) translate(0, 0); opacity:0; } }
+.cast-ring { position:absolute; inset:-16%; z-index:1; pointer-events:none; animation:castRing .95s ease-out forwards; }
+.cast-ring svg { width:100%; height:100%; }
+@keyframes castRing { 0% { transform:scale(.35) rotate(0deg); opacity:0; } 18% { opacity:.95; } 100% { transform:scale(1.15) rotate(50deg); opacity:0; } }
+#map-wrap.sfx-shake-lg { animation:sfxShakeLg .45s ease; }
+@keyframes sfxShakeLg { 0%, 100% { transform:translate(0, 0); } 20% { transform:translate(-7px, 3px); } 40% { transform:translate(6px, -4px); } 60% { transform:translate(-5px, -2px); } 80% { transform:translate(4px, 2px); } }
+.burn-fx { position:absolute; left:-12%; right:-12%; bottom:0; height:158%; z-index:2; pointer-events:none; }
+.burn-fx::after { content:''; position:absolute; left:12%; right:12%; bottom:-2%; height:30%; background:radial-gradient(ellipse at center, rgba(255,120,20,.55), rgba(255,120,20,0) 70%); }
+.burn-bb { position:absolute; inset:0; transform:rotateZ(45deg) rotateX(-55deg); transform-origin:50% 100%; }
+.burn-bb .fl { position:absolute; bottom:2%; left:50%; width:56%; aspect-ratio:.72; transform-origin:50% 100%; background:radial-gradient(50% 60% at 50% 78%, #FFD54F 0 30%, #FB8C00 56%, #E64A19 84%, rgba(230,74,25,0) 100%); border-radius:50%/62% 62% 38% 38%; filter:drop-shadow(0 0 7px rgba(255,110,0,.85)); animation:flameFlick .5s ease-in-out infinite alternate; }
+.burn-bb .fl.f1 { transform:translateX(-50%); }
+.burn-bb .fl.f2 { left:8%; width:38%; animation-duration:.38s; animation-delay:.12s; opacity:.9; }
+.burn-bb .fl.f3 { left:60%; width:36%; animation-duration:.44s; animation-delay:.21s; opacity:.9; }
+@keyframes flameFlick { from { transform:translateX(-50%) scaleY(.86) skewX(-2.5deg); } to { transform:translateX(-50%) scaleY(1.14) skewX(3deg); } }
 </style>
 </head>
 <body>
@@ -376,7 +420,7 @@ button { font-family:inherit; cursor:pointer;}
 <button class="top-btn" id="btn-voice" onclick="toggleVoice()">🔊 語音</button>
 <button class="top-btn" onclick="openSlots()">💾 存檔</button>
 </div>
-<div id="map-wrap"><div id="map"></div><div id="skill-fx" class="hidden"><div class="sfx-glow"></div><div id="sfx-sigil"></div><img id="sfx-sprite" alt=""><div id="sfx-parts"></div><div id="sfx-name"></div></div></div>
+<div id="map-wrap"><div id="map"></div><div id="skill-fx" class="hidden"><div class="sfx-glow"></div><div id="sfx-sigil"></div><img id="sfx-sprite" alt=""><div id="sfx-parts"></div><div id="sfx-name"></div></div><div id="skill-banner" class="hidden"><div class="sb-plate"><div class="sb-user"></div><div class="sb-name"></div><div class="sb-shine"></div></div></div><div id="fx-layer"></div></div>
 <div id="unit-panel"><div class="panel-hint">點選一位我方仙人開始行動<br>（藍格＝可移動・紅格＝可攻擊）</div></div>
 <div id="action-menu" class="hidden">
 <button id="act-attack" onclick="chooseAttack()">⚔️ 攻擊</button>
@@ -1063,7 +1107,7 @@ if (window.__resetBoardZoom) window.__resetBoardZoom();
 const st = stagesOf(ch)[idx];
 uidSeq = 1;
 G = { chapter: ch, stageIdx: idx, stage: st, map: st.map.map(r => r.split('')), turn: 1, phase: 'player',
-units: [], selected: null, mode: 'idle', reach: {}, targets: [], over: false, busy: false};
+units: [], selected: null, mode: 'idle', reach: {}, targets: [], over: false, busy: false, burn: {}};
 joinFloor = (CHAPTERS[ch].lvStart || 0) + idx * 2 + 1;
   st.heroes.forEach(h => G.units.push(makeHero(h[0], h[1], h[2])));
 st.foes.forEach(f => G.units.push(makeFoe(f[0], f[1], f[2], f[3])));
@@ -1178,6 +1222,8 @@ const pl = $('phase-label');
 pl.textContent = G.phase === 'player'? '我方回合': '敵方回合';
 pl.className = 'phase-pill ' + (G.phase === 'player'? 'phase-hero': 'phase-enemy');
 $('btn-end-turn').disabled = G.phase!== 'player' || G.busy || G.over;
+
+renderBurn();
 }
 function clearHighlights() {
 document.querySelectorAll('#map .tile').forEach(t => t.classList.remove('hl-move', 'hl-atk', 'hl-skill', 'hl-aoe'));
@@ -1428,6 +1474,92 @@ synth.speak(u);
 } catch (e) {}
 }
 refreshVoiceBtn();
+
+function isFireSkill(sk) { return !!sk && !!SKILL_FX[sk.name] && SKILL_FX[sk.name].s === 'fire'; }
+function igniteTile(x, y) {
+if (!G || !G.map[y] || G.map[y][x] === 'W') return;
+if (!G.burn) G.burn = {};
+G.burn[x + ',' + y] = 2;
+}
+function renderBurn() {
+if (!G) return;
+document.querySelectorAll('#map .tile .burn-fx').forEach(el => el.remove());
+if (!G.burn) return;
+Object.keys(G.burn).forEach(k => {
+const parts = k.split(','); const x = +parts[0], y = +parts[1];
+const t = tileEl(x, y); if (!t) return;
+const d = document.createElement('div'); d.className = 'burn-fx';
+d.innerHTML = '<div class="burn-bb"><i class="fl f1"></i><i class="fl f2"></i><i class="fl f3"></i></div>';
+t.appendChild(d);
+});
+}
+async function burnTick() {
+if (!G || !G.burn) return false;
+const keys = Object.keys(G.burn);
+if (!keys.length) return false;
+let any = false;
+for (const k of keys) {
+const parts = k.split(','); const u = unitAt(+parts[0], +parts[1]);
+if (u && u.hp > 0) { u.hp = Math.max(0, u.hp - 12); floatText(u, '🔥-12', ''); any = true; }
+}
+if (any) { renderAll(); await sleep(650); }
+const rows = G.map.length, cols = G.map[0].length, add = [];
+for (const k of keys) {
+const parts = k.split(','); const x = +parts[0], y = +parts[1];
+if (G.map[y][x] === 'T') {
+[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx, dy]) => { const nx = x + dx, ny = y + dy;
+if (nx >= 0 && ny >= 0 && nx < cols && ny < rows && G.map[ny][nx] === 'T' && !((nx + ',' + ny) in G.burn) && Math.random() < 0.35) add.push(nx + ',' + ny); });
+}
+G.burn[k]--;
+if (G.burn[k] <= 0) delete G.burn[k];
+}
+add.forEach(k => { G.burn[k] = 2; });
+renderAll();
+return checkEnd();
+}
+function spawnCastRing(u, fx) {
+if (!u) return;
+const t = tileEl(u.x, u.y); if (!t) return;
+const d = document.createElement('div'); d.className = 'cast-ring';
+d.innerHTML = (SIGILS[fx.s] || SIGILS.ring)(fx);
+t.appendChild(d);
+setTimeout(() => d.remove(), 1000);
+}
+function spawnImpact(target, fx) {
+const layer = $('fx-layer'); if (!layer || !target) return;
+const wrap = $('map-wrap'); if (!wrap) return;
+const wr = wrap.getBoundingClientRect(), tr = tileEl(target.x, target.y).getBoundingClientRect();
+const cx = tr.left - wr.left + tr.width / 2, cy = tr.top - wr.top + tr.height / 2;
+const box = document.createElement('div'); box.className = 'impact';
+box.style.left = cx + 'px'; box.style.top = cy + 'px'; box.style.setProperty('--c', fx.c);
+const R = (a, b) => a + Math.random() * (b - a);
+const add = (cls, dx, dy, extra) => { const s = document.createElement('span'); s.className = cls; s.style.setProperty('--dx', dx + 'px'); s.style.setProperty('--dy', dy + 'px'); if (extra) extra(s); box.appendChild(s); };
+const type = fx.s || 'ring';
+if (type === 'thunder') {
+const s = document.createElement('span'); s.className = 'p-bolt';
+s.innerHTML = '<svg viewBox="0 0 70 120" width="70" height="120"><path d="M40,2 L18,52 L32,52 L12,104 L52,44 L36,44 L56,2 Z" fill="#FDE047" stroke="#F59E0B" stroke-width="2"/></svg>';
+box.appendChild(s);
+for (let i = 0; i < 7; i++) add('p-spark', R(-56, 56), R(-40, 30));
+} else if (type === 'fire') {
+for (let i = 0; i < 10; i++) add('p-blob', R(-52, 52), R(-46, 20));
+for (let i = 0; i < 7; i++) add('p-ember', R(-30, 30), R(-84, -44));
+add('p-ring', 0, 0);
+} else if (type === 'sword') {
+[-32, 18, 58].forEach(r => add('p-slash', 0, 0, s => s.style.setProperty('--rot', r + 'deg')));
+for (let i = 0; i < 5; i++) add('p-spark', R(-44, 44), R(-30, 26));
+} else if (type === 'crush') {
+for (let i = 0; i < 8; i++) add('p-rock', R(-54, 54), R(-38, 24));
+add('p-ring', 0, 0);
+} else if (type === 'arrow') {
+for (let i = 0; i < 5; i++) add('p-streak', 0, 0, s => { s.style.setProperty('--ox', (-90 - i * 14) + 'px'); s.style.setProperty('--oy', (-64 - i * 10) + 'px'); s.style.animationDelay = (i * 0.05) + 's'; });
+for (let i = 0; i < 4; i++) add('p-spark', R(-30, 30), R(-20, 20));
+} else {
+for (let i = 0; i < 10; i++) add('p-spark', R(-50, 50), R(-42, 30));
+add('p-ring', 0, 0);
+}
+layer.appendChild(box);
+setTimeout(() => box.remove(), 1000);
+}
 async function playSkillFx(caster, target, sk) {
 if (!sk) return;
 if (!G._fxLog) G._fxLog = [];
@@ -1440,20 +1572,28 @@ const dir = target && target.x < caster.x? -1: 1;
 box.style.setProperty('--sfx-c', fx.c);
 img.style.setProperty('--sfx-lunge', (dir * 14) + 'px');
 $('sfx-name').textContent = caster.name + '「' + sk.name + '」';
+const bn = $('skill-banner');
+if (bn) { bn.querySelector('.sb-name').textContent = sk.name; bn.querySelector('.sb-user').textContent = caster.name + ' 的宝貝'; bn.style.setProperty('--sfx-c', fx.c); bn.classList.remove('hidden'); bn.classList.remove('show'); void bn.offsetWidth; bn.classList.add('show'); }
+spawnCastRing(caster, fx);
+if (target && target !== caster) spawnCastRing(target, fx);
 speakSkill(caster, sk);
 const parts = $('sfx-parts'); parts.innerHTML = '';
 const sg = $('sfx-sigil'); if (sg) sg.innerHTML = (SIGILS[fx.s] || SIGILS.ring)(fx);
 [[-70,-46],[0,-64],[70,-46],[-88,6],[88,6],[0,44]].forEach(([dx, dy], i) => { const sp = document.createElement('span'); sp.textContent = fx.e; sp.style.setProperty('--dx', dx + 'px'); sp.style.setProperty('--dy', dy + 'px'); sp.style.animationDelay = (i * 0.05) + 's'; parts.appendChild(sp);});
 box.classList.remove('hidden');
-if (sk.type!== 'heal') { const mw = $('map-wrap'); mw.classList.remove('sfx-shake'); void mw.offsetWidth; mw.classList.add('sfx-shake');}
-await sleep(1250);
+if (sk.type!== 'heal') { const mw = $('map-wrap'); const big = sk.type === 'aoe' || (sk.power || 1) >= 1.5; mw.classList.remove('sfx-shake', 'sfx-shake-lg'); void mw.offsetWidth; mw.classList.add(big ? 'sfx-shake-lg' : 'sfx-shake'); }
+await sleep(820);
+if (target && sk.type!== 'heal') spawnImpact(target, fx);
+await sleep(430);
 box.classList.add('hidden');
+const bnEnd = $('skill-banner'); if (bnEnd) bnEnd.classList.add('hidden');
 }
 
 async function strike(att, def, mult, label) {
 if (label && label.indexOf('宝貝') === 0 && att.skill) await playSkillFx(att, def, att.skill);
 const dmg = calcDamage(att, def, mult);
 def.hp = Math.max(0, def.hp - dmg);
+if (att.skill && label && label.indexOf('宝貝') === 0 && isFireSkill(att.skill)) igniteTile(def.x, def.y);
 floatText(def, '-' + dmg, '');
 await battleScene(att, def, `${att.name} 的${label}！\n${def.name} 受到 ${dmg} 點傷害${def.hp <= 0? '\n💥 ' + def.name + ' 被擊倒了！': ''}`);
 return dmg;
@@ -1521,6 +1661,7 @@ const victims = G.units.filter(v => v.hp > 0 && v.side!== u.side && Math.abs(v.x
 await playSkillFx(u, target, sk);
 await battleScene(u, target, `${u.name} 施展「${sk.name}」！\n⚡ 落雷轟向 ${target.name} 周圍！`);
 for (const v of victims) { const dmg = calcDamage(u, v, sk.power); v.hp = Math.max(0, v.hp - dmg); floatText(v, '-' + dmg, '');}
+if (isFireSkill(sk)) { victims.forEach(v => igniteTile(v.x, v.y)); igniteTile(target.x, target.y); }
 await sleep(500);
 $('bo-log').textContent = victims.map(v => `${v.name} 受到重創${v.hp <= 0? '，被擊倒！': ''}`).join('\n');
 await closeBattleScene(700);
@@ -1614,6 +1755,7 @@ if (G.over) return;
 G.turn++;
 G.phase = 'player';
 G.units.forEach(u => { if (u.hp > 0) { u.acted = false; if (u.side === 'hero') u.mp = Math.min(u.maxmp, u.mp + 4);}});
+if (await burnTick()) return;
 renderAll();
 await banner('我方回合', '第 ' + G.turn + ' 回合');
 }
