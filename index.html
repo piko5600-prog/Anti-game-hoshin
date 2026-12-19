@@ -692,7 +692,7 @@ map:[ '....TT......',
 '.WWBBBBBB...',
 '....MM......',
 '....MM..TT..'],
-heroes:[ ['taikobo',0,4],['supushan',0,3],['nataku',1,5],['youzen',0,5],['tenka',1,3],['raishinshi',0,2]],
+heroes:[ ['taikobo',0,4],['supushan',0,3],['nataku',1,5],['youzen',0,5],['tenka',0,6],['raishinshi',0,2]],
 foes:[ ['soldier',8,1,2],['archer',9,0,2],['soldier',8,7,2],['caster',10,4,3],['soldier',9,7,2],['archer',10,8,3],['shinkouhyou',10,1,3]],
 intro:[ ['tenka','太公望！黃天化來也——家父黃飛虎反出朝歌，我這雙劍正想飲血！'],
 ['shinkouhyou','呵呵呵……太公望，封神榜上有名的，該是我申公豹才對。今日就送你們上榜！'],
@@ -1087,7 +1087,7 @@ CHAPTERS.map((c, i) => i).sort((a, b) => ((CHAPTERS[a].id === 'prologue') - (CHA
 const c = CHAPTERS[ci];
 const cleared = saveData && Array.isArray(saveData.cleared) && saveData.cleared.includes(c.id);
 const isCur = saveData && (saveData.chapter || 0) === ci;
-const resume = isCur? (saveData.stage || 0): 0;
+const resume = (isCur &&!cleared)? (saveData.stage || 0): 0;
 const card = document.createElement('div');
 card.className = 'ch-card';
 card.innerHTML = '<div class="ch-main"><div class="ch-name">' + c.name + (cleared? ' <span class="cx-chip bosschip">已完成</span>': '') + '</div><div class="ch-sub">' + c.sub + '・全 ' + c.stages.length + ' 幕</div></div>';
@@ -1102,7 +1102,8 @@ box.appendChild(card);
 function startChapter(ci) {
 closeChapters();
 if (!saveData) saveData = { chapter: ci, stage: 0, units:{}, cleared:[]};
-const idx = (saveData.chapter || 0) === ci? Math.min(saveData.stage || 0, stagesOf(ci).length - 1): 0;
+const done = Array.isArray(saveData.cleared) && saveData.cleared.includes(CHAPTERS[ci].id);
+const idx = (!done && (saveData.chapter || 0) === ci)? Math.min(saveData.stage || 0, stagesOf(ci).length - 1): 0;
 startStage(ci, idx, true);
 }
 
@@ -1532,7 +1533,7 @@ $('result-title').textContent = '🏆 勝利！';
 $('result-body').textContent = G.stage.name + ' 平定！\n眾仙的等級與經驗已保存。\n休整完畢，前往下一幕。';
 }
 const btn = $('result-btn');
-if (last && hasNextChapter) { btn.textContent = '下一章 ➡'; btn.dataset.act = 'nextChapter'; }
+if (last && hasNextChapter && CHAPTERS[G.chapter].id!== 'prologue') { btn.textContent = '下一章 ➡'; btn.dataset.act = 'nextChapter'; }
 else if (last) { btn.textContent = '回到標題'; btn.dataset.act = 'title'; }
 else { btn.textContent = '下一幕 ➡'; btn.dataset.act = 'next'; }
 $('result-overlay').classList.remove('hidden');

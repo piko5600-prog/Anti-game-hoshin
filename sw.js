@@ -1,5 +1,5 @@
 // 封神演義：封神戰棋 — 離線快取
-const CACHE_NAME = 'hoshin-srpg-v25';
+const CACHE_NAME = 'hoshin-srpg-v26';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting()));
