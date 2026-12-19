@@ -1322,7 +1322,7 @@ function loadSlots() { try { return JSON.parse(localStorage.getItem(SLOTS_KEY)) 
 function persistSlots(o) { try { localStorage.setItem(SLOTS_KEY, JSON.stringify(o)); } catch (e) {} }
 function currentProgress() {
 if (typeof G !== 'undefined' && G && G.units && G.units.some(u => u.side === 'hero')) {
-const units = {}; G.units.filter(u => u.side === 'hero').forEach(u => { units[u.cid] = { lv: u.lv, exp: u.exp || 0 }; });
+const units = saveData && saveData.units? JSON.parse(JSON.stringify(saveData.units)): {}; G.units.filter(u => u.side === 'hero').forEach(u => { units[u.cid] = { lv: u.lv, exp: u.exp || 0 }; });
 return { chapter: G.chapter, stage: G.stageIdx, units, cleared: saveData && saveData.cleared? saveData.cleared.slice(): [] };
 }
 if (saveData) return { chapter: saveData.chapter || 0, stage: saveData.stage || 0, units: JSON.parse(JSON.stringify(saveData.units || {})), cleared: (saveData.cleared || []).slice() };
