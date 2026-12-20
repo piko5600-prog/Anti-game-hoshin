@@ -12,7 +12,111 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
+<style id="critical-css">
+* { margin:0; padding:0; box-sizing:border-box;}
+html, body {
+font-family:'Noto Sans TC',-apple-system,BlinkMacSystemFont,sans-serif;
+background:#14121F radial-gradient(circle at 20% 0%, #2A2440 0%, transparent 55%), radial-gradient(circle at 85% 100%, #3A2A18 0%, transparent 50%);
+color:#F3EFE4; min-height:100dvh; overflow-x:hidden;
+-webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none;
+}
+button { font-family:inherit; cursor:pointer;}
+.hidden { display:none!important;}
+#title-screen { min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:18px 14px;}
+.title-card { max-width:430px; width:100%; text-align:center; background:rgba(30,27,46,.92); border:2px solid #8A7433; border-radius:24px; padding:26px 20px 22px; box-shadow:0 18px 44px -12px rgba(0,0,0,.7);}
+.title-seal { width:76px; height:76px; margin:0 auto 10px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #FFE9A8, #C9962E 70%); display:flex; align-items:center; justify-content:center; font-size:38px; font-weight:900; color:#5A3A08; box-shadow:0 0 0 5px rgba(201,150,46,.25), 0 10px 22px -6px rgba(0,0,0,.6);}
+.game-title { font-size:31px; font-weight:900; letter-spacing:.06em; background:linear-gradient(92deg,#F5D67B,#FFF3C4 45%,#D9A441); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.game-sub { font-size:13px; letter-spacing:.42em; color:#B8AEE0; font-weight:700; margin-top:2px;}
+.title-desc { font-size:13px; color:#CFC9B8; line-height:1.7; margin:12px 2px 14px;}
+.title-cast { display:flex; justify-content:center; gap:6px; margin-bottom:16px;}
+.title-cast img { width:44px; height:44px; border-radius:50%; object-fit:cover; border:2px solid #8A7433;}
+.btn-main { width:100%; min-height:54px; border:none; border-radius:16px; font-size:16px; font-weight:900; letter-spacing:.08em; color:#FFF7E0; background:linear-gradient(135deg,#7C3AED,#5B21B6); box-shadow:0 4px 0 #3B1470, 0 10px 20px -8px rgba(124,58,237,.7); margin-bottom:10px;}
+.btn-main:active { transform:translateY(2px); box-shadow:0 1px 0 #3B1470;}
+.btn-sub { width:100%; min-height:50px; border:2px solid #57507A; border-radius:16px; font-size:15px; font-weight:800; color:#D9D2F5; background:rgba(87,80,122,.25); margin-bottom:10px;}
+.btn-sub:disabled { opacity:.38;}
+.title-note { font-size:11px; color:#8E87A8; line-height:1.6;}
+.sfx-glow { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle, var(--sfx-c, #F5D67B) 0%, transparent 62%); opacity:.55; animation:sfxGlow 1.25s ease-out forwards; }
+#map-wrap.sfx-shake { animation:sfxShake .32s ease; }
+.cx-card { display:flex; gap:10px; background:#241F3D; border:1.5px solid #57507A; border-radius:14px; padding:10px; text-align:left; }
+.cx-card.boss { border-color:#8A3B3B; }
+.cx-face { width:74px; height:74px; border-radius:12px; object-fit:cover; border:2px solid #8A7433; background:#17132A; flex-shrink:0; }
+.cx-card.boss .cx-face { border-color:#B04A4A; }
+.cx-main { flex:1; min-width:0; }
+.cx-name { font-weight:900; font-size:16px; color:#FFF3D6; }
+.cx-chip { display:inline-block; font-size:10.5px; font-weight:800; padding:1.5px 7px; border-radius:999px; margin-left:5px; vertical-align:2px; }
+.cx-chip.hero { background:#2E4A7A; color:#BCD7FF; }
+.cx-chip.foe { background:#6E2A2A; color:#FFC9C9; }
+.cx-chip.bosschip { background:#8A6D1F; color:#FFE9A8; }
+.cx-stats { font-size:12px; color:#CFC8EC; margin-top:3px; line-height:1.7; }
+.cx-bar { display:inline-block; width:58px; height:6px; background:#17132A; border-radius:3px; vertical-align:middle; overflow:hidden; margin:0 3px; }
+.cx-bar i { display:block; height:100%; background:linear-gradient(90deg,#B98A2F,#F5D67B); }
+.cx-skill { margin-top:5px; background:#17132A; border:1px solid #57507A; border-radius:9px; padding:5px 8px; font-size:12px; color:#E8E2FF; line-height:1.55; }
+.cx-zoom { cursor:pointer; }
+#cx-detail { position:fixed; inset:0; z-index:75; background:rgba(8,6,16,.86); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; padding:16px; }
+.cxd-card { position:relative; width:100%; max-width:400px; max-height:88vh; overflow-y:auto; background:#221E36; border:2px solid #8A7433; border-radius:20px; padding:20px 18px 16px; box-shadow:0 22px 50px -12px rgba(0,0,0,.85); animation:pvIn .3s ease; }
+.cxd-close { position:absolute; top:10px; right:10px; width:34px; height:34px; border-radius:50%; border:1.5px solid #57507A; background:rgba(87,80,122,.35); color:#E7E2F7; font-size:16px; font-weight:900; cursor:pointer; z-index:2; }
+.cxd-head { display:flex; gap:14px; align-items:flex-end; justify-content:center; margin-bottom:8px; }
+.cxd-face { width:126px; height:126px; border-radius:16px; object-fit:cover; border:2.5px solid #C9962E; background:#17132A; display:flex; align-items:center; justify-content:center; font-size:52px; flex-shrink:0; }
+.cxd-card.boss .cxd-face { border-color:#B04A4A; }
+.cxd-sprite { height:148px; max-width:148px; object-fit:contain; filter:drop-shadow(0 6px 8px rgba(0,0,0,.5)); }
+.cxd-name { font-size:25px; font-weight:900; color:#FFF3C4; text-align:center; letter-spacing:.04em; }
+.cxd-cls { text-align:center; font-size:13.5px; color:#B8AEE0; margin:2px 0 10px; }
+.cxd-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px 14px; font-size:14px; color:#E7E2F7; background:rgba(23,19,42,.6); border:1px solid #3E3860; border-radius:12px; padding:11px 13px; }
+.cxd-grid .cx-bar { width:64px; }
+.cxd-skill { margin-top:10px; font-size:13.5px; line-height:1.65; color:#E7E2F7; background:rgba(124,58,237,.13); border:1px solid rgba(168,85,247,.4); border-radius:12px; padding:10px 13px; }
+.cxd-skill b { color:#F5D67B; }
+.cxd-bio { margin-top:10px; font-size:13.5px; line-height:1.75; color:#CFC8EC; }
+.cxd-growth { margin-top:8px; font-size:12.5px; color:#8FE3A8; text-align:center; }
+.cx-preview-btn { margin-top:6px; padding:6px 12px; border-radius:999px; border:1.5px solid #C9962E; background:linear-gradient(180deg,#8A6D1F,#6E5514); color:#FFE9A8; font-weight:900; font-size:12.5px; cursor:pointer; font-family:inherit; }
+#cx-preview { position:fixed; inset:0; z-index:80; background:rgba(8,6,16,.86); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; }
+.cx-stage { position:relative; width:280px; height:300px; display:flex; align-items:center; justify-content:center; }
+.cx-stage .sfx-glow { animation:sfxGlow 2.4s ease-out infinite alternate; }
+#cx-pv-sigil { position:absolute; inset:0; z-index:1; display:flex; align-items:center; justify-content:center; animation:pvIn .45s ease forwards; }
+#cx-pv-sigil svg { width:262px; height:262px; }
+#cx-pv-sprite { height:190px; max-width:240px; object-fit:contain; filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)); animation:sfxIn 1.25s ease forwards; position:relative; z-index:2; }
+#cx-pv-name { position:absolute; left:50%; top:-6px; transform:translateX(-50%); white-space:nowrap; z-index:3; background:rgba(16,12,30,.93); border:1.5px solid #C9962E; color:#FFE9A8; font-weight:900; font-size:19px; letter-spacing:.08em; padding:8px 18px; border-radius:999px; box-shadow:0 8px 20px rgba(0,0,0,.55); }
+#cx-pv-parts span { position:absolute; left:50%; top:42%; font-size:26px; z-index:1; animation:sfxPart .8s ease-out forwards; }
+.cx-pv-hint { position:absolute; left:50%; bottom:-34px; transform:translateX(-50%); white-space:nowrap; color:#CFC8EC; font-size:13px; font-weight:700; }
+.cx-skill b { color:#F5D67B; }
+.cx-bio { font-size:11.5px; color:#9D94C4; line-height:1.6; margin-top:5px; }
+.cx-sprite { width:44px; height:58px; object-fit:contain; flex-shrink:0; align-self:center; filter:drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+#map-wrap.sfx-shake-lg { animation:sfxShakeLg .45s ease; }
+@keyframes sfxIn { 0% { opacity:0; transform:scale(.4) translateY(16px);} 25% { opacity:1; transform:scale(1.12) translateY(0);} 45% { transform:scale(1) translateX(0);} 62% { transform:scale(1.07) translateX(var(--sfx-lunge, 10px));} 100% { opacity:1; transform:scale(1) translateX(0);} }
+@keyframes sfxGlow { 0% { opacity:0; transform:scale(.5);} 30% { opacity:.6;} 100% { opacity:0; transform:scale(1.3);} }
+@keyframes sfxPart { 0% { opacity:0; transform:translate(0,0) scale(.5);} 25% { opacity:1;} 100% { opacity:0; transform:translate(var(--dx), var(--dy)) scale(1.3);} }
+@keyframes sfxShake { 0%,100% { transform:translate(0,0);} 25% { transform:translate(3px,-2px);} 55% { transform:translate(-3px,2px);} 80% { transform:translate(2px,1px);} }
+@keyframes pvIn { 0% { opacity:0; transform:scale(.65);} 100% { opacity:1; transform:scale(1);} }
+@keyframes sfxShakeLg { 0%, 100% { transform:translate(0, 0); } 20% { transform:translate(-7px, 3px); } 40% { transform:translate(6px, -4px); } 60% { transform:translate(-5px, -2px); } 80% { transform:translate(4px, 2px); } }
+</style>
+</head>
+<body>
+<script>
+window.__stubNote=function(){var d=document.getElementById('bootNote');if(!d){d=document.createElement('div');d.id='bootNote';d.style.cssText='position:fixed;left:50%;bottom:12%;transform:translateX(-50%);background:rgba(20,16,40,.93);color:#e8e2ff;border:1px solid #6d64b8;border-radius:10px;padding:10px 18px;font-size:14px;z-index:9999';d.textContent='遊戲資料下載中，請稍候…';document.body.appendChild(d);}d.style.display='block';clearTimeout(window.__stubT);window.__stubT=setTimeout(function(){d.style.display='none';},2500);};
+function newGame(){__stubNote()} function continueGame(){__stubNote()} function showHelp(){__stubNote()} function openCodex(){__stubNote()} function openChapters(){__stubNote()} function openSlots(){__stubNote()}
+</script>
+
+
+<!-- ===== 標題畫面 ===== -->
+<div id="title-screen">
+<div class="title-card">
+<div class="title-seal">封</div>
+<div id="cx-detail" class="hidden" onclick="if(event.target===this)closeCodexDetail()"><div class="cxd-card" id="cxd-card"></div></div>
+<div id="cx-preview" class="hidden" onclick="closeSkillPreview()"><div class="cx-stage"><div class="sfx-glow"></div><div id="cx-pv-sigil"></div><img id="cx-pv-sprite" alt=""><div id="cx-pv-parts"></div><div id="cx-pv-name"></div><div class="cx-pv-hint">點任意處關閉</div></div></div>
+<div class="game-title">封神演義</div>
+<div class="game-sub">封 神 戰 棋</div>
+<p class="title-desc">率領太公望與崑崙山眾仙，在格子戰場上運籌帷幄——<br>迎戰聞仲、趙公明與狐媚妲己，完成封神大業！</p>
+<div class="title-cast" id="title-cast"></div>
+<button class="btn-main" onclick="newGame()">⚔️ 新的封神之戰</button>
+<button class="btn-sub" id="btn-continue" onclick="continueGame()">📜 繼續作戰</button>
+<button class="btn-sub" onclick="showHelp()">📖 玩法說明</button>
+<button class="btn-sub" onclick="openCodex()">🗂️ 角色名鑑</button>
+<button class="btn-sub" onclick="openChapters()">📚 章節選擇</button>
+<button class="btn-sub" onclick="openSlots()">💾 存檔／讀取</button>
+<p class="title-note">點選我方角色 → 藍格移動 → 紅格攻擊敵人<br>善用宝貝（技能）與地形防禦，別讓太公望倒下！</p>
+</div>
+</div>
 <style>
+
 * { margin:0; padding:0; box-sizing:border-box;}
 html, body {
 font-family:'Noto Sans TC',-apple-system,BlinkMacSystemFont,sans-serif;
@@ -356,29 +460,8 @@ button { font-family:inherit; cursor:pointer;}
 .burn-bb .fl.f2 { left:8%; width:38%; animation-duration:.38s; animation-delay:.12s; opacity:.9; }
 .burn-bb .fl.f3 { left:60%; width:36%; animation-duration:.44s; animation-delay:.21s; opacity:.9; }
 @keyframes flameFlick { from { transform:translateX(-50%) scaleY(.86) skewX(-2.5deg); } to { transform:translateX(-50%) scaleY(1.14) skewX(3deg); } }
-</style>
-</head>
-<body>
 
-<!-- ===== 標題畫面 ===== -->
-<div id="title-screen">
-<div class="title-card">
-<div class="title-seal">封</div>
-<div id="cx-detail" class="hidden" onclick="if(event.target===this)closeCodexDetail()"><div class="cxd-card" id="cxd-card"></div></div>
-<div id="cx-preview" class="hidden" onclick="closeSkillPreview()"><div class="cx-stage"><div class="sfx-glow"></div><div id="cx-pv-sigil"></div><img id="cx-pv-sprite" alt=""><div id="cx-pv-parts"></div><div id="cx-pv-name"></div><div class="cx-pv-hint">點任意處關閉</div></div></div>
-<div class="game-title">封神演義</div>
-<div class="game-sub">封 神 戰 棋</div>
-<p class="title-desc">率領太公望與崑崙山眾仙，在格子戰場上運籌帷幄——<br>迎戰聞仲、趙公明與狐媚妲己，完成封神大業！</p>
-<div class="title-cast" id="title-cast"></div>
-<button class="btn-main" onclick="newGame()">⚔️ 新的封神之戰</button>
-<button class="btn-sub" id="btn-continue" onclick="continueGame()">📜 繼續作戰</button>
-<button class="btn-sub" onclick="showHelp()">📖 玩法說明</button>
-<button class="btn-sub" onclick="openCodex()">🗂️ 角色名鑑</button>
-<button class="btn-sub" onclick="openChapters()">📚 章節選擇</button>
-<button class="btn-sub" onclick="openSlots()">💾 存檔／讀取</button>
-<p class="title-note">點選我方角色 → 藍格移動 → 紅格攻擊敵人<br>善用宝貝（技能）與地形防禦，別讓太公望倒下！</p>
-</div>
-</div>
+</style>
 
 <!-- ===== 遊戲畫面 ===== -->
 <div id="chapter-overlay" class="overlay hidden">
