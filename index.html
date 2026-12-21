@@ -449,6 +449,29 @@ button { font-family:inherit; cursor:pointer;}
 @keyframes streakIn { 25% { opacity:1; } to { transform:rotate(36deg) translate(0, 0); opacity:0; } }
 .cast-ring { position:absolute; inset:-16%; z-index:1; pointer-events:none; animation:castRing .95s ease-out forwards; }
 .cast-ring svg { width:100%; height:100%; }
+.cast-ring.big { inset:-72%; }
+.cast-ring.huge { inset:-175%; }
+/* ===== 戰鬥特效包（v34） ===== */
+#fx-tint { position:absolute; inset:0; z-index:25; pointer-events:none; opacity:0; transition:opacity .18s ease; border-radius:14px; }
+#fx-tint.on { opacity:1; }
+#skill-card { position:absolute; left:0; right:0; top:36%; z-index:63; text-align:center; pointer-events:none; padding:12px 8px 16px; background:linear-gradient(90deg, transparent, rgba(12,7,24,.9) 16%, rgba(12,7,24,.9) 84%, transparent); border-top:2px solid rgba(245,214,123,.85); border-bottom:2px solid rgba(245,214,123,.85); }
+#skill-card .sc-user { font-size:13px; letter-spacing:.42em; color:#E8D9B0; margin-bottom:2px; text-shadow:0 2px 4px #000; }
+#skill-card .sc-name { font-family:'Kaiti TC','STKaiti','KaiTi','DFKai-SB',serif; font-size:min(54px, 11vw); font-weight:900; letter-spacing:.08em; line-height:1.15; color:#FFE9A8; white-space:nowrap; text-shadow:0 0 18px var(--sfx-c, #F5D67B), 0 3px 5px #000, 0 0 42px var(--sfx-c, #F5D67B); }
+#skill-card.show { animation:scIn .95s ease forwards; }
+@keyframes scIn { 0% { opacity:0; transform:scaleX(.55); } 12% { opacity:1; transform:scaleX(1); } 76% { opacity:1; } 100% { opacity:0; transform:scaleX(1.02); } }
+#battle-hud { position:absolute; top:6px; left:6px; right:6px; z-index:66; display:flex; justify-content:space-between; align-items:flex-start; gap:6px; pointer-events:none; }
+#stats-board { background:rgba(13,10,24,.78); border:1px solid rgba(245,214,123,.55); color:#F3E9C8; border-radius:999px; padding:4px 11px; font-size:11.5px; font-weight:700; letter-spacing:.02em; box-shadow:0 2px 8px rgba(0,0,0,.45); white-space:nowrap; }
+#stats-board b { color:#FFD54F; font-size:12.5px; }
+#hud-btns { display:flex; gap:5px; pointer-events:auto; }
+#hud-btns button { background:rgba(13,10,24,.78); border:1px solid #57507A; color:#D9D2F5; border-radius:999px; padding:4px 10px; min-height:29px; font-size:11.5px; font-weight:800; box-shadow:0 2px 8px rgba(0,0,0,.45); }
+#hud-btns button.on { border-color:#F5D67B; color:#FFE9A8; }
+#hud-btns button.off { opacity:.55; }
+.status-badge { position:absolute; top:-5px; right:-5px; font-size:11px; z-index:6; pointer-events:none; filter:drop-shadow(0 1px 2px rgba(0,0,0,.75)); }
+.proj { position:absolute; width:0; height:0; z-index:59; pointer-events:none; }
+.proj-inner { position:absolute; left:-12px; top:-12px; font-size:23px; line-height:1; filter:drop-shadow(0 0 7px rgba(255,120,20,.95)); animation:projArc .48s linear forwards; }
+@keyframes projArc { 0% { transform:translateY(0) scale(1); } 35% { transform:translateY(-48px) scale(1.12); } 100% { transform:translateY(0) scale(.92); } }
+.dmg-float.crit { font-size:25px; color:#FF5252; text-shadow:0 2px 4px #000, 0 0 12px rgba(255,60,40,.85); }
+.dmg-float.ko { font-size:19px; color:#FFD54F; text-shadow:0 2px 4px #000, 0 0 12px rgba(255,170,0,.9); }
 @keyframes castRing { 0% { transform:scale(.35) rotate(0deg); opacity:0; } 18% { opacity:.95; } 100% { transform:scale(1.15) rotate(50deg); opacity:0; } }
 #map-wrap.sfx-shake-lg { animation:sfxShakeLg .45s ease; }
 @keyframes sfxShakeLg { 0%, 100% { transform:translate(0, 0); } 20% { transform:translate(-7px, 3px); } 40% { transform:translate(6px, -4px); } 60% { transform:translate(-5px, -2px); } 80% { transform:translate(4px, 2px); } }
@@ -503,7 +526,7 @@ button { font-family:inherit; cursor:pointer;}
 <button class="top-btn" id="btn-voice" onclick="toggleVoice()">🔊 語音</button>
 <button class="top-btn" onclick="openSlots()">💾 存檔</button>
 </div>
-<div id="map-wrap"><div id="map"></div><div id="skill-fx" class="hidden"><div class="sfx-glow"></div><div id="sfx-sigil"></div><img id="sfx-sprite" alt=""><div id="sfx-parts"></div><div id="sfx-name"></div></div><div id="skill-banner" class="hidden"><div class="sb-plate"><div class="sb-user"></div><div class="sb-name"></div><div class="sb-shine"></div></div></div><div id="fx-layer"></div></div>
+<div id="map-wrap"><div id="map"></div><div id="skill-fx" class="hidden"><div class="sfx-glow"></div><div id="sfx-sigil"></div><img id="sfx-sprite" alt=""><div id="sfx-parts"></div><div id="sfx-name"></div></div><div id="skill-banner" class="hidden"><div class="sb-plate"><div class="sb-user"></div><div class="sb-name"></div><div class="sb-shine"></div></div></div><div id="fx-layer"></div><div id="fx-tint"></div><div id="skill-card" class="hidden"><div class="sc-user"></div><div class="sc-name"></div></div><div id="battle-hud"><div id="stats-board">⚔️ 累計傷害 <b id="stat-dmg">0</b>・💥 擊破 <b id="stat-kills">0</b></div><div id="hud-btns"><button id="btn-fx" onclick="toggleFx()">✨ 特效開</button><button id="btn-speed" onclick="toggleSpeed()">⏩ 1x</button><button id="btn-auto" onclick="toggleAuto()">🤖 手動</button></div></div></div>
 <div id="unit-panel"><div class="panel-hint">點選一位我方仙人開始行動<br>（藍格＝可移動・紅格＝可攻擊）</div></div>
 <div id="action-menu" class="hidden">
 <button id="act-attack" onclick="chooseAttack()">⚔️ 攻擊</button>
@@ -631,7 +654,9 @@ skill:{ name:'惡虎撲', type:'dmg', power:1.35, rmin:1, rmax:1, cost:6, desc:'
 guangchengzi: { name:'廣成子', cls:'十二金仙之首（客串）', hp:48, mp:24, atk:17, def:12, mov:5, rmin:1, rmax:1, mtype:'foot', growth:{hp:6,atk:2,def:2,mp:2},
 skill:{ name:'番天印', type:'dmg', power:1.6, rmin:1, rmax:2, cost:12, desc:'番天印・天地翻覆・威力160%・射程1~2'}},
 chijingzi: { name:'赤精子', cls:'十二金仙（客串）', hp:44, mp:22, atk:16, def:11, mov:5, rmin:1, rmax:1, mtype:'foot', growth:{hp:6,atk:2,def:2,mp:2},
-skill:{ name:'陰陽鏡', type:'dmg', power:1.5, rmin:1, rmax:3, cost:11, desc:'陰陽鏡・照生定死・威力150%・射程1~3'}}
+skill:{ name:'陰陽鏡', type:'dmg', power:1.5, rmin:1, rmax:3, cost:11, desc:'陰陽鏡・照生定死・威力150%・射程1~3'}},
+rikua: { name:'陸壓道人', cls:'散仙（客串）', hp:46, mp:24, atk:17, def:11, mov:5, rmin:1, rmax:1, mtype:'foot', growth:{hp:6,atk:2,def:2,mp:2},
+skill:{ name:'斬仙飛刀', type:'dmg', power:1.7, rmin:1, rmax:3, cost:12, desc:'斬仙飛刀・請宝貝轉身・威力170%・射程1~3'}}
 };
 
 const FOES = {
@@ -707,7 +732,13 @@ skill:{ name:'落魂陣', type:'dmg', power:1.45, rmin:1, rmax:3, cost:9}},
 wangyi: { name:'王奕', cls:'十天君・紅水陣主', boss:true, hp:40, mp:18, atk:12, def:9, mov:4, rmin:1, rmax:1, mtype:'foot',
 skill:{ name:'紅水陣', type:'dmg', power:1.4, rmin:1, rmax:3, cost:8}},
 zhangshao: { name:'張紹', cls:'十天君・紅沙陣主', boss:true, hp:42, mp:18, atk:13, def:10, mov:4, rmin:1, rmax:1, mtype:'foot',
-skill:{ name:'紅沙陣', type:'aoe', power:1.2, rmin:1, rmax:2, cost:9}}
+skill:{ name:'紅沙陣', type:'aoe', power:1.2, rmin:1, rmax:2, cost:9}},
+chenkugong: { name:'陳九公', cls:'趙公明弟子', boss:true, hp:38, mp:14, atk:13, def:9, mov:5, rmin:1, rmax:1, mtype:'foot',
+skill:{ name:'追魂飛劍', type:'dmg', power:1.35, rmin:1, rmax:3, cost:7}},
+yaoshaosi: { name:'姚少司', cls:'趙公明弟子', boss:true, hp:40, mp:16, atk:12, def:9, mov:5, rmin:1, rmax:1, mtype:'foot',
+skill:{ name:'攝魂鈴', type:'dmg', power:1.3, rmin:1, rmax:3, cost:7}},
+choukoumei2: { name:'趙公明', cls:'黑虎玄壇真君・金蛟剪', boss:true, hp:60, mp:18, atk:18, def:10, mov:5, rmin:1, rmax:2, mtype:'foot',
+skill:{ name:'金蛟剪', type:'aoe', power:1.25, rmin:1, rmax:2, cost:10}}
 };
 
 
@@ -1030,6 +1061,72 @@ foes:[ ['bunchuu',10,4,14],['jili',9,2,12],['yuqing',9,6,12],['soldier',11,3,11]
 intro:[ ['bunchuu','十絶陣已破……老夫小覷了崑崙。傳令，暫退岐山整軍！'],
 ['huangfeihu','想退？武成王在此——殷商休想踏過岐山一步！'],
 ['taikobo','諸位，乘勝追擊，莫讓聞仲重整旗鼓！']]}
+]},
+{ id:'ch5', name:'第五章・趙公明', sub:'漫畫版第五章・定海珠', lvStart:10, stages: [
+{ name:'第五章之一・定海珠', sub:'趙公明下山',
+map:[ '....TT......',
+'.T..TT...M..',
+'.....R......',
+'..TT.RR...C.',
+'RRRRRRRRRR.C',
+'..TT.RR...C.',
+'.....R...T..',
+'.M...R......',
+'....TT......'],
+heroes:[ ['taikobo',1,4],['supushan',0,3],['youzen',2,5],['nataku',2,2],['tenka',0,7],['raishinshi',0,1],['igo',1,5]],
+foes:[ ['choukoumei',10,4,16],['chenkugong',9,2,14],['yaoshaosi',9,6,14],['soldier',11,2,12],['soldier',11,6,12],['archer',11,0,12],['caster',10,7,12],['brute',11,4,12]],
+intro:[ ['choukoumei','吾乃峨嵋山趙公明！聞太師有難，趙某下山——崑崙的小輩，誰敢擋我定海珠！'],
+['taikobo','趙公明……截教高手。諸位小心，他的二十四顆定海珠連環齊發，威力驚人！'],
+['youzen','哼，宝貝再利，也要打得中才行。全軍，散開迎敵！'],
+['chenkugong','師父，讓弟子先會會他們！']]},
+{ name:'第五章之二・落寶金錢', sub:'金蛟剪',
+map:[ '..MM....MM..',
+'.MMMM..MMM..',
+'..MM.TT.MM..',
+'....TT......',
+'.T..RR..T...',
+'....RR......',
+'..T.RR..MM..',
+'....RR.MMM..',
+'....TT..M...'],
+heroes:[ ['taikobo',1,4],['supushan',0,4],['youzen',2,3],['nataku',2,5],['huangfeihu',1,2],['jinzha',1,6],['muzha',0,5]],
+foes:[ ['choukoumei2',10,4,18],['brute',8,3,14],['brute',7,3,14],['caster',11,2,14],['caster',11,6,14],['archer',11,4,14],['soldier',11,1,13],['soldier',11,7,13]],
+intro:[ ['taikobo','方才武夷山兩位散仙——蕭升、曹寶以「落寶金錢」收去了定海珠。可惜蕭升道友遭了毒手……此仇，今日一併討回！'],
+['choukoumei','落寶金錢……！哼，珠子沒了，我還有向三霄借來的金蛟剪！雙蛟絞殺，今日叫你們葬身武夷山！'],
+['youzen','金蛟剪乃雙蛟所化，鋒銳無匹。諸位，莫要硬接他的剪光！'],
+['huangfeihu','武成王在此！趙公明，接招！']]},
+{ name:'第五章之三・釘頭七箭', sub:'陸壓道人・草人拜祭',
+map:[ '....TT......',
+'.T........T.',
+'.....CC.....',
+'....CCCC....',
+'.TT..CC..TT.',
+'....CCCC....',
+'.....CC.....',
+'.T........T.',
+'....TT......'],
+heroes:[ ['taikobo',2,4],['supushan',0,4],['rikua',3,6],['youzen',1,1],['taiitsu',1,6],['yunzhongzi',3,2]],
+foes:[ ['yaobin',10,4,16],['caster',9,2,14],['caster',9,6,14],['brute',10,1,14],['brute',10,7,14],['archer',11,2,13],['archer',11,6,13],['soldier',11,4,13]],
+intro:[ ['rikua','呵呵，貧道陸壓，雲遊至此。趙公明的定海珠、金蛟剪皆非凡物——硬拼，不如咒殺。'],
+['taikobo','釘頭七箭書……結草人、書符籙，拜祭二十一日，箭落之時，公明魂歸封神榜。好狠的計。'],
+['rikua','狠的是劫數，不是我。姚賓那廝嗅到了風聲，今夜必來毀壇——護住祭壇，拜祭不能斷！'],
+['yaobin','落魂陣的手段，也讓你們嚐嚐！毀了這草人祭壇！']]},
+{ name:'第五章之四・公明殞命', sub:'決戰趙公明',
+map:[ '....WW......',
+'.TT.WW..CC..',
+'.TT.WW..CC..',
+'...BBB......',
+'....WW..TT..',
+'....WW..TT..',
+'...BBB......',
+'.TT.WW......',
+'....WW..TT..'],
+heroes:[ ['taikobo',1,4],['supushan',0,4],['youzen',2,3],['nataku',2,5],['tenka',1,2],['huangfeihu',1,6],['lijing',0,3],['raishinshi',0,6]],
+foes:[ ['choukoumei2',10,4,20],['chenkugong',9,2,16],['yaoshaosi',9,6,16],['brute',10,1,15],['brute',10,7,15],['caster',11,2,15],['archer',11,5,15],['soldier',11,4,15]],
+intro:[ ['choukoumei','咳……頭痛欲裂……是釘頭七箭書！？陸壓——！縱是咒殺將至，我趙公明也要戰到最後一刻！'],
+['rikua','二十一日已滿。公明道友，劫數難逃——封神榜上有名，莫要再掙扎了。'],
+['taikobo','趙公明已是強弩之末，但困獸猶鬥。諸位，這是最後一戰——三霄娘娘還在峨嵋山等他回去，我們送他上路！'],
+['tenka','莫邪宝劍在此！公明，受死！']]}
 ]}
 ];
 
@@ -1040,7 +1137,7 @@ let G = null;
 let saveData = null; // { stage:idx, units:{id:{lv,exp}}}
 const SAVE_KEY = 'hoshin_srpg_save_v1';
 const FAST = () =>!!window.SRPG_FAST;
-const sleep = ms => new Promise(r => setTimeout(r, FAST()? 0: ms));
+const sleep = ms => new Promise(r => setTimeout(r, FAST()? 0: ms / (window.__speedMul || 1)));
 const $ = id => document.getElementById(id);
 const inBoard = (x,y) => x>=0 && y>=0 && x<12 && y<9;
 const key = (x,y) => x+','+y;
@@ -1112,7 +1209,7 @@ if (window.__resetBoardZoom) window.__resetBoardZoom();
 const st = stagesOf(ch)[idx];
 uidSeq = 1;
 G = { chapter: ch, stageIdx: idx, stage: st, map: st.map.map(r => r.split('')), turn: 1, phase: 'player',
-units: [], selected: null, mode: 'idle', reach: {}, targets: [], over: false, busy: false, burn: {}};
+units: [], selected: null, mode: 'idle', reach: {}, targets: [], over: false, busy: false, burn: {}, stats: { dmg: 0, kills: 0 }};
 joinFloor = (CHAPTERS[ch].lvStart || 0) + idx * 2 + 1;
   st.heroes.forEach(h => G.units.push(makeHero(h[0], h[1], h[2])));
 st.foes.forEach(f => G.units.push(makeFoe(f[0], f[1], f[2], f[3])));
@@ -1124,6 +1221,7 @@ $('battle-overlay').classList.add('hidden');
 $('stage-name').textContent = st.name;
 buildMap();
 renderAll();
+updateStatsBoard(); refreshHudBtns();
 showPanel(null);
 if (showIntro && st.intro && st.intro.length) runDialogue(st.intro, () => banner(st.name, '我方回合・進擊！'));
 else banner(st.name, st.sub);
@@ -1220,6 +1318,12 @@ else { const sp = document.createElement('span'); sp.className = 'token'; sp.tex
 const hb = document.createElement('div'); hb.className = 'hpbar';
 const fill = document.createElement('i'); fill.style.width = Math.max(0, Math.round(u.hp / u.maxhp * 100)) + '%';
 hb.appendChild(fill); el.appendChild(hb);
+if (fxEnabled()) {
+const badges = [];
+if (u.rooted) badges.push('🪢');
+if (G.burn && G.burn[u.x + ',' + u.y]) badges.push('🔥');
+if (badges.length) { const bd = document.createElement('span'); bd.className = 'status-badge'; bd.textContent = badges.join(''); el.appendChild(bd); }
+}
 tileEl(u.x, u.y).appendChild(el);
 });
 $('turn-label').textContent = '第 ' + G.turn + ' 回合';
@@ -1425,9 +1529,12 @@ if (G.units.every(v => v.side!== 'hero' || v.hp <= 0 || v.acted)) endPlayerPhase
 }
 
 /* ================= 戰鬥 ================= */
+let lastCrit = false;
 function calcDamage(att, def, mult) {
 const raw = att.atk * mult - def.def * (1 + terrainDef(def) / 100);
-const dmg = Math.max(1, Math.round(raw + (Math.random() * 5 - 2)));
+const roll = Math.random() * 5 - 2;
+lastCrit = roll > 2.3;
+const dmg = Math.max(1, Math.round(raw + roll));
 return dmg;
 }
 function boUnitHTML(u) {
@@ -1443,7 +1550,7 @@ await sleep(650);
 }
 async function closeBattleScene(delay) { await sleep(delay || 500); $('battle-overlay').classList.add('hidden');}
 
-const SKILL_FX = { '太極符印':{e:'🟣',c:'#A855F7',s:'taichi'}, '命之吐息':{e:'💚',c:'#4ADE80',s:'heal'}, '火尖槍・乾坤圈':{e:'🔥',c:'#F97316',s:'fire'}, '哮天犬襲擊':{e:'💨',c:'#93C5FD',s:'dog'}, '莫邪宝劍':{e:'⚔️',c:'#FACC15',s:'sword'}, '風雷轟擊':{e:'⚡',c:'#FDE047',s:'thunder'}, '捆仙繩':{e:'🪢',c:'#D6A05A',s:'bind'}, '降魔杵':{e:'💥',c:'#FB923C',s:'crush'}, '開天珠':{e:'🔮',c:'#C084FC',s:'orb'}, '雌雄双鞭・雷撃':{e:'⚡',c:'#FDE047',s:'thunder'}, '定海珠連撃':{e:'🔵',c:'#60A5FA',s:'orb'}, '魅惑妖香':{e:'🌸',c:'#F9A8D4',s:'charm'}, '通天神火柱':{e:'🔥',c:'#F97316',s:'fire'}, '九龍神火罩':{e:'🐉',c:'#EF4444',s:'fire'}, '玲瓏寶塔':{e:'🗼',c:'#FACC15',s:'tower'}, '畫戟寒波':{e:'🌊',c:'#38BDF8',s:'wave'}, '琵琶魔音':{e:'🎵',c:'#E879F9',s:'music'}, '讒言惑眾':{e:'💬',c:'#A8A29E',s:'speech'}, '佞臣令箭':{e:'🏹',c:'#F87171',s:'arrow'}, '神牛衝鋒':{e:'🐂',c:'#FFB74D',s:'crush'}, '連環雙刀':{e:'⚔️',c:'#A5D6A7',s:'sword'}, '開山大斧':{e:'🪓',c:'#FFCC80',s:'crush'}, '鎮關鐵戟':{e:'🔱',c:'#90CAF9',s:'sword'}, '火龍標':{e:'🐉',c:'#FF7043',s:'fire'}, '烈火計':{e:'🧨',c:'#FF5722',s:'fire'}, '呼名落馬術':{e:'💫',c:'#B388FF',s:'bind'}, '風林丸':{e:'⚫',c:'#90A4AE',s:'orb'}, '化血神刀':{e:'🩸',c:'#EF5350',s:'sword'}, '柴刀破軍':{e:'⚔️',c:'#BCAAA4',s:'sword'}, '南宮破陣槍':{e:'🔱',c:'#FFE082',s:'sword'}, '辛甲快劍':{e:'🗡️',c:'#B0BEC5',s:'sword'}, '遁龍樁':{e:'✨',c:'#FFAB40',s:'bind'}, '吳鉤雙劍':{e:'⚔️',c:'#81D4FA',s:'sword'}, '探子雙刀':{e:'🗡️',c:'#90A4AE',s:'sword'}, '雷音戟':{e:'⚡',c:'#4FC3F7',s:'thunder'}, '青雲劍・黑風':{e:'🌪️',c:'#4DB6AC',s:'sword'}, '混元傘・遮天':{e:'☂️',c:'#BA68C8',s:'bind'}, '碧玉琵琶・烈風':{e:'🎵',c:'#64B5F6',s:'music'}, '花狐貂襲擊':{e:'🦊',c:'#FFB74D',s:'dog'}, '飛石連打':{e:'🪨',c:'#BCAAA4',s:'crush'}, '毒龍絞':{e:'🐉',c:'#7CB342',s:'sword'}, '惡虎撲':{e:'🐯',c:'#FFB74D',s:'crush'}, '番天印':{e:'🔶',c:'#FFD54F',s:'crush'}, '陰陽鏡':{e:'🪞',c:'#F48FB1',s:'orb'}, '雌雄雙鞭・雷擊':{e:'⚡',c:'#FFEE58',s:'thunder'}, '破軍槍':{e:'🔱',c:'#B0BEC5',s:'sword'}, '斷浪刀':{e:'⚔️',c:'#80CBC4',s:'sword'}, '天絕陣':{e:'☠️',c:'#B0BEC5',s:'crush'}, '地烈陣':{e:'🌋',c:'#FF7043',s:'fire'}, '風吼陣':{e:'🌪️',c:'#4DB6AC',s:'bind'}, '寒冰陣':{e:'❄️',c:'#81D4FA',s:'orb'}, '金光陣':{e:'✨',c:'#FFD54F',s:'orb'}, '化血陣':{e:'🩸',c:'#EF5350',s:'sword'}, '烈焰陣':{e:'🔥',c:'#FF5722',s:'fire'}, '落魂陣':{e:'👻',c:'#9575CD',s:'bind'}, '紅水陣':{e:'🌊',c:'#E53935',s:'wave'}, '紅沙陣':{e:'🏜️',c:'#FFAB40',s:'crush'} };
+const SKILL_FX = { '太極符印':{e:'🟣',c:'#A855F7',s:'taichi'}, '命之吐息':{e:'💚',c:'#4ADE80',s:'heal'}, '火尖槍・乾坤圈':{e:'🔥',c:'#F97316',s:'fire'}, '哮天犬襲擊':{e:'💨',c:'#93C5FD',s:'dog'}, '莫邪宝劍':{e:'⚔️',c:'#FACC15',s:'sword'}, '風雷轟擊':{e:'⚡',c:'#FDE047',s:'thunder'}, '捆仙繩':{e:'🪢',c:'#D6A05A',s:'bind'}, '降魔杵':{e:'💥',c:'#FB923C',s:'crush'}, '開天珠':{e:'🔮',c:'#C084FC',s:'orb'}, '雌雄双鞭・雷撃':{e:'⚡',c:'#FDE047',s:'thunder'}, '定海珠連撃':{e:'🔵',c:'#60A5FA',s:'orb'}, '魅惑妖香':{e:'🌸',c:'#F9A8D4',s:'charm'}, '通天神火柱':{e:'🔥',c:'#F97316',s:'fire'}, '九龍神火罩':{e:'🐉',c:'#EF4444',s:'fire'}, '玲瓏寶塔':{e:'🗼',c:'#FACC15',s:'tower'}, '畫戟寒波':{e:'🌊',c:'#38BDF8',s:'wave'}, '琵琶魔音':{e:'🎵',c:'#E879F9',s:'music'}, '讒言惑眾':{e:'💬',c:'#A8A29E',s:'speech'}, '佞臣令箭':{e:'🏹',c:'#F87171',s:'arrow'}, '神牛衝鋒':{e:'🐂',c:'#FFB74D',s:'crush'}, '連環雙刀':{e:'⚔️',c:'#A5D6A7',s:'sword'}, '開山大斧':{e:'🪓',c:'#FFCC80',s:'crush'}, '鎮關鐵戟':{e:'🔱',c:'#90CAF9',s:'sword'}, '火龍標':{e:'🐉',c:'#FF7043',s:'fire'}, '烈火計':{e:'🧨',c:'#FF5722',s:'fire'}, '呼名落馬術':{e:'💫',c:'#B388FF',s:'bind'}, '風林丸':{e:'⚫',c:'#90A4AE',s:'orb'}, '化血神刀':{e:'🩸',c:'#EF5350',s:'sword'}, '柴刀破軍':{e:'⚔️',c:'#BCAAA4',s:'sword'}, '南宮破陣槍':{e:'🔱',c:'#FFE082',s:'sword'}, '辛甲快劍':{e:'🗡️',c:'#B0BEC5',s:'sword'}, '遁龍樁':{e:'✨',c:'#FFAB40',s:'bind'}, '吳鉤雙劍':{e:'⚔️',c:'#81D4FA',s:'sword'}, '探子雙刀':{e:'🗡️',c:'#90A4AE',s:'sword'}, '雷音戟':{e:'⚡',c:'#4FC3F7',s:'thunder'}, '青雲劍・黑風':{e:'🌪️',c:'#4DB6AC',s:'sword'}, '混元傘・遮天':{e:'☂️',c:'#BA68C8',s:'bind'}, '碧玉琵琶・烈風':{e:'🎵',c:'#64B5F6',s:'music'}, '花狐貂襲擊':{e:'🦊',c:'#FFB74D',s:'dog'}, '飛石連打':{e:'🪨',c:'#BCAAA4',s:'crush'}, '毒龍絞':{e:'🐉',c:'#7CB342',s:'sword'}, '惡虎撲':{e:'🐯',c:'#FFB74D',s:'crush'}, '番天印':{e:'🔶',c:'#FFD54F',s:'crush'}, '陰陽鏡':{e:'🪞',c:'#F48FB1',s:'orb'}, '雌雄雙鞭・雷擊':{e:'⚡',c:'#FFEE58',s:'thunder'}, '破軍槍':{e:'🔱',c:'#B0BEC5',s:'sword'}, '斷浪刀':{e:'⚔️',c:'#80CBC4',s:'sword'}, '天絕陣':{e:'☠️',c:'#B0BEC5',s:'crush'}, '地烈陣':{e:'🌋',c:'#FF7043',s:'fire'}, '風吼陣':{e:'🌪️',c:'#4DB6AC',s:'bind'}, '寒冰陣':{e:'❄️',c:'#81D4FA',s:'orb'}, '金光陣':{e:'✨',c:'#FFD54F',s:'orb'}, '化血陣':{e:'🩸',c:'#EF5350',s:'sword'}, '烈焰陣':{e:'🔥',c:'#FF5722',s:'fire'}, '落魂陣':{e:'👻',c:'#9575CD',s:'bind'}, '紅水陣':{e:'🌊',c:'#E53935',s:'wave'}, '紅沙陣':{e:'🏜️',c:'#FFAB40',s:'crush'}, '追魂飛劍':{e:'🗡️',c:'#FCA5A5',s:'sword'}, '攝魂鈴':{e:'🔔',c:'#C4B5FD',s:'music'}, '金蛟剪':{e:'🐉',c:'#FDE68A',s:'shear'}, '斬仙飛刀':{e:'🌟',c:'#FEF9C3',s:'orb'} };
 const SIGILS = {
 ring: fx => '<svg viewBox="0 0 200 200" width="190" height="190"><circle class="sig-ring" cx="100" cy="100" r="42" fill="none" stroke="' + fx.c + '" stroke-width="5"/><circle class="sig-ring d2" cx="100" cy="100" r="42" fill="none" stroke="' + fx.c + '" stroke-width="3"/></svg>',
 taichi: fx => { let tri = ''; const T = ['☰','☱','☲','☳','☴','☵','☶','☷']; for (let i = 0; i < 8; i++) { const a = i * 45 * Math.PI / 180; const x = 100 + 79 * Math.sin(a), y = 100 - 79 * Math.cos(a); tri += '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="17" fill="#F5D67B" text-anchor="middle" dominant-baseline="central" transform="rotate(' + (i * 45) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')">' + T[i] + '</text>'; } return '<svg viewBox="0 0 200 200" width="248" height="248"><circle cx="100" cy="100" r="97" fill="rgba(88,28,135,.30)"/><circle cx="100" cy="100" r="95" fill="none" stroke="#C9962E" stroke-width="2.5"/><g class="sig-spin-slow">' + tri + '</g><circle cx="100" cy="100" r="57" fill="none" stroke="#C9962E" stroke-width="1.6" opacity=".85"/><g class="sig-spin-rev"><path d="M100,58 A42,42 0 0 1 100,142 A21,21 0 0 1 100,100 A21,21 0 0 0 100,58 Z" fill="#F5D67B"/><path d="M100,58 A42,42 0 0 0 100,142 A21,21 0 0 0 100,100 A21,21 0 0 1 100,58 Z" fill="#241E3E"/><circle cx="100" cy="79" r="6.5" fill="#241E3E"/><circle cx="100" cy="121" r="6.5" fill="#F5D67B"/><circle cx="100" cy="100" r="42" fill="none" stroke="#FFE9A8" stroke-width="2"/></g></svg>'; },
@@ -1460,7 +1567,8 @@ wave: fx => '<svg viewBox="0 0 200 200" width="200" height="200"><path class="si
 music: fx => '<svg viewBox="0 0 200 200" width="190" height="190"><circle class="sig-pulse" cx="100" cy="100" r="44" fill="none" stroke="#E879F9" stroke-width="3"/><text class="sig-rise" x="100" y="96" font-size="42" text-anchor="middle" fill="#F0ABFC">♪</text><text class="sig-rise d1" x="58" y="118" font-size="30" text-anchor="middle" fill="#E879F9">♩</text><text class="sig-rise d2" x="144" y="112" font-size="32" text-anchor="middle" fill="#E879F9">♫</text><text class="sig-rise d3" x="76" y="66" font-size="24" text-anchor="middle" fill="#F5D0FE">♪</text><text class="sig-rise d2" x="128" y="60" font-size="22" text-anchor="middle" fill="#F5D0FE">♩</text></svg>',
 charm: fx => { let h = ''; for (let i = 0; i < 6; i++) { const a = i * 60 * Math.PI / 180; const x = 100 + 54 * Math.sin(a), y = 100 - 54 * Math.cos(a); h += '<path transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') rotate(' + (i * 60) + ') scale(1.5)" d="M0,3 C0,0 -3,-3 -6,-1 C-10,2 -6,9 0,14 C6,9 10,2 6,-1 C3,-3 0,0 0,3 Z" fill="#F472B6"/>'; } return '<svg viewBox="0 0 200 200" width="190" height="190"><g class="sig-spin-slow">' + h + '</g><path transform="translate(100,86) scale(2.1)" d="M0,3 C0,0 -3,-3 -6,-1 C-10,2 -6,9 0,14 C6,9 10,2 6,-1 C3,-3 0,0 0,3 Z" fill="#EC4899"/></svg>'; },
 speech: fx => '<svg viewBox="0 0 200 200" width="190" height="190"><g class="sig-pop"><rect x="52" y="52" width="66" height="42" rx="12" fill="#E7E5E4" stroke="#78716C" stroke-width="2"/><path d="M66,94 L62,110 L82,94 Z" fill="#E7E5E4" stroke="#78716C" stroke-width="2"/><circle cx="70" cy="73" r="4.5" fill="#57534E"/><circle cx="85" cy="73" r="4.5" fill="#57534E"/><circle cx="100" cy="73" r="4.5" fill="#57534E"/></g><g class="sig-pop d2"><rect x="104" y="100" width="52" height="34" rx="10" fill="#D6D3D1" stroke="#78716C" stroke-width="2"/><path d="M140,134 L144,148 L128,134 Z" fill="#D6D3D1" stroke="#78716C" stroke-width="2"/><circle cx="118" cy="117" r="3.8" fill="#57534E"/><circle cx="130" cy="117" r="3.8" fill="#57534E"/><circle cx="142" cy="117" r="3.8" fill="#57534E"/></g></svg>',
-arrow: fx => '<svg viewBox="0 0 200 200" width="190" height="190"><g stroke="#F87171" stroke-width="5" stroke-linecap="round"><g class="sig-fall"><line x1="52" y1="30" x2="76" y2="86"/><path d="M64,84 L76,90 L78,74" fill="none"/></g><g class="sig-fall d1"><line x1="98" y1="18" x2="122" y2="74"/><path d="M110,72 L122,78 L124,62" fill="none"/></g><g class="sig-fall d2"><line x1="142" y1="34" x2="166" y2="90"/><path d="M154,88 L166,94 L168,78" fill="none"/></g></g></svg>'
+arrow: fx => '<svg viewBox="0 0 200 200" width="190" height="190"><g stroke="#F87171" stroke-width="5" stroke-linecap="round"><g class="sig-fall"><line x1="52" y1="30" x2="76" y2="86"/><path d="M64,84 L76,90 L78,74" fill="none"/></g><g class="sig-fall d1"><line x1="98" y1="18" x2="122" y2="74"/><path d="M110,72 L122,78 L124,62" fill="none"/></g><g class="sig-fall d2"><line x1="142" y1="34" x2="166" y2="90"/><path d="M154,88 L166,94 L168,78" fill="none"/></g></g></svg>',
+shear: fx => '<svg viewBox="0 0 200 200" width="200" height="200"><g class="sig-slash"><path d="M50,26 Q118,78 150,174 Q108,98 50,56 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2"/></g><g class="sig-slash d2"><path d="M150,26 Q82,78 50,174 Q92,98 150,56 Z" fill="#FACC15" stroke="#D97706" stroke-width="2"/></g><circle class="sig-ring" cx="100" cy="100" r="30" fill="none" stroke="#FDE68A" stroke-width="3"/></svg>'
 };
 let voiceOn = true;
 try { voiceOn = localStorage.getItem('hoshin_voice_on')!== '0'; } catch (e) {}
@@ -1479,6 +1587,128 @@ synth.speak(u);
 } catch (e) {}
 }
 refreshVoiceBtn();
+
+/* ================= 戰鬥特效包（v34） ================= */
+let fxOn = true;
+try { fxOn = localStorage.getItem('hoshin_fx_on')!== '0'; } catch (e) {}
+let autoOn = false, autoBusy = false;
+function fxEnabled() { return fxOn; }
+function refreshHudBtns() {
+const bf = $('btn-fx'); if (bf) { bf.textContent = fxOn? '✨ 特效開': '✨ 特效關'; bf.classList.toggle('off', !fxOn); }
+const bs = $('btn-speed'); if (bs) bs.textContent = '⏩ ' + (window.__speedMul || 1) + 'x';
+const ba = $('btn-auto'); if (ba) { ba.textContent = autoOn? '🤖 自動中': '🤖 手動'; ba.classList.toggle('on', autoOn); }
+}
+function toggleFx() { fxOn = !fxOn; try { localStorage.setItem('hoshin_fx_on', fxOn? '1': '0'); } catch (e) {} refreshHudBtns(); if (typeof G!== 'undefined' && G) renderAll(); }
+function toggleSpeed() { window.__speedMul = (window.__speedMul === 2)? 1: 2; refreshHudBtns(); }
+function toggleAuto() { autoOn = !autoOn; if (autoOn && typeof G!== 'undefined' && G) { G.selected = null; G.mode = 'idle'; clearHighlights(); const am = $('action-menu'); if (am) am.classList.add('hidden'); } refreshHudBtns(); }
+function updateStatsBoard() { const d = $('stat-dmg'), k = $('stat-kills'); if (!d || !k) return; const s = (typeof G!== 'undefined' && G && G.stats) || { dmg: 0, kills: 0 }; d.textContent = s.dmg; k.textContent = s.kills; }
+function addStats(att, def, dmg) {
+if (!def || def.side!== 'enemy') return;
+if (att && att.side!== 'hero') return;
+if (typeof G=== 'undefined' ||!G) return;
+if (!G.stats) G.stats = { dmg: 0, kills: 0 };
+G.stats.dmg += dmg;
+if (def.hp <= 0) G.stats.kills++;
+updateStatsBoard();
+}
+function showTint(color) {
+const t = $('fx-tint'); if (!t) return;
+t.style.background = 'radial-gradient(ellipse at center, ' + color + '30 0%, ' + color + '12 55%, transparent 78%)';
+t.classList.add('on');
+setTimeout(() => t.classList.remove('on'), FAST()? 60: 750);
+}
+function unitEl(u) { return document.querySelector('#map .unit[data-uid="' + u.uid + '"]'); }
+function launchProjectile(from, to, fx) {
+const layer = $('fx-layer'); if (!layer) return;
+const wrap = $('map-wrap'); if (!wrap) return;
+const wr = wrap.getBoundingClientRect();
+const a = tileEl(from.x, from.y).getBoundingClientRect(), b = tileEl(to.x, to.y).getBoundingClientRect();
+const sx = a.left - wr.left + a.width / 2, sy = a.top - wr.top + a.height / 2;
+const ex = b.left - wr.left + b.width / 2, ey = b.top - wr.top + b.height / 2;
+const outer = document.createElement('div'); outer.className = 'proj';
+outer.style.left = sx + 'px'; outer.style.top = sy + 'px';
+const inner = document.createElement('div'); inner.className = 'proj-inner'; inner.textContent = '🔥';
+const dur = Math.round(480 / (window.__speedMul || 1));
+inner.style.animationDuration = dur + 'ms';
+outer.appendChild(inner); layer.appendChild(outer);
+requestAnimationFrame(() => { outer.style.transition = 'transform ' + dur + 'ms linear'; outer.style.transform = 'translate(' + (ex - sx) + 'px,' + (ey - sy) + 'px)'; });
+setTimeout(() => outer.remove(), dur + 120);
+}
+async function meleeLunge(att, def) {
+const aEl = unitEl(att), dEl = unitEl(def);
+if (!aEl || !dEl) return;
+const at = tileEl(att.x, att.y), dt = tileEl(def.x, def.y);
+if (!at || !dt) return;
+const ox = dt.offsetLeft - at.offsetLeft, oy = dt.offsetTop - at.offsetTop;
+const dx = ox * 0.72, dy = oy * 0.72;
+aEl.style.transition = 'transform .16s ease-in'; aEl.style.zIndex = 8;
+aEl.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+await sleep(170);
+const len = Math.hypot(ox, oy) || 1;
+dEl.style.transition = 'transform .1s ease-out';
+dEl.style.transform = 'translate(' + (ox / len * 5) + 'px,' + (oy / len * 5) + 'px)';
+spawnImpact(def, { s: 'sword', c: '#FACC15' });
+await sleep(130);
+aEl.style.transition = 'transform .18s ease-out'; aEl.style.transform = '';
+dEl.style.transform = '';
+await sleep(150);
+aEl.style.transition = ''; aEl.style.zIndex = ''; dEl.style.transition = '';
+}
+/* 我方自動行動 AI（沿用敵方 AI 的評分邏輯） */
+async function heroAct(u) {
+if (!u || u.hp <= 0 || u.acted || !G || G.over) return;
+showPanel(u);
+const wasRooted = u.rooted; u.rooted = false;
+if (u.skill && u.skill.type === 'heal' && u.mp >= u.skill.cost) {
+const allies = alliesFrom(u, u.skill.rmin, u.skill.rmax).filter(v => v.hp < v.maxhp * 0.8);
+if (allies.length) { allies.sort((a, b) => (a.hp / a.maxhp) - (b.hp / b.maxhp)); await doSkill(u, allies[0]); return; }
+}
+if (u.skill && u.skill.type!== 'heal' && u.mp >= u.skill.cost) {
+const ts = targetsFrom(u, u.skill.rmin, u.skill.rmax);
+if (ts.length && Math.random() < 0.65) { ts.sort((a, b) => a.hp - b.hp); await doSkill(u, ts[0]); return; }
+}
+const bestFrom = (x, y) => { let best = null; G.units.forEach(v => { if (v.side === 'enemy' && v.hp > 0) { const d = Math.abs(v.x - x) + Math.abs(v.y - y); if (d >= u.rmin && d <= u.rmax && (!best || v.hp < best.hp)) best = v; } }); return best; };
+let target = bestFrom(u.x, u.y);
+if (!target &&!wasRooted) {
+const reach = computeReach(u);
+const foes = G.units.filter(v => v.side === 'enemy' && v.hp > 0);
+if (foes.length) {
+let bestKey = null, bestScore = -1e9;
+const spots = Object.keys(reach).concat([key(u.x, u.y)]);
+for (const k of spots) {
+const [x, y] = k.split(',').map(Number);
+let dMin = 1e9; foes.forEach(f => { dMin = Math.min(dMin, Math.abs(f.x - x) + Math.abs(f.y - y)); });
+let score = -dMin * 2 + terrainAt(x, y).def / 25;
+const t = bestFrom(x, y); if (t) score += 100 - t.hp / 10;
+if (score > bestScore) { bestScore = score; bestKey = [x, y]; }
+}
+if (bestKey && (bestKey[0]!== u.x || bestKey[1]!== u.y)) {
+G.busy = true; u.x = bestKey[0]; u.y = bestKey[1]; renderAll(); await sleep(260); G.busy = false;
+}
+target = bestFrom(u.x, u.y);
+}
+}
+if (target) { await doBattle(u, target, 1, null); return; }
+if (u.skill && u.skill.type === 'heal' && u.mp >= u.skill.cost) {
+const allies = alliesFrom(u, u.skill.rmin, u.skill.rmax).filter(v => v.hp < v.maxhp);
+if (allies.length) { allies.sort((a, b) => (a.hp / a.maxhp) - (b.hp / b.maxhp)); await doSkill(u, allies[0]); return; }
+}
+finishUnitAction(u);
+}
+function autoTick() {
+if (!autoOn || autoBusy) return;
+if (typeof G=== 'undefined' ||!G || G.over || G.busy || G.phase!== 'player') return;
+if ($('game-screen').classList.contains('hidden')) return;
+if (!$('result-overlay').classList.contains('hidden')) return;
+if (!$('dialogue-overlay').classList.contains('hidden')) return;
+if (!$('battle-overlay').classList.contains('hidden')) return;
+const u = G.units.find(v => v.side === 'hero' && v.hp > 0 &&!v.acted);
+if (!u) return;
+autoBusy = true;
+heroAct(u).catch(() => {}).finally(() => { autoBusy = false; });
+}
+setInterval(autoTick, 300);
+refreshHudBtns();
 
 function isFireSkill(sk) { return !!sk && !!SKILL_FX[sk.name] && SKILL_FX[sk.name].s === 'fire'; }
 function igniteTile(x, y) {
@@ -1505,7 +1735,7 @@ if (!keys.length) return false;
 let any = false;
 for (const k of keys) {
 const parts = k.split(','); const u = unitAt(+parts[0], +parts[1]);
-if (u && u.hp > 0) { u.hp = Math.max(0, u.hp - 12); floatText(u, '🔥-12', ''); any = true; }
+if (u && u.hp > 0) { const before = u.hp; u.hp = Math.max(0, u.hp - 12); floatText(u, '🔥-12', ''); if (fxEnabled() && u.hp <= 0) floatText(u, '💥擊破！', 'ko'); addStats(null, u, before - u.hp); any = true; }
 }
 if (any) { renderAll(); await sleep(650); }
 const rows = G.map.length, cols = G.map[0].length, add = [];
@@ -1522,16 +1752,19 @@ add.forEach(k => { G.burn[k] = 2; });
 renderAll();
 return checkEnd();
 }
-function spawnCastRing(u, fx) {
+function spawnCastRing(u, fx, cls) {
 if (!u) return;
 const t = tileEl(u.x, u.y); if (!t) return;
-const d = document.createElement('div'); d.className = 'cast-ring';
+const d = document.createElement('div'); d.className = 'cast-ring' + (cls? ' ' + cls: '');
 d.innerHTML = (SIGILS[fx.s] || SIGILS.ring)(fx);
 t.appendChild(d);
 setTimeout(() => d.remove(), 1000);
 }
 function spawnImpact(target, fx) {
 const layer = $('fx-layer'); if (!layer || !target) return;
+const existSpans = layer.querySelectorAll('.impact > span').length;
+if (existSpans > 110) return;
+const thinOut = existSpans > 70;
 const wrap = $('map-wrap'); if (!wrap) return;
 const wr = wrap.getBoundingClientRect(), tr = tileEl(target.x, target.y).getBoundingClientRect();
 const cx = tr.left - wr.left + tr.width / 2, cy = tr.top - wr.top + tr.height / 2;
@@ -1562,10 +1795,11 @@ for (let i = 0; i < 4; i++) add('p-spark', R(-30, 30), R(-20, 20));
 for (let i = 0; i < 10; i++) add('p-spark', R(-50, 50), R(-42, 30));
 add('p-ring', 0, 0);
 }
+if (thinOut) { const spans = box.querySelectorAll('span'); spans.forEach((s, i) => { if (i % 2) s.remove(); }); }
 layer.appendChild(box);
 setTimeout(() => box.remove(), 1000);
 }
-async function playSkillFx(caster, target, sk) {
+async function playSkillFx(caster, target, sk, extra) {
 if (!sk) return;
 if (!G._fxLog) G._fxLog = [];
 G._fxLog.push(sk.name);
@@ -1578,9 +1812,21 @@ box.style.setProperty('--sfx-c', fx.c);
 img.style.setProperty('--sfx-lunge', (dir * 14) + 'px');
 $('sfx-name').textContent = caster.name + '「' + sk.name + '」';
 const bn = $('skill-banner');
-if (bn) { bn.querySelector('.sb-name').textContent = sk.name; bn.querySelector('.sb-user').textContent = caster.name + ' 的宝貝'; bn.style.setProperty('--sfx-c', fx.c); bn.classList.remove('hidden'); bn.classList.remove('show'); void bn.offsetWidth; bn.classList.add('show'); }
+const bigCast = fxEnabled() && (caster.side === 'hero' || caster.boss);
+const card = $('skill-card');
+if (bigCast && card) {
+if (bn) bn.classList.add('hidden');
+card.querySelector('.sc-name').textContent = sk.name;
+card.querySelector('.sc-user').textContent = caster.name + ' 的 宝 貝';
+card.style.setProperty('--sfx-c', fx.c);
+card.classList.remove('hidden'); card.classList.remove('show'); void card.offsetWidth; card.classList.add('show');
+} else if (bn) { bn.querySelector('.sb-name').textContent = sk.name; bn.querySelector('.sb-user').textContent = caster.name + ' 的宝貝'; bn.style.setProperty('--sfx-c', fx.c); bn.classList.remove('hidden'); bn.classList.remove('show'); void bn.offsetWidth; bn.classList.add('show'); }
 spawnCastRing(caster, fx);
 if (target && target !== caster) spawnCastRing(target, fx);
+if (fxEnabled() && extra && extra.length) extra.forEach(v => { if (v && v !== target) spawnCastRing(v, fx, 'big'); });
+if (fxEnabled() && sk.type === 'aoe' && target) spawnCastRing(target, fx, 'huge');
+if (fxEnabled() && (bigCast || sk.type === 'aoe')) showTint(fx.c);
+if (fxEnabled() && isFireSkill(sk) && target && target !== caster) setTimeout(() => launchProjectile(caster, target, fx), FAST()? 0: Math.round(300 / (window.__speedMul || 1)));
 speakSkill(caster, sk);
 const parts = $('sfx-parts'); parts.innerHTML = '';
 const sg = $('sfx-sigil'); if (sg) sg.innerHTML = (SIGILS[fx.s] || SIGILS.ring)(fx);
@@ -1592,14 +1838,27 @@ if (target && sk.type!== 'heal') spawnImpact(target, fx);
 await sleep(430);
 box.classList.add('hidden');
 const bnEnd = $('skill-banner'); if (bnEnd) bnEnd.classList.add('hidden');
+const cardEnd = $('skill-card'); if (cardEnd) cardEnd.classList.add('hidden');
 }
 
 async function strike(att, def, mult, label) {
-if (label && label.indexOf('宝貝') === 0 && att.skill) await playSkillFx(att, def, att.skill);
+const isSkillAtk =!!label && label.indexOf('宝貝') === 0;
+if (isSkillAtk && att.skill) await playSkillFx(att, def, att.skill);
+else if (fxEnabled() && (label === '攻擊' || label === '反擊') && Math.abs(att.x - def.x) + Math.abs(att.y - def.y) === 1) await meleeLunge(att, def);
 const dmg = calcDamage(att, def, mult);
+const crit = lastCrit;
 def.hp = Math.max(0, def.hp - dmg);
-if (att.skill && label && label.indexOf('宝貝') === 0 && isFireSkill(att.skill)) igniteTile(def.x, def.y);
-floatText(def, '-' + dmg, '');
+if (att.skill && isSkillAtk && isFireSkill(att.skill)) igniteTile(def.x, def.y);
+if (fxEnabled() && isSkillAtk && !crit && dmg >= 6) {
+const p1 = Math.round(dmg * 0.4), p2 = Math.round(dmg * 0.3), p3 = dmg - p1 - p2;
+floatText(def, '-' + p1, '');
+setTimeout(() => floatText(def, '-' + p2, ''), FAST()? 0: Math.round(115 / (window.__speedMul || 1)));
+setTimeout(() => floatText(def, '-' + p3, ''), FAST()? 0: Math.round(230 / (window.__speedMul || 1)));
+} else {
+floatText(def, '-' + dmg, (fxEnabled() && crit)? 'crit': '');
+}
+if (fxEnabled() && def.hp <= 0) setTimeout(() => floatText(def, '💥擊破！', 'ko'), FAST()? 0: Math.round(210 / (window.__speedMul || 1)));
+addStats(att, def, dmg);
 await battleScene(att, def, `${att.name} 的${label}！\n${def.name} 受到 ${dmg} 點傷害${def.hp <= 0? '\n💥 ' + def.name + ' 被擊倒了！': ''}`);
 return dmg;
 }
@@ -1663,9 +1922,9 @@ await closeBattleScene(500);
 if (u!== target) gainExp(u, 10);
 } else if (sk.type === 'aoe') {
 const victims = G.units.filter(v => v.hp > 0 && v.side!== u.side && Math.abs(v.x - target.x) + Math.abs(v.y - target.y) <= 1);
-await playSkillFx(u, target, sk);
+await playSkillFx(u, target, sk, victims);
 await battleScene(u, target, `${u.name} 施展「${sk.name}」！\n⚡ 落雷轟向 ${target.name} 周圍！`);
-for (const v of victims) { const dmg = calcDamage(u, v, sk.power); v.hp = Math.max(0, v.hp - dmg); floatText(v, '-' + dmg, '');}
+for (const v of victims) { const dmg = calcDamage(u, v, sk.power); v.hp = Math.max(0, v.hp - dmg); floatText(v, '-' + dmg, (fxEnabled() && lastCrit)? 'crit': ''); if (fxEnabled() && v.hp <= 0) floatText(v, '💥擊破！', 'ko'); addStats(u, v, dmg); }
 if (isFireSkill(sk)) { victims.forEach(v => igniteTile(v.x, v.y)); igniteTile(target.x, target.y); }
 await sleep(500);
 $('bo-log').textContent = victims.map(v => `${v.name} 受到重創${v.hp <= 0? '，被擊倒！': ''}`).join('\n');
@@ -1900,6 +2159,12 @@ yaobin: '十天君之一，落魂陣主。白幡招魂、黑沙攝魄，專落�
 wangyi: '十天君之一，紅水陣主。葫蘆中紅水汪洋，沾身頃刻化為膿血。',
 zhangshao: '十天君之一，紅沙陣主。紅沙飛揚如刀，上中下三陣埋伏，觸之粉身。'
 });
+Object.assign(CODEX_BIO, {
+rikua: '來歷成謎的散仙，行蹤飄忽、遊戲人間。葫蘆中的斬仙飛刀一出，「請宝貝轉身」之下無人能避；咒殺趙公明的釘頭七箭書，便出自他之手。（客串出戰）',
+chenkugong: '趙公明的弟子，峨嵋山門下。飛劍追魂、例不虛發，隨師下山助紂，忠心耿耿。',
+yaoshaosi: '趙公明的弟子，與陳九公同門。攝魂鈴聲一起，魂魄為之動搖。',
+choukoumei2: '定海珠被落寶金錢收走後，趙公明向三霄娘娘借來金蛟剪再戰。此剪乃兩條蛟龍所化，祭起時雙蛟交尾絞殺，仙佛難逃。'
+});
 // ===== 棋盤雙指縮放／平移（拉近拉遠） =====
 const BZ = { s: 1, x: 0, y: 0 };
 function applyBoardZoom() {
@@ -2103,6 +2368,7 @@ function applyAssets() {
     if (!A) return;
     Object.assign(PORTRAITS, A.portraits || {});
     Object.assign(SPRITES, A.sprites || {});
+    if (PORTRAITS.choukoumei && !PORTRAITS.choukoumei2) { PORTRAITS.choukoumei2 = PORTRAITS.choukoumei; SPRITES.choukoumei2 = SPRITES.choukoumei; }
     if (A.terrain && !document.getElementById('terrain-assets')) {
       const st = document.createElement('style');
       st.id = 'terrain-assets';
