@@ -158,6 +158,22 @@ button { font-family:inherit; cursor:pointer;}
 /* ===== 地圖 ===== */
 #map-wrap { background:#0D0B16; border:2px solid #57507A; border-radius:16px; padding:3px; position:relative;}
 #map { display:grid; gap:0; }
+#map.aimap { background-size:118% 118%; background-repeat:no-repeat; }
+#map.aimap .tile { background-image:none !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.16); }
+#map.aimap .t-plain { background-color:rgba(255,255,255,0); }
+#map.aimap .t-road { background-color:rgba(190,155,90,.20); }
+#map.aimap .t-forest { background-color:rgba(30,95,52,.30); }
+#map.aimap .t-mount { background-color:rgba(95,82,70,.38); }
+#map.aimap .t-water { background-color:rgba(28,100,185,.38); animation:none; }
+#map.aimap .t-bridge { background-color:rgba(150,105,55,.32); }
+#map.aimap .t-castle { background-color:rgba(85,62,115,.38); }
+#map.aimap .terr { display:none; }
+#map.aimap .face { display:none; }
+#map.aimap .tile.hl-move { box-shadow:inset 0 0 0 3px rgba(80,140,255,.95), inset 0 0 0 99px rgba(80,140,255,.42); }
+#map.aimap .tile.hl-atk { box-shadow:inset 0 0 0 3px rgba(255,80,70,.95), inset 0 0 0 99px rgba(255,80,70,.38); }
+#map.aimap .tile.hl-skill { box-shadow:inset 0 0 0 3px rgba(200,110,255,.95), inset 0 0 0 99px rgba(200,110,255,.38); }
+#map.aimap .tile.hl-aoe { box-shadow:inset 0 0 0 99px rgba(255,170,40,.35); }
+
 .tile { position:relative; border-radius:0; aspect-ratio:1/1; overflow:visible;}
 .tile .terr { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:15px;}
 .t-plain { background-color:#7C9A52; background-size:cover; background-position:center; box-shadow:inset 0 1px 0 rgba(255,255,255,.16), inset 0 -2px 0 rgba(0,0,0,.12);}
@@ -1281,6 +1297,32 @@ $('dlg-next').textContent = dlgQueue.length? '繼續 ➡': '出戰！⚔️';
 }
 
 /* ================= 地圖渲染 ================= */
+
+/* ===== 每幕 AI 地圖底圖（maps.js 背景載入，未到齊維持原地形紋理） ===== */
+const STAGE_ART = [
+['capital','river','pass','tower'],
+['lotus','sea','lotus','storm'],
+['capital','pass','greenpass','greenpass'],
+['river','storm','banners','banners'],
+['camps','array','array','camps'],
+['sea','altar','altar','tower']
+];
+const MAP_ART = {};
+function applyStageArt() {
+const m = $('map'); if (!m || typeof G === 'undefined' || !G) return;
+const key = (STAGE_ART[G.chapter] || [])[G.stageIdx];
+const img = key && MAP_ART[key];
+if (img) {
+m.classList.add('aimap');
+m.style.backgroundImage = 'url("' + img + '")';
+m.style.backgroundPosition = ['50% 50%','18% 28%','82% 72%','32% 78%'][G.stageIdx % 4];
+m.dataset.art = key;
+} else {
+m.classList.remove('aimap');
+m.style.backgroundImage = '';
+delete m.dataset.art;
+}
+}
 function buildMap() {
 const m = $('map');
 m.style.gridTemplateColumns = 'repeat(12, 1fr)';
@@ -1300,6 +1342,7 @@ if (t.emoji) { const sp = document.createElement('span'); sp.className = 'terr';
 d.addEventListener('click', e => routeBoardClick(x, y, e));
 m.appendChild(d);
 }
+applyStageArt();
 }
 function tileEl(x, y) { return $('map').children[y * 12 + x];}
 function renderAll() {
@@ -2399,6 +2442,21 @@ function applyAssets() {
   sc.onerror = function () { /* 資產載入失敗：維持佔位圖，遊戲照常可玩 */ };
   document.head.appendChild(sc);
 })();
+(function loadMaps() {
+  const sc = document.createElement('script');
+  sc.src = 'maps.js';
+  sc.async = true;
+  sc.onload = function () {
+    try {
+      Object.assign(MAP_ART, window.__HOSHIN_MAPS || {});
+      window.__mapsReady = true;
+      if (typeof G !== 'undefined' && G) applyStageArt();
+    } catch (e) {}
+  };
+  sc.onerror = function () { /* 地圖底圖載入失敗：維持原地形紋理，照常可玩 */ };
+  document.head.appendChild(sc);
+})();
+
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {});}
 </script>
 </body>
