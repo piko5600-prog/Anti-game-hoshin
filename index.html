@@ -406,7 +406,8 @@ button { font-family:inherit; cursor:pointer;}
   #map-wrap::before { content:''; position:absolute; inset:0; z-index:4; pointer-events:none; border-radius:16px; background:linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,0) 42%, rgba(0,0,0,.13)); }
 
   /* ===== 等角立體棋盤 ISO ===== */
-  #map-wrap { perspective:1000px; padding:38px 10px 26px; touch-action:none; }
+  #map-wrap { perspective:1000px; padding:38px 10px 26px; touch-action:none; cursor:grab; }
+#map-wrap.dragging { cursor:grabbing; }
 #map-wrap.zoomed { overflow:hidden; }
   #map { transform:rotateX(55deg) rotateZ(-45deg) scale(.845); transform-style:preserve-3d; margin:-8px 0 -18px; }
   .tile.hl-move { box-shadow:inset 0 0 0 3px rgba(80,140,255,.95), inset 0 0 0 99px rgba(80,140,255,.42); }
@@ -543,7 +544,7 @@ button { font-family:inherit; cursor:pointer;}
 <button class="top-btn" onclick="openSlots()">💾 存檔</button>
 </div>
 <div id="map-wrap"><div id="map"></div><div id="skill-fx" class="hidden"><div class="sfx-glow"></div><div id="sfx-sigil"></div><img id="sfx-sprite" alt=""><div id="sfx-parts"></div><div id="sfx-name"></div></div><div id="skill-banner" class="hidden"><div class="sb-plate"><div class="sb-user"></div><div class="sb-name"></div><div class="sb-shine"></div></div></div><div id="fx-layer"></div><div id="fx-tint"></div><div id="skill-card" class="hidden"><div class="sc-user"></div><div class="sc-name"></div></div><div id="battle-hud"><div id="stats-board">⚔️ 累計傷害 <b id="stat-dmg">0</b>・💥 擊破 <b id="stat-kills">0</b></div><div id="hud-btns"><button id="btn-fx" onclick="toggleFx()">✨ 特效開</button><button id="btn-speed" onclick="toggleSpeed()">⏩ 1x</button><button id="btn-auto" onclick="toggleAuto()">🤖 手動</button></div></div></div>
-<div id="unit-panel"><div class="panel-hint">點選一位我方仙人開始行動<br>（藍格＝可移動・紅格＝可攻擊）</div></div>
+<div id="unit-panel"><div class="panel-hint">點選一位我方仙人開始行動<br>（藍格＝可移動・紅格＝可攻擊・單指拖曳移動地圖）</div></div>
 <div id="action-menu" class="hidden">
 <button id="act-attack" onclick="chooseAttack()">⚔️ 攻擊</button>
 <button id="act-skill" onclick="chooseSkill()">✨ 宝貝</button>
@@ -1382,7 +1383,7 @@ document.querySelectorAll('#map .tile').forEach(t => t.classList.remove('hl-move
 }
 function showPanel(u) {
 const p = $('unit-panel');
-if (!u) { p.innerHTML = '<div class="panel-hint">點選一位我方仙人開始行動<br>（藍格＝可移動・紅格＝可攻擊）</div>'; return;}
+if (!u) { p.innerHTML = '<div class="panel-hint">點選一位我方仙人開始行動<br>（藍格＝可移動・紅格＝可攻擊・單指拖曳移動地圖）</div>'; return;}
 const face = u.img? `<img class="p-img" src="${u.img}" alt="${u.name}">`: `<div class="p-img">${u.token || (u.name? u.name[0]: '🙂')}</div>`;
 const skillTxt = u.skill? `✨ ${u.skill.name}（MP${u.skill.cost}）${u.skill.desc || ''}`: '無宝貝';
 p.innerHTML = `${face}<div class="p-main">
@@ -2208,26 +2209,48 @@ chenkugong: '趙公明的弟子，峨嵋山門下。飛劍追魂、例不虛發�
 yaoshaosi: '趙公明的弟子，與陳九公同門。攝魂鈴聲一起，魂魄為之動搖。',
 choukoumei2: '定海珠被落寶金錢收走後，趙公明向三霄娘娘借來金蛟剪再戰。此剪乃兩條蛟龍所化，祭起時雙蛟交尾絞殺，仙佛難逃。'
 });
-// ===== 棋盤雙指縮放／平移（拉近拉遠） =====
+// ===== 棋盤單指拖曳平移／雙指縮放（拉近拉遠） =====
 const BZ = { s: 1, x: 0, y: 0 };
+function clampBoardPan() {
+  const wrap = document.getElementById('map-wrap');
+  const w = wrap && wrap.clientWidth ? wrap.clientWidth : 390;
+  const h = wrap && wrap.clientHeight ? wrap.clientHeight : 390;
+  // 平移範圍隨縮放放大：原尺寸只允許小幅偏移，拉近後可看遍棋盤，但不拖離畫面太遠。
+  const maxX = Math.round(Math.min(420, Math.max(140, w * 0.42 * BZ.s)));
+  const maxY = Math.round(Math.min(420, Math.max(140, h * 0.42 * BZ.s)));
+  BZ.x = Math.min(maxX, Math.max(-maxX, BZ.x));
+  BZ.y = Math.min(maxY, Math.max(-maxY, BZ.y));
+  return { maxX, maxY };
+}
 function applyBoardZoom() {
+  clampBoardPan();
   const m = document.getElementById('map');
   if (m) m.style.transform = 'translate(' + BZ.x + 'px, ' + BZ.y + 'px) rotateX(55deg) rotateZ(-45deg) scale(' + (0.845 * BZ.s) + ')';
   const wrap = document.getElementById('map-wrap');
   if (wrap) wrap.classList.toggle('zoomed', BZ.s > 1.02 || Math.abs(BZ.x) > 2 || Math.abs(BZ.y) > 2);
 }
 window.__resetBoardZoom = function () { BZ.s = 1; BZ.x = 0; BZ.y = 0; applyBoardZoom(); };
+window.__boardZoomState = function () { const lim = clampBoardPan(); return { s: BZ.s, x: BZ.x, y: BZ.y, maxX: lim.maxX, maxY: lim.maxY }; };
 (function initBoardZoom() {
   const wrap = document.getElementById('map-wrap');
   if (!wrap) return;
   const pts = new Map();
-  let lastDist = 0, lastMid = null, suppressUntil = 0;
+  const DRAG_THRESHOLD = 8; // 位移未超過 8px 視為點選單位／格子，超過才開始拖曳地圖
+  let lastDist = 0, lastMid = null, suppressUntil = 0, drag = null;
   const arr = () => [...pts.values()];
   const mid = () => ({ x: (arr()[0].x + arr()[1].x) / 2, y: (arr()[0].y + arr()[1].y) / 2 });
   const dist = () => Math.hypot(arr()[0].x - arr()[1].x, arr()[0].y - arr()[1].y);
   wrap.addEventListener('pointerdown', e => {
+    if (e.target && e.target.closest && e.target.closest('button')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pts.size === 2) { lastDist = dist(); lastMid = mid(); }
+    if (pts.size === 1) {
+      drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastY: e.clientY, active: false };
+    } else if (pts.size === 2) {
+      drag = null; // 第二指落下改雙指縮放，取消單指拖曳
+      wrap.classList.remove('dragging');
+      lastDist = dist(); lastMid = mid();
+    }
   });
   wrap.addEventListener('pointermove', e => {
     if (!pts.has(e.pointerId)) return;
@@ -2235,17 +2258,37 @@ window.__resetBoardZoom = function () { BZ.s = 1; BZ.x = 0; BZ.y = 0; applyBoard
     if (pts.size === 2 && lastDist > 0) {
       const d = dist(), m = mid();
       BZ.s = Math.min(2.4, Math.max(0.55, BZ.s * d / lastDist));
-      BZ.x = Math.min(340, Math.max(-340, BZ.x + m.x - lastMid.x));
-      BZ.y = Math.min(340, Math.max(-340, BZ.y + m.y - lastMid.y));
+      BZ.x += m.x - lastMid.x;
+      BZ.y += m.y - lastMid.y;
       lastDist = d; lastMid = m;
+      applyBoardZoom();
+      e.preventDefault();
+      return;
+    }
+    if (pts.size === 1 && drag && drag.id === e.pointerId) {
+      if (!drag.active) {
+        if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) <= DRAG_THRESHOLD) return;
+        drag.active = true;
+        wrap.classList.add('dragging');
+        BZ.x += e.clientX - drag.startX;
+        BZ.y += e.clientY - drag.startY;
+      } else {
+        BZ.x += e.clientX - drag.lastX;
+        BZ.y += e.clientY - drag.lastY;
+      }
+      drag.lastX = e.clientX; drag.lastY = e.clientY;
       applyBoardZoom();
       e.preventDefault();
     }
   });
   const end = e => {
     const wasPinch = pts.size >= 2;
+    const wasDrag = !!(drag && drag.id === e.pointerId && drag.active);
     pts.delete(e.pointerId);
-    if (wasPinch && pts.size < 2) suppressUntil = Date.now() + 400;
+    if (drag && drag.id === e.pointerId) drag = null;
+    wrap.classList.remove('dragging');
+    // 拖曳／雙指結束後的 click 不可誤觸單位或格子；單純點按（未達閾值）不抑制。
+    if ((wasPinch && pts.size < 2) || wasDrag) suppressUntil = Date.now() + 400;
     if (pts.size < 2) { lastDist = 0; lastMid = null; }
   };
   wrap.addEventListener('pointerup', end);
