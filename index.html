@@ -1213,8 +1213,10 @@ return { maxhp: b.hp + g.hp*n, maxmp: b.mp + g.mp*n, atk: b.atk + g.atk*n, def: 
 let joinFloor = 1;
 function makeHero(id, x, y) {
 const meta = (saveData && saveData.units && saveData.units[id]) || { lv: Math.max(1, joinFloor), exp:0};
-const st = heroStats(id, meta.lv), b = HEROES[id];
-return { uid: uidSeq++, side:'hero', cid:id, name:b.name, cls:b.cls, lv:meta.lv, exp:meta.exp,
+const lv = Math.max(1, Math.min(99, Math.floor(+meta.lv) || Math.max(1, joinFloor)));
+const exp = Math.max(0, Math.floor(+meta.exp) || 0);
+const st = heroStats(id, lv), b = HEROES[id];
+return { uid: uidSeq++, side:'hero', cid:id, name:b.name, cls:b.cls, lv, exp,
 hp:st.maxhp, maxhp:st.maxhp, mp:st.maxmp, maxmp:st.maxmp, atk:st.atk, def:st.def,
 mov:b.mov, rmin:b.rmin, rmax:b.rmax, mtype:b.mtype, earth:!!b.earth, skill:b.skill,
 x, y, acted:false, rooted:false, img:PORTRAITS[id] || '', token:''};
@@ -1243,10 +1245,15 @@ saveData = { chapter:1, stage:0, units:{}, cleared:[]};
 persistSave();
 startStage(1, 0, true);
 }
+function validProgress(d) {
+return !!d && Number.isInteger(d.chapter) && !!CHAPTERS[d.chapter]
+&& Number.isInteger(d.stage) && d.stage >= 0 && d.stage < CHAPTERS[d.chapter].stages.length;
+}
 function continueGame() {
 if (!saveData) return;
 const ch = saveData.chapter || 0;
-startStage(ch, Math.min(saveData.stage || 0, stagesOf(ch).length - 1), true);
+if (!CHAPTERS[ch]) { toast('存檔資料損壞，無法繼續；請開始新遊戲'); return; }
+startStage(ch, Math.min(Math.max(saveData.stage || 0, 0), stagesOf(ch).length - 1), true);
 }
 function backToTitle() {
 if (G && !G.over && (G.phase !== 'player' || G.busy)) { toast('敵方回合結束後再操作'); return; }
@@ -1271,6 +1278,8 @@ $('title-screen').classList.add('hidden');
 $('game-screen').classList.remove('hidden');
 $('result-overlay').classList.add('hidden');
 $('battle-overlay').classList.add('hidden');
+$('dialogue-overlay').classList.add('hidden'); dlgQueue = []; dlgDone = null;
+$('action-menu').classList.add('hidden');
 $('stage-name').textContent = st.name;
 buildMap();
 renderAll();
@@ -1484,30 +1493,44 @@ return out;
 function routeBoardClick(x, y, e) {
   if (!G) { return; }
   if (e && e.clientX !== undefined) {
-    const hitTile = tileEl(x, y);
-    const hitIsTarget = hitTile && (hitTile.classList.contains('hl-move') || hitTile.classList.contains('hl-atk') || hitTile.classList.contains('hl-skill'));
-    if (!hitIsTarget) {
-      let cand = null, candKey = -Infinity;
-      G.units.forEach(u => {
-        if (u.hp <= 0 || (u.x === x && u.y === y)) return;
-        const el = document.querySelector('#map .unit[data-uid="' + u.uid + '"]');
-        if (!el) return;
-        const im = el.querySelector('img.sprite') || el;
-        const r = im.getBoundingClientRect();
-        if (e.clientX >= r.x - 2 && e.clientX <= r.x + r.width + 2 && e.clientY >= r.y - 2 && e.clientY <= r.y + r.height + 2) {
-          const t = tileEl(u.x, u.y);
-          const isTarget = t && (t.classList.contains('hl-atk') || t.classList.contains('hl-skill'));
-          if (G.mode === 'idle' || isTarget) {
-            const key = (u.x + u.y) * 100000 - r.width * r.height;
-            if (key > candKey) { candKey = key; cand = u; }
-          }
+    // v39: 公仔比格子高（185%），身體會蓋住上方格子。先以點擊座標反推實際格子：
+    // 若該格是高亮的移動／攻擊／技能目標格，高亮格優先（點藍格中心就要能移動，
+    // 不能被蓋在上面的公仔攔截成開選單或選到別人）。棋盤 transform（縮放／平移）
+    // 已反映在 getBoundingClientRect，平面俯視下可直接等分反推。
+    const mr = $('map').getBoundingClientRect();
+    if (mr.width > 0 && mr.height > 0) {
+      const px = Math.floor((e.clientX - mr.left) / (mr.width / 12));
+      const py = Math.floor((e.clientY - mr.top) / (mr.height / 9));
+      if (inBoard(px, py) && (px !== x || py !== y)) {
+        const pt = tileEl(px, py);
+        if (pt && (pt.classList.contains('hl-move') || pt.classList.contains('hl-atk') || pt.classList.contains('hl-skill'))) {
+          onTileClick(px, py); return;
         }
-      });
-      if (cand) { onTileClick(cand.x, cand.y); return; }
+      }
     }
+    // 點在公仔身上：取「最前排」（x+y 最大、畫面上蓋在最上面）且包含點擊點的公仔，
+    // 攻擊／技能目標再優先於非目標。舊版排除被點中的單位本身，導致點前排頭部時
+    // 被後排公仔的範圍搶走選取。
+    let cand = null, candKey = -Infinity;
+    G.units.forEach(u => {
+      if (u.hp <= 0) return;
+      const el = document.querySelector('#map .unit[data-uid="' + u.uid + '"]');
+      if (!el) return;
+      const im = el.querySelector('img.sprite') || el;
+      const r = im.getBoundingClientRect();
+      if (e.clientX >= r.x - 2 && e.clientX <= r.x + r.width + 2 && e.clientY >= r.y - 2 && e.clientY <= r.y + r.height + 2) {
+        const t = tileEl(u.x, u.y);
+        const isTarget = t && (t.classList.contains('hl-atk') || t.classList.contains('hl-skill'));
+        if (G.mode !== 'idle' && !isTarget && !(u.x === x && u.y === y)) return;
+        const k = (isTarget ? 1000000000 : 0) + (u.x + u.y) * 100000 - r.width * r.height;
+        if (k > candKey) { candKey = k; cand = u; }
+      }
+    });
+    if (cand && (cand.x !== x || cand.y !== y)) { onTileClick(cand.x, cand.y); return; }
   }
   onTileClick(x, y);
 }
+
 document.getElementById('map').addEventListener('click', e => {
   if (e.target !== e.currentTarget || !G) return;
   let best = null, bestD = Infinity;
@@ -2384,6 +2407,7 @@ prog.ts = Date.now(); slots[n] = prog; persistSlots(slots); renderSlots();
 }
 function loadFromSlot(n) {
 const slots = loadSlots(); const d = slots[n]; if (!d) return;
+if (!validProgress(d)) { alert('存檔 ' + n + ' 資料損壞，無法讀取（原進度未受影響）。'); return; }
 const inGame = !$('game-screen').classList.contains('hidden');
 if (inGame && typeof G !== 'undefined' && G && (G.busy || G.phase === 'enemy')) { alert('敵方回合中無法讀取存檔，請等我方回合再試。'); return; }
 if (!confirm('讀取存檔 ' + n + '？將從「' + slotStageLabel(d) + '」重新開始作戰。')) return;
