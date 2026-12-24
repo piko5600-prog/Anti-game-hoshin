@@ -501,6 +501,26 @@ button { font-family:inherit; cursor:pointer;}
 .burn-bb .fl.f3 { left:60%; width:36%; animation-duration:.44s; animation-delay:.21s; opacity:.9; }
 @keyframes flameFlick { from { transform:translateX(-50%) scaleY(.86) skewX(-2.5deg); } to { transform:translateX(-50%) scaleY(1.14) skewX(3deg); } }
 
+/* ===== v37 地圖放大：全高版面、上下介面壓縮 ===== */
+#game-screen { height:100dvh; display:flex; flex-direction:column; padding:4px 2px 6px; box-sizing:border-box; }
+.topbar { flex-wrap:nowrap; gap:4px; padding:4px 6px; margin-bottom:4px; border-radius:11px; }
+.topbar > div:first-child { min-width:0; flex:1 1 auto; display:flex; align-items:baseline; gap:6px; }
+.topbar .stage-name { font-size:13px; }
+.topbar .turn-label { font-size:10.5px; }
+.phase-pill { font-size:10.5px; padding:2px 7px; }
+.top-btn { margin-left:0; font-size:11px; padding:5px 6px; border-radius:8px; }
+#map-wrap { flex:1 1 auto; min-height:0; overflow:hidden; padding:0; display:flex; align-items:center; justify-content:center; border-radius:12px; background:radial-gradient(120% 90% at 50% 42%, #1B1730 0%, #0D0B16 72%); }
+#map { flex:none; margin:0; width:100%; }
+#unit-panel { margin-top:4px; min-height:54px; padding:4px 8px; border-radius:11px; }
+#unit-panel .p-img { width:42px; height:42px; border-radius:11px; }
+.panel-hint { font-size:12px; line-height:1.45; padding:2px; }
+#action-menu { margin-top:4px; gap:5px; }
+#action-menu button { min-height:42px; border-radius:11px; font-size:14px; }
+.btn-endturn { min-height:42px; margin-top:4px; border-radius:11px; font-size:14px; }
+#battle-hud { top:4px; left:4px; right:4px; }
+#stats-board { font-size:10.5px; padding:3px 8px; }
+#hud-btns button { min-height:25px; font-size:10.5px; padding:3px 7px; }
+@media (max-width:430px) { .topbar .turn-label { display:none; } }
 </style>
 
 <!-- ===== 遊戲畫面 ===== -->
@@ -538,10 +558,10 @@ button { font-family:inherit; cursor:pointer;}
 <div class="turn-label" id="turn-label">第 1 回合</div>
 </div>
 <span class="phase-pill phase-hero" id="phase-label">我方回合</span>
-<button class="top-btn" onclick="restartStage()">↩ 重開本關</button>
+<button class="top-btn" onclick="restartStage()">↩ 重開</button>
 <button class="top-btn" onclick="backToTitle()">標題</button>
-<button class="top-btn" id="btn-voice" onclick="toggleVoice()">🔊 語音</button>
-<button class="top-btn" onclick="openSlots()">💾 存檔</button>
+<button class="top-btn" id="btn-voice" onclick="toggleVoice()" title="語音開關">🔊</button>
+<button class="top-btn" onclick="openSlots()" title="存檔">💾</button>
 </div>
 <div id="map-wrap"><div id="map"></div><div id="skill-fx" class="hidden"><div class="sfx-glow"></div><div id="sfx-sigil"></div><img id="sfx-sprite" alt=""><div id="sfx-parts"></div><div id="sfx-name"></div></div><div id="skill-banner" class="hidden"><div class="sb-plate"><div class="sb-user"></div><div class="sb-name"></div><div class="sb-shine"></div></div></div><div id="fx-layer"></div><div id="fx-tint"></div><div id="skill-card" class="hidden"><div class="sc-user"></div><div class="sc-name"></div></div><div id="battle-hud"><div id="stats-board">⚔️ 累計傷害 <b id="stat-dmg">0</b>・💥 擊破 <b id="stat-kills">0</b></div><div id="hud-btns"><button id="btn-fx" onclick="toggleFx()">✨ 特效開</button><button id="btn-speed" onclick="toggleSpeed()">⏩ 1x</button><button id="btn-auto" onclick="toggleAuto()">🤖 手動</button></div></div></div>
 <div id="unit-panel"><div class="panel-hint">點選一位我方仙人開始行動<br>（藍格＝可移動・紅格＝可攻擊・單指拖曳移動地圖）</div></div>
@@ -1616,7 +1636,7 @@ shear: fx => '<svg viewBox="0 0 200 200" width="200" height="200"><g class="sig-
 };
 let voiceOn = true;
 try { voiceOn = localStorage.getItem('hoshin_voice_on')!== '0'; } catch (e) {}
-function refreshVoiceBtn() { const b = $('btn-voice'); if (b) b.textContent = voiceOn? '🔊 語音': '🔇 靜音'; }
+function refreshVoiceBtn() { const b = $('btn-voice'); if (b) b.textContent = voiceOn? '🔊': '🔇'; }
 function toggleVoice() { voiceOn = !voiceOn; try { localStorage.setItem('hoshin_voice_on', voiceOn? '1': '0'); } catch (e) {} if (!voiceOn && window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} } refreshVoiceBtn(); }
 function speakSkill(caster, sk) {
 if (!voiceOn) return;
@@ -2210,7 +2230,12 @@ yaoshaosi: '趙公明的弟子，與陳九公同門。攝魂鈴聲一起，魂�
 choukoumei2: '定海珠被落寶金錢收走後，趙公明向三霄娘娘借來金蛟剪再戰。此剪乃兩條蛟龍所化，祭起時雙蛟交尾絞殺，仙佛難逃。'
 });
 // ===== 棋盤單指拖曳平移／雙指縮放（拉近拉遠） =====
-const BZ = { s: 1, x: 0, y: 0 };
+const BZ = { s: 1.8, x: 0, y: 0 };
+function defaultBoardScale() {
+  const h = window.innerHeight || 0;
+  if (!h) return 1.8;
+  return Math.min(1.95, Math.max(1.3, h / 433));
+}
 function clampBoardPan() {
   const wrap = document.getElementById('map-wrap');
   const w = wrap && wrap.clientWidth ? wrap.clientWidth : 390;
@@ -2229,7 +2254,7 @@ function applyBoardZoom() {
   const wrap = document.getElementById('map-wrap');
   if (wrap) wrap.classList.toggle('zoomed', BZ.s > 1.02 || Math.abs(BZ.x) > 2 || Math.abs(BZ.y) > 2);
 }
-window.__resetBoardZoom = function () { BZ.s = 1; BZ.x = 0; BZ.y = 0; applyBoardZoom(); };
+window.__resetBoardZoom = function () { BZ.s = defaultBoardScale(); BZ.x = 0; BZ.y = 0; applyBoardZoom(); };
 window.__boardZoomState = function () { const lim = clampBoardPan(); return { s: BZ.s, x: BZ.x, y: BZ.y, maxX: lim.maxX, maxY: lim.maxY }; };
 (function initBoardZoom() {
   const wrap = document.getElementById('map-wrap');
@@ -2257,7 +2282,7 @@ window.__boardZoomState = function () { const lim = clampBoardPan(); return { s:
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pts.size === 2 && lastDist > 0) {
       const d = dist(), m = mid();
-      BZ.s = Math.min(2.4, Math.max(0.55, BZ.s * d / lastDist));
+      BZ.s = Math.min(3.0, Math.max(0.55, BZ.s * d / lastDist));
       BZ.x += m.x - lastMid.x;
       BZ.y += m.y - lastMid.y;
       lastDist = d; lastMid = m;
@@ -2298,7 +2323,7 @@ window.__boardZoomState = function () { const lim = clampBoardPan(); return { s:
   }, true);
   wrap.addEventListener('wheel', e => {
     e.preventDefault();
-    BZ.s = Math.min(2.4, Math.max(0.55, BZ.s * (e.deltaY < 0 ? 1.12 : 0.89)));
+    BZ.s = Math.min(3.0, Math.max(0.55, BZ.s * (e.deltaY < 0 ? 1.12 : 0.89)));
     applyBoardZoom();
   }, { passive: false });
   wrap.addEventListener('dblclick', () => window.__resetBoardZoom());
