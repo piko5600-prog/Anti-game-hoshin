@@ -525,6 +525,12 @@ button { font-family:inherit; cursor:pointer;}
 /* ===== v40 回歸等角斜方棋盤（AI 底圖維持；保留 v39 公仔尺寸與格線） ===== */
 #map.aimap .tile { box-shadow:inset 0 0 0 1px rgba(255,255,255,.30), inset 0 0 0 2px rgba(20,16,40,.18); }
 .unit.fig { left:-20%; right:-20%; height:185%; }
+
+/* ===== v41 公仔連續攻擊動作 ===== */
+.unit.acting { z-index:9 !important; }
+.unit.hurt { z-index:8; }
+.unit.acting img.sprite, .unit.hurt img.sprite { will-change:transform, filter; }
+#sfx-sprite { height:124px; }
 </style>
 
 <!-- ===== 遊戲畫面 ===== -->
@@ -1721,33 +1727,175 @@ const sx = a.left - wr.left + a.width / 2, sy = a.top - wr.top + a.height / 2;
 const ex = b.left - wr.left + b.width / 2, ey = b.top - wr.top + b.height / 2;
 const outer = document.createElement('div'); outer.className = 'proj';
 outer.style.left = sx + 'px'; outer.style.top = sy + 'px';
-const inner = document.createElement('div'); inner.className = 'proj-inner'; inner.textContent = '🔥';
+const inner = document.createElement('div'); inner.className = 'proj-inner'; inner.textContent = (fx && fx.e) || '🔥'; if (fx && fx.c) inner.style.filter = 'drop-shadow(0 0 7px ' + fx.c + ')';
 const dur = Math.round(480 / (window.__speedMul || 1));
 inner.style.animationDuration = dur + 'ms';
 outer.appendChild(inner); layer.appendChild(outer);
 requestAnimationFrame(() => { outer.style.transition = 'transform ' + dur + 'ms linear'; outer.style.transform = 'translate(' + (ex - sx) + 'px,' + (ey - sy) + 'px)'; });
 setTimeout(() => outer.remove(), dur + 120);
 }
-async function meleeLunge(att, def) {
-const aEl = unitEl(att), dEl = unitEl(def);
-if (!aEl || !dEl) return;
-const at = tileEl(att.x, att.y), dt = tileEl(def.x, def.y);
-if (!at || !dt) return;
-const ox = dt.offsetLeft - at.offsetLeft, oy = dt.offsetTop - at.offsetTop;
-const dx = ox * 0.72, dy = oy * 0.72;
-aEl.style.transition = 'transform .16s ease-in'; aEl.style.zIndex = 8;
-aEl.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-await sleep(170);
-const len = Math.hypot(ox, oy) || 1;
-dEl.style.transition = 'transform .1s ease-out';
-dEl.style.transform = 'translate(' + (ox / len * 5) + 'px,' + (oy / len * 5) + 'px)';
-spawnImpact(def, { s: 'sword', c: '#FACC15' });
-await sleep(130);
-aEl.style.transition = 'transform .18s ease-out'; aEl.style.transform = '';
-dEl.style.transform = '';
-await sleep(150);
-aEl.style.transition = ''; aEl.style.zIndex = ''; dEl.style.transition = '';
+/* ===== v41 公仔連續攻擊動作：蓄力→突進/施法→命中→收招 ===== */
+let actSkip = false;
+document.getElementById('map-wrap').addEventListener('click', () => { if (typeof G !== 'undefined' && G && G.busy) actSkip = true; });
+function actKind(att, def, sk) {
+if (sk && sk.type === 'heal') return 'heal';
+if (sk && sk.type === 'aoe') return 'cast';
+const dist = def ? Math.abs(def.x - att.x) + Math.abs(def.y - att.y) : 1;
+const st = sk && SKILL_FX[sk.name] ? SKILL_FX[sk.name].s : null;
+if (dist <= 1 && (!sk || ['sword','crush','dog','shear','fire'].indexOf(st) >= 0)) return 'melee';
+if (!sk) return 'ranged';
+if (['arrow','orb','fire'].indexOf(st) >= 0) return 'ranged';
+return 'cast';
 }
+function poseEl(u) {
+const el = u ? unitEl(u) : null;
+if (!el) return {};
+const spr = el.querySelector('img.sprite') || el.querySelector('img') || el.querySelector('.token') || el;
+const base = el.classList.contains('fig') ? 'rotateZ(45deg) rotateX(-55deg) ' : '';
+return { el, spr, base };
+}
+function dollAnim(el, frames, dur, easing, keep) {
+if (!el || !el.animate) return Promise.resolve();
+const a = el.animate(frames, { duration: Math.max(1, dur / (window.__speedMul || 1)), easing: easing || 'ease-out', fill: 'forwards' });
+return a.finished.catch(() => {}).then(() => { if (!keep) { try { a.cancel(); } catch (e) {} } });
+}
+function hurtAnim(def, fx, ox, oy) {
+const D = poseEl(def); if (!D.el) return;
+D.el.classList.add('hurt');
+const len = Math.hypot(ox, oy) || 1, kx = ox / len * 7, ky = oy / len * 7;
+const dir = Math.sign((def.x) - (def.x - ox)) || 1;
+if (def.hp <= 0) {
+dollAnim(D.spr, [
+{ transform: D.base + 'rotate(0deg)', filter: 'brightness(2.4)' },
+{ transform: D.base + 'translateY(4px) rotate(' + (34 * dir) + 'deg)', filter: 'brightness(1.2)', offset: .45 },
+{ transform: D.base + 'translateY(10px) rotate(' + (72 * dir) + 'deg) scale(.92)', opacity: .3 }
+], 460, 'ease-in', true);
+} else {
+dollAnim(D.spr, [
+{ transform: D.base, filter: 'brightness(2.6) saturate(.4)' },
+{ transform: D.base + 'translateX(' + (5 * dir) + 'px) rotate(' + (9 * dir) + 'deg)', filter: 'brightness(1.7)', offset: .35 },
+{ transform: D.base + 'translateX(' + (-4 * dir) + 'px) rotate(' + (-6 * dir) + 'deg)', offset: .65 },
+{ transform: D.base }
+], 380, 'ease-out');
+dollAnim(D.el, [
+{ transform: 'translate(0,0)' },
+{ transform: 'translate(' + kx + 'px,' + ky + 'px)', offset: .35 },
+{ transform: 'translate(0,0)' }
+], 380, 'ease-out');
+}
+setTimeout(() => { if (D.el) D.el.classList.remove('hurt'); }, FAST() ? 60 : 700 / (window.__speedMul || 1));
+}
+function healAnim(target) {
+const D = poseEl(target); if (!D.el) return;
+dollAnim(D.spr, [
+{ transform: D.base, filter: 'brightness(1)' },
+{ transform: D.base + 'translateY(-9px) scale(1.07)', filter: 'brightness(1.45) drop-shadow(0 0 12px #4ADE80)', offset: .45 },
+{ transform: D.base + 'translateY(-3px) scale(1.03)', filter: 'brightness(1.2) drop-shadow(0 0 8px #4ADE80)', offset: .75 },
+{ transform: D.base }
+], 560, 'ease-out');
+}
+async function dollAction(att, def, kind, fx, onHit, opts) {
+opts = opts || {};
+const log = { kind, att: att.cid, def: def ? def.cid : null, phases: [] };
+if (typeof G !== 'undefined' && G) { if (!G._actLog) G._actLog = []; G._actLog.push(log); }
+const phase = n => log.phases.push(n);
+let hitDone = false;
+const hit = () => { if (!hitDone) { hitDone = true; phase('hit'); if (onHit) onHit(); } };
+if (FAST() || !fxEnabled()) { phase('windup'); phase('strike'); hit(); phase('recover'); return; }
+actSkip = false;
+const A = poseEl(att);
+if (!A.el) { hit(); return; }
+const dir = def ? (Math.sign((def.x - att.x) - (def.y - att.y)) || 1) : 1;
+const at = tileEl(att.x, att.y), dt = def ? tileEl(def.x, def.y) : null;
+const ox = dt ? dt.offsetLeft - at.offsetLeft : 0, oy = dt ? dt.offsetTop - at.offsetTop : 0;
+const glow = 'drop-shadow(0 0 11px ' + ((fx && fx.c) || '#FFD54F') + ') brightness(1.28)';
+const B = A.base;
+A.el.classList.add('acting');
+try {
+if (opts.delay) { phase('charge'); await sleep(opts.delay); if (actSkip) throw 'skip'; }
+phase('windup');
+if (kind === 'melee') {
+await dollAnim(A.spr, [
+{ transform: B },
+{ transform: B + 'translateY(3px) scale(1.05,.89) rotate(' + (-11 * dir) + 'deg)', filter: glow }
+], 175, 'ease-out');
+if (actSkip) throw 'skip';
+phase('strike');
+const lx = ox * .74, ly = oy * .74;
+await Promise.all([
+dollAnim(A.el, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + lx + 'px,' + ly + 'px)' }], 195, 'cubic-bezier(.3,1.5,.5,1)'),
+dollAnim(A.spr, [
+{ transform: B + 'translateY(3px) scale(1.05,.89) rotate(' + (-11 * dir) + 'deg)' },
+{ transform: B + 'translateY(-17px) scale(1.11) rotate(' + (15 * dir) + 'deg)', offset: .55 },
+{ transform: B + 'translateY(2px) scale(1.09,.93) rotate(' + (23 * dir) + 'deg)', filter: glow }
+], 195, 'ease-in')
+]);
+A.el.style.transform = 'translate(' + lx + 'px,' + ly + 'px)';
+hit();
+if (def) { spawnImpact(def, fx || { s: 'sword', c: '#FACC15' }); hurtAnim(def, fx, ox, oy); }
+await sleep(155);
+phase('recover');
+A.el.style.transition = 'transform ' + Math.round(230 / (window.__speedMul || 1)) + 'ms ease-out';
+A.el.style.transform = '';
+await dollAnim(A.spr, [
+{ transform: B + 'translateY(2px) rotate(' + (23 * dir) + 'deg)' },
+{ transform: B + 'translateY(-4px) rotate(' + (-4 * dir) + 'deg)', offset: .6 },
+{ transform: B }
+], 230, 'ease-out');
+} else if (kind === 'ranged') {
+await dollAnim(A.spr, [
+{ transform: B },
+{ transform: B + 'translateY(2px) scale(1.04,.92) rotate(' + (-13 * dir) + 'deg)', filter: glow }
+], 205, 'ease-out');
+if (actSkip) throw 'skip';
+phase('strike');
+const throwP = dollAnim(A.spr, [
+{ transform: B + 'translateY(2px) rotate(' + (-13 * dir) + 'deg)' },
+{ transform: B + 'translateY(-12px) scale(1.1) rotate(' + (18 * dir) + 'deg)', filter: glow, offset: .5 },
+{ transform: B + 'translateY(1px) rotate(' + (10 * dir) + 'deg)' }
+], 240, 'ease-in');
+if (def) launchProjectile(att, def, fx);
+await Promise.all([throwP, sleep(445)]);
+hit();
+if (def) { spawnImpact(def, fx || { s: 'ring', c: '#FACC15' }); hurtAnim(def, fx, ox, oy); }
+phase('recover');
+await dollAnim(A.spr, [
+{ transform: B + 'rotate(' + (10 * dir) + 'deg)' },
+{ transform: B }
+], 185, 'ease-out');
+} else {
+await dollAnim(A.spr, [
+{ transform: B },
+{ transform: B + 'translateY(-11px) scale(1.07) rotate(' + (-5 * dir) + 'deg)', filter: glow, offset: .55 },
+{ transform: B + 'translateY(-7px) scale(1.05) rotate(' + (3 * dir) + 'deg)', filter: glow }
+], 430, 'ease-in-out');
+if (actSkip) throw 'skip';
+phase('strike');
+await dollAnim(A.spr, [
+{ transform: B + 'translateY(-7px) scale(1.05) rotate(' + (3 * dir) + 'deg)' },
+{ transform: B + 'translateY(3px) scale(1.13,.95) rotate(' + (14 * dir) + 'deg)', filter: glow }
+], 165, 'ease-in');
+await sleep(opts.castHold || 215);
+hit();
+if (kind === 'heal') healAnim(def);
+else if (def && !opts.noHurt) hurtAnim(def, fx, ox, oy);
+phase('recover');
+await dollAnim(A.spr, [
+{ transform: B + 'translateY(3px) rotate(' + (14 * dir) + 'deg)' },
+{ transform: B + 'translateY(-3px) rotate(' + (-3 * dir) + 'deg)', offset: .6 },
+{ transform: B }
+], 245, 'ease-out');
+}
+} catch (e) {
+if (e !== 'skip') throw e;
+hit();
+} finally {
+A.el.classList.remove('acting');
+A.el.style.transition = '';
+A.el.style.transform = '';
+}
+}
+async function meleeLunge(att, def) { await dollAction(att, def, 'melee', { s: 'sword', c: '#FACC15' }, null); }
 /* 我方自動行動 AI（沿用敵方 AI 的評分邏輯） */
 async function heroAct(u) {
 if (!u || u.hp <= 0 || u.acted || !G || G.over) return;
@@ -1893,7 +2041,7 @@ if (thinOut) { const spans = box.querySelectorAll('span'); spans.forEach((s, i) 
 layer.appendChild(box);
 setTimeout(() => box.remove(), 1000);
 }
-async function playSkillFx(caster, target, sk, extra) {
+async function playSkillFx(caster, target, sk, extra, onHit) {
 if (!sk) return;
 if (!G._fxLog) G._fxLog = [];
 G._fxLog.push(sk.name);
@@ -1920,7 +2068,9 @@ if (target && target !== caster) spawnCastRing(target, fx);
 if (fxEnabled() && extra && extra.length) extra.forEach(v => { if (v && v !== target) spawnCastRing(v, fx, 'big'); });
 if (fxEnabled() && sk.type === 'aoe' && target) spawnCastRing(target, fx, 'huge');
 if (fxEnabled() && (bigCast || sk.type === 'aoe')) showTint(fx.c);
-if (fxEnabled() && isFireSkill(sk) && target && target !== caster) setTimeout(() => launchProjectile(caster, target, fx), FAST()? 0: Math.round(300 / (window.__speedMul || 1)));
+const dollKind = actKind(caster, target, sk);
+const dollDelay = dollKind === 'melee' ? 430 : (dollKind === 'ranged' ? 185 : 0);
+const dollP = dollAction(caster, target, dollKind, fx, onHit, { delay: dollDelay, castHold: 215, noHurt: sk.type === 'aoe' });
 speakSkill(caster, sk);
 const parts = $('sfx-parts'); parts.innerHTML = '';
 const sg = $('sfx-sigil'); if (sg) sg.innerHTML = (SIGILS[fx.s] || SIGILS.ring)(fx);
@@ -1928,32 +2078,40 @@ const sg = $('sfx-sigil'); if (sg) sg.innerHTML = (SIGILS[fx.s] || SIGILS.ring)(
 box.classList.remove('hidden');
 if (sk.type!== 'heal') { const mw = $('map-wrap'); const big = sk.type === 'aoe' || (sk.power || 1) >= 1.5; mw.classList.remove('sfx-shake', 'sfx-shake-lg'); void mw.offsetWidth; mw.classList.add(big ? 'sfx-shake-lg' : 'sfx-shake'); }
 await sleep(820);
-if (target && sk.type!== 'heal') spawnImpact(target, fx);
+if (target && sk.type!== 'heal' && dollKind !== 'melee' && dollKind !== 'ranged') spawnImpact(target, fx);
 await sleep(430);
+await dollP;
 box.classList.add('hidden');
 const bnEnd = $('skill-banner'); if (bnEnd) bnEnd.classList.add('hidden');
 const cardEnd = $('skill-card'); if (cardEnd) cardEnd.classList.add('hidden');
 }
 
 async function strike(att, def, mult, label) {
-const isSkillAtk =!!label && label.indexOf('宝貝') === 0;
-if (isSkillAtk && att.skill) await playSkillFx(att, def, att.skill);
-else if (fxEnabled() && (label === '攻擊' || label === '反擊') && Math.abs(att.x - def.x) + Math.abs(att.y - def.y) === 1) await meleeLunge(att, def);
+const isSkillAtk = !!label && label.indexOf('宝貝') === 0;
+const sk = isSkillAtk ? att.skill : null;
+const fx = sk ? (SKILL_FX[sk.name] || { e: '✨', c: '#F5D67B' }) : { e: '💫', c: '#FACC15', s: 'sword' };
 const dmg = calcDamage(att, def, mult);
 const crit = lastCrit;
+let applied = false;
+const applyHit = () => {
+if (applied) return; applied = true;
 def.hp = Math.max(0, def.hp - dmg);
-if (att.skill && isSkillAtk && isFireSkill(att.skill)) igniteTile(def.x, def.y);
+if (sk && isFireSkill(sk)) igniteTile(def.x, def.y);
 if (fxEnabled() && isSkillAtk && !crit && dmg >= 6) {
 const p1 = Math.round(dmg * 0.4), p2 = Math.round(dmg * 0.3), p3 = dmg - p1 - p2;
 floatText(def, '-' + p1, '');
-setTimeout(() => floatText(def, '-' + p2, ''), FAST()? 0: Math.round(115 / (window.__speedMul || 1)));
-setTimeout(() => floatText(def, '-' + p3, ''), FAST()? 0: Math.round(230 / (window.__speedMul || 1)));
+setTimeout(() => floatText(def, '-' + p2, ''), FAST() ? 0 : Math.round(115 / (window.__speedMul || 1)));
+setTimeout(() => floatText(def, '-' + p3, ''), FAST() ? 0 : Math.round(230 / (window.__speedMul || 1)));
 } else {
-floatText(def, '-' + dmg, (fxEnabled() && crit)? 'crit': '');
+floatText(def, '-' + dmg, (fxEnabled() && crit) ? 'crit' : '');
 }
-if (fxEnabled() && def.hp <= 0) setTimeout(() => floatText(def, '💥擊破！', 'ko'), FAST()? 0: Math.round(210 / (window.__speedMul || 1)));
+if (fxEnabled() && def.hp <= 0) setTimeout(() => floatText(def, '💥擊破！', 'ko'), FAST() ? 0 : Math.round(210 / (window.__speedMul || 1)));
 addStats(att, def, dmg);
-await battleScene(att, def, `${att.name} 的${label}！\n${def.name} 受到 ${dmg} 點傷害${def.hp <= 0? '\n💥 ' + def.name + ' 被擊倒了！': ''}`);
+};
+if (sk) await playSkillFx(att, def, sk, null, applyHit);
+else await dollAction(att, def, actKind(att, def, null), fx, applyHit);
+applyHit();
+await battleScene(att, def, `${att.name} 的${label}！\n${def.name} 受到 ${dmg} 點傷害${def.hp <= 0 ? '\n💥 ' + def.name + ' 被擊倒了！' : ''}`);
 return dmg;
 }
 function gainExp(u, amount) {
@@ -2008,17 +2166,20 @@ u.mp -= sk.cost;
 clearHighlights(); $('action-menu').classList.add('hidden');
 if (sk.type === 'heal') {
 const amt = sk.power + u.lv;
-target.hp = Math.min(target.maxhp, target.hp + amt);
-floatText(target, '+' + amt, 'heal');
-await playSkillFx(u, target, sk);
+let healApplied = false;
+const applyHeal = () => { if (healApplied) return; healApplied = true; target.hp = Math.min(target.maxhp, target.hp + amt); floatText(target, '+' + amt, 'heal'); };
+await playSkillFx(u, target, sk, null, applyHeal);
+applyHeal();
 await battleScene(u, target, `${u.name} 施展「${sk.name}」！\n${target.name} 回復 ${amt} 點 HP`);
 await closeBattleScene(500);
 if (u!== target) gainExp(u, 10);
 } else if (sk.type === 'aoe') {
 const victims = G.units.filter(v => v.hp > 0 && v.side!== u.side && Math.abs(v.x - target.x) + Math.abs(v.y - target.y) <= 1);
-await playSkillFx(u, target, sk, victims);
+let aoeApplied = false;
+const applyAoe = () => { if (aoeApplied) return; aoeApplied = true; const fxA = SKILL_FX[sk.name] || { c: '#F5D67B' }; for (const v of victims) { const dmg = calcDamage(u, v, sk.power); v.hp = Math.max(0, v.hp - dmg); floatText(v, '-' + dmg, (fxEnabled() && lastCrit) ? 'crit' : ''); if (fxEnabled() && v.hp <= 0) floatText(v, '💥擊破！', 'ko'); addStats(u, v, dmg); hurtAnim(v, fxA, v.x - u.x, v.y - u.y); } };
+await playSkillFx(u, target, sk, victims, applyAoe);
+applyAoe();
 await battleScene(u, target, `${u.name} 施展「${sk.name}」！\n⚡ 落雷轟向 ${target.name} 周圍！`);
-for (const v of victims) { const dmg = calcDamage(u, v, sk.power); v.hp = Math.max(0, v.hp - dmg); floatText(v, '-' + dmg, (fxEnabled() && lastCrit)? 'crit': ''); if (fxEnabled() && v.hp <= 0) floatText(v, '💥擊破！', 'ko'); addStats(u, v, dmg); }
 if (isFireSkill(sk)) { victims.forEach(v => igniteTile(v.x, v.y)); igniteTile(target.x, target.y); }
 await sleep(500);
 $('bo-log').textContent = victims.map(v => `${v.name} 受到重創${v.hp <= 0? '，被擊倒！': ''}`).join('\n');

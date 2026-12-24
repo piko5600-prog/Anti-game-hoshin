@@ -1,5 +1,5 @@
 // 封神演義：封神戰棋 — 離線快取
-const CACHE_NAME = 'hoshin-srpg-v40';
+const CACHE_NAME = 'hoshin-srpg-v41';
 const NAV_TIMEOUT_MS = 2500;
 // v31: with no cache at all, also cap the network wait; on timeout serve a waiting page
 // (auto-retries) while the real download continues in the background into the cache.
