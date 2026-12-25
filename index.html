@@ -569,9 +569,9 @@ button { font-family:inherit; cursor:pointer;}
 .t-wall { background-color:#5B5348; background-size:cover; background-position:center; }
 .tile.building { outline:2px solid rgba(255,180,90,.75); outline-offset:-2px; }
 /* ===== v45 地形地物防禦加成 ===== */
-.tile .terr-def { position:absolute; right:1px; bottom:1px; z-index:4; pointer-events:none; font-size:8px; font-weight:900; line-height:1; padding:1px 2px; letter-spacing:-.3px; border-radius:999px; color:#FFF7D6; background:rgba(24,60,32,.82); border:1px solid rgba(140,255,170,.75); text-shadow:0 1px 2px #000; }
+.tile .terr-def { display:none; position:absolute; right:1px; bottom:1px; z-index:4; pointer-events:none; font-size:8px; font-weight:900; line-height:1; padding:1px 2px; letter-spacing:-.3px; border-radius:999px; color:#FFF7D6; background:rgba(24,60,32,.82); border:1px solid rgba(140,255,170,.75); text-shadow:0 1px 2px #000; }
 .tile .terr-def.neg { color:#FFE1E1; background:rgba(90,20,20,.85); border-color:rgba(255,140,140,.8); }
-.tile.hl-move .terr-def { font-size:8.5px; background:rgba(16,80,40,.95); }
+.tile.hl-move .terr-def { display:block; font-size:8.5px; background:rgba(16,80,40,.95); }
 .dmg-float.terr-note { font-size:12px; color:#A7F3C9; top:34%; }
 .dmg-float.terr-note.neg { color:#FFB4B4; }
 .terr-legend { display:grid; grid-template-columns:1fr 1fr; gap:3px 10px; font-size:13px; margin:6px 0; }
@@ -665,7 +665,7 @@ button { font-family:inherit; cursor:pointer;}
 <div class="result-title">📖 玩法說明</div>
 <div class="result-body" style="text-align:left;">點我方角色顯示藍色移動範圍，點格子移動；接著選「攻擊」（紅格點敵人）、「宝貝」技能或「待機」。全員行動後自動換敵方回合，也可按「結束回合」。
 
-🛡️地形地物防禦加成（受擊傷害直接減免，格子右下角有標示）：<span class="terr-legend"><span>🏯城塞 <b>+30%</b></span><span>🧱城牆 <b>+30%</b></span><span>🏠房屋 <b>+20%</b></span><span>⛰️山岳・石塊 <b>+20%</b></span><span>🌲樹林 <b>+15%</b></span><span>平原・道路・木橋 <b>±0%</b></span><span>🌊河流 <b>-10%</b>（受傷加重）</span></span>🏯城塞・🏠房屋・🧱城牆是建築地物，上方不能行走也不能停留，地面單位必須繞行；只有飛行單位（哪吒・四不像・雷震子）可飛越建築、城牆與河流、停在屋頂或城牆上享受防禦加成。點任一格可看該格地形與防禦加成；移動藍格上的標示就是停在該格的加成。地圖為平面俯視，建築、樹林、石塊、城牆皆以AI繪製地物呈現。
+🛡️地形地物防禦加成（受擊傷害直接減免；點擊單位後移動藍格會顯示該格加成，點任一格也可查看）：<span class="terr-legend"><span>🏯城塞 <b>+30%</b></span><span>🧱城牆 <b>+30%</b></span><span>🏠房屋 <b>+20%</b></span><span>⛰️山岳・石塊 <b>+20%</b></span><span>🌲樹林 <b>+15%</b></span><span>平原・道路・木橋 <b>±0%</b></span><span>🌊河流 <b>-10%</b>（受傷加重）</span></span>🏯城塞・🏠房屋・🧱城牆是建築地物，上方不能行走也不能停留，地面單位必須繞行；只有飛行單位（哪吒・四不像・雷震子）可飛越建築、城牆與河流、停在屋頂或城牆上享受防禦加成。防禦數字不常駐顯示：點任一格可看該格地形與防禦加成，點擊單位後移動藍格上的標示就是停在該格的加成。地圖為平面俯視，建築、樹林、石塊、城牆皆以AI繪製地物呈現。
 
 每位仙人有專屬技能，消耗 MP（霊力），每回合回復 4 點。技能攻擊不會被反擊。
 
