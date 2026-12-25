@@ -1189,7 +1189,28 @@ const $ = id => document.getElementById(id);
 const inBoard = (x,y) => x>=0 && y>=0 && x<12 && y<9;
 const key = (x,y) => x+','+y;
 
-function loadSave() { try { saveData = JSON.parse(localStorage.getItem(SAVE_KEY)) || null;} catch(e) { saveData = null;} refreshContinueBtn();}
+// v42: 存檔消毒。損壞存檔不只可能是 invalid JSON，也可能是形狀錯誤的合法 JSON
+//（主存檔是數字、units 是字串、units 值是 null、cleared 是數字…），舊版會在
+// 繼續作戰／開存檔畫面／讀取時 throw、按鈕像死掉一樣。載入時一律正規化成安全形狀：
+// 非物件主存檔視為無存檔；units 只留 {lv,exp} 數字、cleared 只留字串陣列。
+function isPlainObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+function sanitizeUnits(u) {
+const out = {};
+if (!isPlainObj(u)) return out;
+Object.keys(u).forEach(id => { const m = u[id]; if (!isPlainObj(m)) return;
+out[id] = { lv: Math.max(1, Math.min(99, Math.floor(+m.lv) || 1)), exp: Math.max(0, Math.floor(+m.exp) || 0) }; });
+return out;
+}
+function sanitizeCleared(c) { return Array.isArray(c)? c.filter(v => typeof v === 'string'): []; }
+function sanitizeProgress(d, strictStage) {
+if (!isPlainObj(d)) return null;
+if (strictStage && !validProgress(d)) return null;
+const okStage = validProgress(d);
+return { chapter: okStage? d.chapter: 0, stage: okStage? d.stage: 0,
+units: sanitizeUnits(d.units), cleared: sanitizeCleared(d.cleared),
+ts: (typeof d.ts === 'number' && isFinite(d.ts) && d.ts > 0)? d.ts: 0 };
+}
+function loadSave() { try { saveData = sanitizeProgress(JSON.parse(localStorage.getItem(SAVE_KEY)), false);} catch(e) { saveData = null;} refreshContinueBtn();}
 function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));} catch(e) {} refreshContinueBtn();}
 function refreshContinueBtn() { $('btn-continue').disabled =!saveData;}
 
@@ -1698,7 +1719,7 @@ const bf = $('btn-fx'); if (bf) { bf.textContent = fxOn? '✨ 特效開': '✨ �
 const bs = $('btn-speed'); if (bs) bs.textContent = '⏩ ' + (window.__speedMul || 1) + 'x';
 const ba = $('btn-auto'); if (ba) { ba.textContent = autoOn? '🤖 自動中': '🤖 手動'; ba.classList.toggle('on', autoOn); }
 }
-function toggleFx() { fxOn = !fxOn; try { localStorage.setItem('hoshin_fx_on', fxOn? '1': '0'); } catch (e) {} refreshHudBtns(); if (typeof G!== 'undefined' && G) renderAll(); }
+function toggleFx() { fxOn = !fxOn; try { localStorage.setItem('hoshin_fx_on', fxOn? '1': '0'); } catch (e) {} refreshHudBtns(); if (typeof G!== 'undefined' && G && !G.busy) renderAll(); }
 function toggleSpeed() { window.__speedMul = (window.__speedMul === 2)? 1: 2; refreshHudBtns(); }
 function toggleAuto() { autoOn = !autoOn; if (autoOn && typeof G!== 'undefined' && G) { G.selected = null; G.mode = 'idle'; clearHighlights(); const am = $('action-menu'); if (am) am.classList.add('hidden'); } refreshHudBtns(); }
 function updateStatsBoard() { const d = $('stat-dmg'), k = $('stat-kills'); if (!d || !k) return; const s = (typeof G!== 'undefined' && G && G.stats) || { dmg: 0, kills: 0 }; d.textContent = s.dmg; k.textContent = s.kills; }
@@ -1736,7 +1757,15 @@ setTimeout(() => outer.remove(), dur + 120);
 }
 /* ===== v41 公仔連續攻擊動作：蓄力→突進/施法→命中→收招 ===== */
 let actSkip = false;
-document.getElementById('map-wrap').addEventListener('click', () => { if (typeof G !== 'undefined' && G && G.busy) actSkip = true; });
+// v42: 只讓「動畫進行中」的點擊跳過動畫。發動攻擊／技能的那一下點擊會在冒泡到
+// map-wrap 前先把 G.busy 設為 true，若照舊判斷，玩家每次普攻／技能都會被自己
+// 跳過（只剩 windup/charge 就命中、無 strike/recover）。捕獲相位先記下點擊
+// 發生當下是否已在忙，冒泡時只認那個舊狀態。
+let actBusyAtClickStart = false;
+document.getElementById('map-wrap').addEventListener('click', () => {
+  actBusyAtClickStart = (typeof G !== 'undefined' && !!G && !!G.busy);
+}, true);
+document.getElementById('map-wrap').addEventListener('click', () => { if (actBusyAtClickStart) actSkip = true; });
 function actKind(att, def, sk) {
 if (sk && sk.type === 'heal') return 'heal';
 if (sk && sk.type === 'aoe') return 'cast';
@@ -2523,19 +2552,24 @@ window.__boardZoomState = function () { const lim = clampBoardPan(); return { s:
 })();
 
 const SLOTS_KEY = 'hoshin_srpg_slots_v1';
-function loadSlots() { try { return JSON.parse(localStorage.getItem(SLOTS_KEY)) || {}; } catch (e) { return {}; } }
+function loadSlots() {
+// v42: 欄位存檔同樣消毒；形狀錯誤／章節不存在的欄位視為空欄（可直接覆寫儲存），
+// 不再顯示 NaN 日期／undefined 章數，也不會在 renderSlots/loadFromSlot throw。
+try { const raw = JSON.parse(localStorage.getItem(SLOTS_KEY)); if (!isPlainObj(raw)) return {};
+const out = {}; for (let n = 1; n <= 3; n++) { const d = sanitizeProgress(raw[n], true); if (d) out[n] = d; }
+return out; } catch (e) { return {}; } }
 function persistSlots(o) { try { localStorage.setItem(SLOTS_KEY, JSON.stringify(o)); } catch (e) {} }
 function currentProgress() {
 if (typeof G !== 'undefined' && G && G.units && G.units.some(u => u.side === 'hero')) {
-const units = saveData && saveData.units? JSON.parse(JSON.stringify(saveData.units)): {}; G.units.filter(u => u.side === 'hero').forEach(u => { units[u.cid] = { lv: u.lv, exp: u.exp || 0 }; });
-return { chapter: G.chapter, stage: G.stageIdx, units, cleared: saveData && saveData.cleared? saveData.cleared.slice(): [] };
+const units = sanitizeUnits(saveData && saveData.units); G.units.filter(u => u.side === 'hero').forEach(u => { units[u.cid] = { lv: u.lv, exp: u.exp || 0 }; });
+return { chapter: G.chapter, stage: G.stageIdx, units, cleared: sanitizeCleared(saveData && saveData.cleared) };
 }
-if (saveData) return { chapter: saveData.chapter || 0, stage: saveData.stage || 0, units: JSON.parse(JSON.stringify(saveData.units || {})), cleared: (saveData.cleared || []).slice() };
+if (saveData) return { chapter: saveData.chapter || 0, stage: saveData.stage || 0, units: sanitizeUnits(saveData.units), cleared: sanitizeCleared(saveData.cleared) };
 return null;
 }
 function openSlots() { renderSlots(); $('slots-overlay').classList.remove('hidden'); }
 function closeSlots() { $('slots-overlay').classList.add('hidden'); }
-function slotStageLabel(d) { const ch = CHAPTERS[d.chapter]; const st = ch && ch.stages[d.stage]; return (st? st.name: (ch? ch.name: '')) || '未知進度'; }
+function slotStageLabel(d) { if (!isPlainObj(d)) return '未知進度'; const ch = CHAPTERS[d.chapter]; const st = ch && ch.stages[d.stage]; return (st? st.name: (ch? ch.name: '')) || '未知進度'; }
 function renderSlots() {
 const slots = loadSlots(); const list = $('slot-list'); if (!list) return; list.innerHTML = '';
 const prog = currentProgress();
@@ -2544,9 +2578,10 @@ const d = slots[n];
 const card = document.createElement('div'); card.className = 'slot-card';
 let html = '<div class="slot-head">存檔 ' + n + '</div>';
 if (d) {
-const when = new Date(d.ts); const pad = v => ('' + v).padStart(2, '0');
-const lvs = Object.values(d.units || {}).map(u => u.lv); const maxLv = lvs.length? Math.max(...lvs): 1;
-html += '<div class="slot-info">📍 ' + slotStageLabel(d) + '<br>🏅 已通關 ' + (d.cleared || []).length + ' 章・隊伍最高 Lv' + maxLv + '<br>🕐 ' + when.getFullYear() + '/' + pad(when.getMonth() + 1) + '/' + pad(when.getDate()) + ' ' + pad(when.getHours()) + ':' + pad(when.getMinutes()) + '</div>';
+const when = d.ts? new Date(d.ts): null; const pad = v => ('' + v).padStart(2, '0');
+const lvs = Object.values(sanitizeUnits(d.units)).map(u => u.lv); const maxLv = lvs.length? Math.max(...lvs): 1;
+const whenTxt = when? when.getFullYear() + '/' + pad(when.getMonth() + 1) + '/' + pad(when.getDate()) + ' ' + pad(when.getHours()) + ':' + pad(when.getMinutes()): '時間不明';
+html += '<div class="slot-info">📍 ' + slotStageLabel(d) + '<br>🏅 已通關 ' + sanitizeCleared(d.cleared).length + ' 章・隊伍最高 Lv' + maxLv + '<br>🕐 ' + whenTxt + '</div>';
 } else html += '<div class="slot-empty">（尚無存檔）</div>';
 html += '<div class="slot-btns"><button class="slot-btn" onclick="saveToSlot(' + n + ')"' + (prog? '' : ' disabled') + '>💾 儲存</button>'
 + (d? '<button class="slot-btn" onclick="loadFromSlot(' + n + ')">📥 讀取</button><button class="slot-btn sub" onclick="deleteSlot(' + n + ')">🗑️ 刪除</button>' : '') + '</div>';
@@ -2565,7 +2600,7 @@ if (!validProgress(d)) { alert('存檔 ' + n + ' 資料損壞，無法讀取（�
 const inGame = !$('game-screen').classList.contains('hidden');
 if (inGame && typeof G !== 'undefined' && G && (G.busy || G.phase === 'enemy')) { alert('敵方回合中無法讀取存檔，請等我方回合再試。'); return; }
 if (!confirm('讀取存檔 ' + n + '？將從「' + slotStageLabel(d) + '」重新開始作戰。')) return;
-saveData = { chapter: d.chapter, stage: d.stage, units: JSON.parse(JSON.stringify(d.units || {})), cleared: (d.cleared || []).slice() };
+saveData = { chapter: d.chapter, stage: d.stage, units: sanitizeUnits(d.units), cleared: sanitizeCleared(d.cleared) };
 persistSave();
 closeSlots();
 startStage(d.chapter, d.stage, true);
