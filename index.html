@@ -166,8 +166,10 @@ button { font-family:inherit; cursor:pointer;}
 #map.aimap .t-mount { background-color:rgba(95,82,70,.38); }
 #map.aimap .t-water { background-color:rgba(28,100,185,.38); animation:none; }
 #map.aimap .t-bridge { background-color:rgba(150,105,55,.32); }
-#map.aimap .t-castle { background-color:rgba(85,62,115,.38); }
+#map.aimap .t-castle { background-color:rgba(85,62,115,.45); }
+#map.aimap .t-house { background-color:rgba(150,70,45,.45); }
 #map.aimap .terr { display:none; }
+#map.aimap .tile.building .terr { display:flex; } /* AI底圖上建築圖示仍明確呈現 */
 #map.aimap .face { display:none; }
 #map.aimap .tile.hl-move { box-shadow:inset 0 0 0 3px rgba(80,140,255,.95), inset 0 0 0 99px rgba(80,140,255,.42); }
 #map.aimap .tile.hl-atk { box-shadow:inset 0 0 0 3px rgba(255,80,70,.95), inset 0 0 0 99px rgba(255,80,70,.38); }
@@ -187,6 +189,7 @@ button { font-family:inherit; cursor:pointer;}
 .t-water { background-color:#2E6DA8; background-size:118% 118%; background-position:0% 50%; box-shadow:inset 0 6px 8px rgba(0,0,0,.5), inset 0 -2px 0 rgba(170,205,255,.28), inset 3px 0 0 rgba(0,0,0,.18); animation:waterShimmer 3.4s ease-in-out infinite alternate;}
 
 .t-bridge { background-color:#7D6238; background-size:cover; background-position:center; box-shadow:inset 0 2px 0 rgba(255,255,255,.22), inset 0 -3px 0 rgba(0,0,0,.38);}
+.t-house { background-color:#7A4A35; background-size:cover; background-position:center; box-shadow:inset 0 3px 0 rgba(255,255,255,.4), inset 0 -8px 0 rgba(0,0,0,.52), inset 0 -10px 0 rgba(255,255,255,.06), inset -3px 0 0 rgba(0,0,0,.16);}
 .t-castle { background-color:#4A3D57; background-size:cover; background-position:center; box-shadow:inset 0 3px 0 rgba(255,255,255,.4), inset 0 -8px 0 rgba(0,0,0,.52), inset 0 -10px 0 rgba(255,255,255,.06), inset -3px 0 0 rgba(0,0,0,.16);}
 .tile.hl-move { box-shadow:inset 0 0 0 3px rgba(80,140,255,.95), inset 0 0 0 99px rgba(80,140,255,.28); cursor:pointer;}
 .tile.hl-atk { box-shadow:inset 0 0 0 3px rgba(255,80,70,.95), inset 0 0 0 99px rgba(255,80,70,.25); cursor:pointer;}
@@ -394,14 +397,16 @@ button { font-family:inherit; cursor:pointer;}
   @keyframes waterShimmer { from { background-position:0% 50%; } to { background-position:100% 50%; } }
   .t-forest .terr { font-size:19px; transform:translateY(-2px); filter:drop-shadow(0 3px 2px rgba(0,0,0,.4)); }
   .t-mount .terr { font-size:21px; transform:translateY(-3px); filter:drop-shadow(0 4px 3px rgba(0,0,0,.45)); }
-  .t-castle .terr { font-size:19px; transform:translateY(-3px); filter:drop-shadow(0 4px 3px rgba(0,0,0,.4)); }
+  .tile.building .terr { font-size:34px; width:82%; height:82%; margin:auto; background:radial-gradient(circle, rgba(46,26,12,.72) 0%, rgba(46,26,12,.45) 62%, rgba(46,26,12,0) 78%); border:2px solid rgba(255,180,90,.9); border-radius:50%; transform:translateY(-3px); filter:drop-shadow(0 4px 3px rgba(0,0,0,.55)); z-index:2; pointer-events:none; }
+  .tile.building { outline:2px solid rgba(255,180,90,.85); outline-offset:-2px; }
+  .tile.hl-blocked::after { content:'✕'; position:absolute; inset:0; z-index:3; display:flex; align-items:center; justify-content:center; color:#FF5A4E; font-size:26px; font-weight:900; text-shadow:0 1px 2px #000; pointer-events:none; transform:rotateZ(45deg) rotateX(-55deg); }
   .unit.fig::before { content:''; position:absolute; left:24%; right:24%; bottom:1px; height:7px; border-radius:50%; background:rgba(0,0,0,.38); filter:blur(1.5px); z-index:-1; }
   .unit.fig img.sprite { filter:drop-shadow(0 5px 4px rgba(0,0,0,.5)); }
   /* ===== 高低起伏：落影與抬升 ===== */
   .tile.cast1::before { content:''; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,0) 52%); }
   .tile.cast2::before { content:''; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(180deg, rgba(0,0,0,.62), rgba(0,0,0,.18) 45%, rgba(0,0,0,0) 72%); }
   .tile.castl::after { content:''; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(90deg, rgba(0,0,0,.32), rgba(0,0,0,0) 42%); }
-  .t-mount .unit.fig, .t-castle .unit.fig { transform:translateY(-3.5px); }
+  .t-mount .unit.fig, .t-castle .unit.fig, .t-house .unit.fig { transform:translateY(-3.5px); }
   .t-forest .unit.fig { transform:translateY(-1.5px); }
   #map-wrap::before { content:''; position:absolute; inset:0; z-index:4; pointer-events:none; border-radius:16px; background:linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,0) 42%, rgba(0,0,0,.13)); }
 
@@ -420,6 +425,7 @@ button { font-family:inherit; cursor:pointer;}
   .t-bridge { transform:translateZ(3px); }
   .t-mount { transform:translateZ(9px); }
   .t-castle { transform:translateZ(9px); }
+  .t-house { transform:translateZ(9px); }
   .tile .face { position:absolute; pointer-events:none; background-color:#6B6257; }
   .tile .face.s { left:0; right:0; top:100%; height:9px; transform-origin:top center; transform:rotateX(-90deg); background-image:linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.5)); }
   .tile .face.w { top:0; bottom:0; right:100%; width:9px; transform-origin:right center; transform:rotateY(-90deg); background-image:linear-gradient(270deg, rgba(0,0,0,.02), rgba(0,0,0,.32)); }
@@ -427,10 +433,11 @@ button { font-family:inherit; cursor:pointer;}
   .t-bridge .face { background-color:#7D6238; } .t-bridge .face.s { height:3px; } .t-bridge .face.w { width:3px; }
   .t-mount .face { background-color:#655E54; }
   .t-castle .face { background-color:#4A3D57; }
+  .t-house .face { background-color:#7A4A35; }
   .unit.fig img.sprite { transform:rotateZ(45deg) rotateX(-55deg); transform-origin:50% 100%; }
   .unit.fig .hpbar { transform:rotateZ(45deg) rotateX(-55deg); transform-origin:50% 100%; }
   .unit:not(.fig) { transform:rotateZ(45deg) rotateX(-55deg); transform-origin:50% 100%; }
-  .t-castle .terr { transform:rotateZ(45deg) rotateX(-55deg); }
+  .t-castle .terr, .t-house .terr { transform:rotateZ(45deg) rotateX(-55deg); }
   .dmg-float { transform:rotateZ(45deg) rotateX(-55deg) translateX(-50%); }
   @keyframes dmgUp { 0% { opacity:0; transform:rotateZ(45deg) rotateX(-55deg) translate(-50%,6px);} 18% { opacity:1;} 100% { opacity:0; transform:rotateZ(45deg) rotateX(-55deg) translate(-50%,-22px);} }
 
@@ -620,7 +627,7 @@ button { font-family:inherit; cursor:pointer;}
 <div class="result-title">📖 玩法說明</div>
 <div class="result-body" style="text-align:left;">點我方角色顯示藍色移動範圍，點格子移動；接著選「攻擊」（紅格點敵人）、「宝貝」技能或「待機」。全員行動後自動換敵方回合，也可按「結束回合」。
 
-🌲森林 防禦+20%・⛰️山岳 +30%・🏯城塞 +30%，站在高防禦地形更耐打。飛行單位（哪吒・四不像・雷震子）可飛越河川與山岳。
+🌲森林 防禦+20%・⛰️山岳 +30%，站在高防禦地形更耐打。🏯城塞・🏠房屋是建築物，房子上方不能行走也不能停留，地面單位必須繞行；只有飛行單位（哪吒・四不像・雷震子）可飛越建築與河川、停在屋頂（防禦+30%）。
 
 每位仙人有專屬技能，消耗 MP（霊力），每回合回復 4 點。技能攻擊不會被反擊。
 
@@ -646,10 +653,13 @@ const TERRAIN = {
 'M': { name:'山岳', emoji:'', cost:{foot:3, fly:1}, def:30},
 'W': { name:'河川', emoji:'', cost:{foot:99,fly:1}, def:0},
 'B': { name:'橋', emoji:'', cost:{foot:1, fly:1}, def:0},
-'C': { name:'城塞', emoji:'', cost:{foot:1, fly:1}, def:30},
+'C': { name:'城塞（建築）', emoji:'🏯', cost:{foot:99, fly:1}, def:30},
+'H': { name:'房屋（建築）', emoji:'🏠', cost:{foot:99, fly:1}, def:30},
 
 };
-const TCLASS = { '.':'t-plain', 'R':'t-road', 'T':'t-forest', 'M':'t-mount', 'W':'t-water', 'B':'t-bridge', 'C':'t-castle'};
+const TCLASS = { '.':'t-plain', 'R':'t-road', 'T':'t-forest', 'M':'t-mount', 'W':'t-water', 'B':'t-bridge', 'C':'t-castle', 'H':'t-house'};
+const BUILDING = { 'C':true, 'H':true }; /* 建築格：地面不可行走／停留，飛行可飛越停留屋頂 */
+function isBuilding(x, y) { return !!BUILDING[G.map[y][x]]; }
 
 const HEROES = {
 taikobo: { name:'太公望', cls:'崑崙軍師', hp:34, mp:16, atk:11, def:7, mov:4, rmin:1, rmax:2, mtype:'foot', growth:{hp:5,atk:2,def:1,mp:2},
@@ -821,7 +831,7 @@ map:[ '....TT......',
 '....MM......',
 '....MM..TT..'],
 heroes:[ ['taikobo',0,4],['supushan',0,3],['nataku',1,5],['youzen',0,5],['tenka',0,6],['raishinshi',0,2]],
-foes:[ ['soldier',8,1,2],['archer',9,0,2],['soldier',8,7,2],['caster',10,4,3],['soldier',9,7,2],['archer',10,8,3],['shinkouhyou',10,1,3]],
+foes:[ ['soldier',8,0,2],['archer',9,0,2],['soldier',8,7,2],['caster',10,4,3],['soldier',9,7,2],['archer',10,8,3],['shinkouhyou',10,1,3]],
 intro:[ ['tenka','太公望！黃天化來也——家父黃飛虎反出朝歌，我這雙劍正想飲血！'],
 ['shinkouhyou','呵呵呵……太公望，封神榜上有名的，該是我申公豹才對。今日就送你們上榜！'],
 ['taikobo','申公豹……！雷震子、黃天化，新夥伴的力量，借給我吧！']]},
@@ -851,7 +861,7 @@ map:[ '.....CC.....',
 '.TT.....TT..',
 '.....TT.....'],
 heroes:[ ['taikobo',5,8],['supushan',4,8],['nataku',6,8],['youzen',3,7],['tenka',7,7],['raishinshi',2,8],['dokouson',8,8],['igo',5,7]],
-foes:[ ['soldier',4,1,4],['brute',7,1,4],['caster',3,2,5],['archer',8,2,4],['soldier',5,0,4],['brute',6,0,5],['choukoumei',2,1,5],['dakki',9,1,6]],
+foes:[ ['soldier',4,1,4],['brute',7,1,4],['caster',3,2,5],['archer',8,2,4],['soldier',4,0,4],['brute',7,0,5],['choukoumei',2,1,5],['dakki',9,1,6]],
 intro:[ ['dakki','哎呀呀……太公望大人，何必打打殺殺呢？陪妾身喝一杯，不好嗎？'],
 ['taikobo','妲己！千年狐妖，禍亂天下——今日，我等就在此地封了你！'],
 ['youzen','全員，決戰了。趙公明交給我，妲己……由太公望親手了結！']]},]},
@@ -881,20 +891,20 @@ map:[ '............',
 '....M.......',
 '............'],
 heroes:[ ['taikobo',1,7],['supushan',1,6],['nataku',2,8]],
-foes:[ ['lijing',7,2,2],['soldier',7,1,1],['soldier',6,3,1],['archer',6,4,2]],
+foes:[ ['lijing',7,2,2],['soldier',7,1,1],['soldier',5,3,1],['archer',5,4,2]],
 intro:[ ['nataku','我叫哪吒！陳塘關李靖之子——爹爹整天只會念我，今天就讓他看看我的本事！'],
 ['lijing','逆子！又在外面惹禍——太公望？崑崙的人來我陳塘關有何貴幹！'],
 ['taikobo','李總兵息怒。哪吒與封神計画有緣，這孩子，我保了。']]},
 { name:'第一章之三・蓮花化身', sub:'太乙真人・哪吒重生',
-map:[ '............',
+map:[ '......H.....',
 '....TT...WW.',
 '.TT.TT..BWW.',
 '....R...BWW.',
 '....R....WW.',
 '..MMR...BWW.',
 '..MM....BWW.',
-'....TT......',
-'............'],
+'....TTH.....',
+'..........H.'],
 heroes:[ ['taikobo',1,7],['supushan',1,6],['taiitsu',0,8],['nataku',2,8]],
 foes:[ ['aobing',8,2,3],['brute',7,3,2],['caster',8,4,2],['wraith',7,1,2]],
 intro:[ ['taiitsu','呵呵呵，哪吒這孩子，老道用蓮花替他重塑了身子——比以前更強啦！'],
@@ -911,7 +921,7 @@ map:[ '....TT......',
 '....MM......',
 '....MM..TT..'],
 heroes:[ ['taikobo',0,4],['supushan',0,3],['nataku',1,5],['taiitsu',0,2]],
-foes:[ ['shinkouhyou',10,1,3],['soldier',8,2,2],['archer',9,4,2],['brute',8,6,2],['caster',10,7,2]],
+foes:[ ['shinkouhyou',10,1,3],['soldier',7,2,2],['archer',9,4,2],['brute',8,6,2],['caster',10,7,2]],
 intro:[ ['shinkouhyou','呵呵呵……太公望，封神計画的執行者本該是我申公豹。讓我看看你有多少斤兩。'],
 ['taikobo','申公豹……！大家小心，他的開天珠不好惹。'],
 ['nataku','管他什麼珠，看我的火尖槍！']]}]},
@@ -957,7 +967,7 @@ map:[ '....TT......',
 '..C.TT..M...',
 '....TT......'],
 heroes:[ ['huangfeihu',1,4],['huangming',0,3],['zhouji',0,5]],
-foes:[ ['chenwu',5,1,9],['xugai',10,4,9],['soldier',7,3,7],['soldier',7,5,7],['archer',9,2,7],['brute',9,6,7]],
+foes:[ ['chenwu',5,1,9],['xugai',10,3,9],['soldier',7,3,7],['soldier',7,5,7],['archer',9,2,7],['brute',9,6,7]],
 intro:[ ['chenwu','嘿嘿，穿雲關的林子裡，我早備下了烈火……'],
 ['huangfeihu','有焦糊味……周紀，別進林子深處！'],
 ['xugai','界牌關徐蓋在此！武成王，可敢與我堂堂正正一戰！'],
@@ -973,7 +983,7 @@ map:[ '.....TT...C.',
 '..M..TT.....',
 '.....TT...C.'],
 heroes:[ ['taikobo',0,7],['supushan',0,6],['huangfeihu',1,4],['huangming',0,3],['zhouji',1,5],['xugai',1,2],['tenka',2,6],['lijing',0,1]],
-foes:[ ['zhangguifang',10,4,11],['fenglin',8,2,10],['yuhua',8,6,10],['soldier',9,3,9],['soldier',9,5,9],['archer',11,2,9],['brute',11,6,9],['caster',11,4,9]],
+foes:[ ['zhangguifang',10,4,11],['fenglin',8,2,10],['yuhua',8,6,10],['soldier',9,3,9],['soldier',9,4,9],['archer',11,2,9],['brute',11,6,9],['caster',11,4,9]],
 intro:[ ['tenka','父親！天化來遲了——張桂芳，莫邪宝劍伺候！'],
 ['zhangguifang','黃天化——！'],
 ['taikobo','天化小心！他喚你的名字，千萬別答應！'],
@@ -1007,7 +1017,7 @@ map:[ '..M...TT....',
 '.MMM.TT.MMM.',
 '..M...TT....'],
 heroes:[ ['yunzhongzi',1,2],['raishinshi',2,4],['taikobo',1,6],['supushan',0,7]],
-foes:[ ['brute',9,2,8],['brute',9,6,8],['soldier',8,4,8],['soldier',10,4,8],['archer',10,1,8],['caster',11,7,8]],
+foes:[ ['brute',9,2,8],['brute',9,6,8],['soldier',8,4,8],['soldier',10,4,8],['archer',10,0,8],['caster',11,7,8]],
 intro:[ ['yunzhongzi','雷震子服下仙杏，背生風雷雙翼——今日便是你的初陣。'],
 ['raishinshi','師父，我能飛了！山下的追兵就交給我吧！'],
 ['taikobo','小心，殷商追兵已至山下——雷震子，展翅！']]},
@@ -1021,7 +1031,7 @@ map:[ '.CC....TT...',
 '.....R..TT..',
 '.CC..R......',
 '.CC....TT...'],
-heroes:[ ['taikobo',1,4],['supushan',0,3],['nataku',2,2],['youzen',2,6],['lijing',1,1],['jinzha',2,3],['muzha',2,5]],
+heroes:[ ['taikobo',1,4],['supushan',0,3],['nataku',2,2],['youzen',2,6],['lijing',0,1],['jinzha',2,3],['muzha',2,5]],
 foes:[ ['moliqing',10,3,11],['molihong',10,5,11],['soldier',9,4,10],['brute',11,4,10],['archer',11,1,10]],
 intro:[ ['moliqing','吾乃魔禮青！青雲劍一出，黑風卷地——西岐小兒受死！'],
 ['lijing','金吒、木吒！你們兩個怎麼會在此……'],
@@ -1038,7 +1048,7 @@ map:[ '....TT......',
 '.M..TT......',
 '....TT......'],
 heroes:[ ['taikobo',1,7],['supushan',0,6],['nataku',2,2],['youzen',2,5],['lijing',1,1],['jinzha',2,3],['muzha',2,6],['nangongshi',1,4]],
-foes:[ ['molihai',10,3,12],['molishou',10,5,12],['soldier',9,2,11],['soldier',9,6,11],['brute',11,4,11],['archer',11,1,11]],
+foes:[ ['molihai',10,3,12],['molishou',10,5,12],['soldier',8,2,11],['soldier',10,6,11],['brute',11,4,11],['archer',11,1,11]],
 intro:[ ['molihai','大哥二哥竟然敗了？看我碧玉琵琶——四弦齊動，風火無邊！'],
 ['youzen','諸位，魔禮壽的花狐貂最棘手——先集火其主，貂獸自亂。'],
 ['molishou','花狐貂，開飯了！把崑崙的小仙們全都吃掉！'],
@@ -1046,15 +1056,15 @@ intro:[ ['molihai','大哥二哥竟然敗了？看我碧玉琵琶——四弦齊
 ]},
 { id:'ch4', name:'第四章・聞仲征西', sub:'漫畫版第四章・十絶陣', lvStart:8, stages: [
 { name:'第四章之一・太師壓境', sub:'聞仲親征',
-map:[ '....TT......',
+map:[ '....TT..H...',
 '.T..TT...M..',
 '.....R......',
 '..TT.RR.....',
 'RRRRRRRRRRR.',
 '..TT.RR.....',
 '.....R...T..',
-'.M...R......',
-'....TT......'],
+'.M...R....H.',
+'...HTT......'],
 heroes:[ ['taikobo',1,4],['supushan',0,4],['nangongshi',1,2],['longxuhu',2,6],['wuji',1,6]],
 foes:[ ['bunchuu',10,4,10],['jili',9,2,9],['yuqing',9,6,9],['soldier',11,3,8],['soldier',11,5,8],['archer',11,1,8]],
 intro:[ ['bunchuu','老夫聞仲！姜尚小兒，西岐反賊——今日便教你知道厲害！'],
@@ -1071,8 +1081,8 @@ map:[ '.....TT.....',
 '.CC..MM..CC.',
 '.CC......CC.',
 '.....TT.....'],
-heroes:[ ['taikobo',1,4],['supushan',0,4],['youzen',2,2],['raishinshi',2,6],['handulong',1,1],['xueehu',1,7]],
-foes:[ ['qinwan',9,1,11],['zhaojiang',9,7,11],['dongquan',10,4,11],['yuanjiao',11,4,11],['caster',10,2,10],['caster',10,6,10]],
+heroes:[ ['taikobo',1,4],['supushan',0,4],['youzen',3,2],['raishinshi',2,6],['handulong',1,0],['xueehu',0,7]],
+foes:[ ['qinwan',9,0,11],['zhaojiang',8,7,11],['dongquan',10,4,11],['yuanjiao',11,4,11],['caster',11,2,10],['caster',10,5,10]],
 intro:[ ['qinwan','吾乃秦完！天絕陣已布——崑崙的小輩，敢來闖陣嗎？'],
 ['taikobo','十絶陣兇名在外……韓毒龍、薛惡虎，隨我探陣，小心行事。'],
 ['handulong','是，師叔！毒龍槍在此！'],
@@ -1094,7 +1104,7 @@ intro:[ ['guangchengzi','十絶陣凶煞沖天——廣成子、赤精子奉師�
 ['jinguang','金光陣起！鏡光所至，血肉成灰！'],
 ['taikobo','有兩位師兄相助，今日連破六陣！']]},
 { name:'第四章之四・聞仲退兵', sub:'岐山對峙',
-map:[ '..M....M....',
+map:[ '..M..H.M..H.',
 '.MMM..MMM...',
 '..M..R..M...',
 '.....R......',
@@ -1102,7 +1112,7 @@ map:[ '..M....M....',
 '.....R......',
 '..M..R..M...',
 '.MMM..MMM...',
-'..M....M....'],
+'..M...HM....'],
 heroes:[ ['taikobo',1,4],['supushan',0,3],['huangfeihu',2,4],['nataku',2,2],['youzen',2,6],['longxuhu',1,1],['nangongshi',1,7],['lijing',0,5]],
 foes:[ ['bunchuu',10,4,14],['jili',9,2,12],['yuqing',9,6,12],['soldier',11,3,11],['soldier',11,5,11],['brute',10,1,11],['archer',11,7,11]],
 intro:[ ['bunchuu','十絶陣已破……老夫小覷了崑崙。傳令，暫退岐山整軍！'],
@@ -1121,13 +1131,13 @@ map:[ '....TT......',
 '.M...R......',
 '....TT......'],
 heroes:[ ['taikobo',1,4],['supushan',0,3],['youzen',2,5],['nataku',2,2],['tenka',0,7],['raishinshi',0,1],['igo',1,5]],
-foes:[ ['choukoumei',10,4,16],['chenkugong',9,2,14],['yaoshaosi',9,6,14],['soldier',11,2,12],['soldier',11,6,12],['archer',11,0,12],['caster',10,7,12],['brute',11,4,12]],
+foes:[ ['choukoumei',10,4,16],['chenkugong',9,2,14],['yaoshaosi',9,6,14],['soldier',11,2,12],['soldier',11,6,12],['archer',11,0,12],['caster',10,7,12],['brute',11,3,12]],
 intro:[ ['choukoumei','吾乃峨嵋山趙公明！聞太師有難，趙某下山——崑崙的小輩，誰敢擋我定海珠！'],
 ['taikobo','趙公明……截教高手。諸位小心，他的二十四顆定海珠連環齊發，威力驚人！'],
 ['youzen','哼，宝貝再利，也要打得中才行。全軍，散開迎敵！'],
 ['chenkugong','師父，讓弟子先會會他們！']]},
 { name:'第五章之二・落寶金錢', sub:'金蛟剪',
-map:[ '..MM....MM..',
+map:[ 'H.MM..H.MM..',
 '.MMMM..MMM..',
 '..MM.TT.MM..',
 '....TT......',
@@ -1135,7 +1145,7 @@ map:[ '..MM....MM..',
 '....RR......',
 '..T.RR..MM..',
 '....RR.MMM..',
-'....TT..M...'],
+'....TT..M.H.'],
 heroes:[ ['taikobo',1,4],['supushan',0,4],['youzen',2,3],['nataku',2,5],['huangfeihu',1,2],['jinzha',1,6],['muzha',0,5]],
 foes:[ ['choukoumei2',10,4,18],['brute',8,3,14],['brute',7,3,14],['caster',11,2,14],['caster',11,6,14],['archer',11,4,14],['soldier',11,1,13],['soldier',11,7,13]],
 intro:[ ['taikobo','方才武夷山兩位散仙——蕭升、曹寶以「落寶金錢」收去了定海珠。可惜蕭升道友遭了毒手……此仇，今日一併討回！'],
@@ -1169,7 +1179,7 @@ map:[ '....WW......',
 '.TT.WW......',
 '....WW..TT..'],
 heroes:[ ['taikobo',1,4],['supushan',0,4],['youzen',2,3],['nataku',2,5],['tenka',1,2],['huangfeihu',1,6],['lijing',0,3],['raishinshi',0,6]],
-foes:[ ['choukoumei2',10,4,20],['chenkugong',9,2,16],['yaoshaosi',9,6,16],['brute',10,1,15],['brute',10,7,15],['caster',11,2,15],['archer',11,5,15],['soldier',11,4,15]],
+foes:[ ['choukoumei2',10,4,20],['chenkugong',10,2,16],['yaoshaosi',9,6,16],['brute',10,1,15],['brute',10,7,15],['caster',11,2,15],['archer',11,5,15],['soldier',11,4,15]],
 intro:[ ['choukoumei','咳……頭痛欲裂……是釘頭七箭書！？陸壓——！縱是咒殺將至，我趙公明也要戰到最後一刻！'],
 ['rikua','二十一日已滿。公明道友，劫數難逃——封神榜上有名，莫要再掙扎了。'],
 ['taikobo','趙公明已是強弩之末，但困獸猶鬥。諸位，這是最後一戰——三霄娘娘還在峨嵋山等他回去，我們送他上路！'],
@@ -1249,6 +1259,7 @@ function unitAt(x, y) { return G.units.find(u => u.hp > 0 && u.x === x && u.y ==
 function terrainAt(x, y) { return TERRAIN[G.map[y][x]];}
 function moveCost(u, x, y) {
 const t = terrainAt(x, y);
+if (isBuilding(x, y)) return u.mtype === 'fly'? 1: 99; /* 房子上方不能行走，飛行除外（遁地亦不可） */
 if (u.earth && t.cost.foot < 90) return 1;
 return t.cost[u.mtype];
 }
@@ -1392,12 +1403,13 @@ for (let y = 0; y < 9; y++) for (let x = 0; x < 12; x++) {
 const d = document.createElement('div');
 d.className = 'tile ' + TCLASS[G.map[y][x]];
 if (G.map[y][x] === 'T' || G.map[y][x] === 'W' || G.map[y][x] === 'M' || G.map[y][x] === '.' || G.map[y][x] === 'R') d.classList.add('v' + ((x + y) % 2));
-const ELEV = { '.':0, 'R':0, 'T':1, 'M':2, 'W':-1, 'B':0, 'C':2 };
+const ELEV = { '.':0, 'R':0, 'T':1, 'M':2, 'W':-1, 'B':0, 'C':2, 'H':2 };
 const eHere = ELEV[G.map[y][x]];
 if (y > 0) { const dE = ELEV[G.map[y - 1][x]] - eHere; if (dE >= 2) d.classList.add('cast2'); else if (dE === 1) d.classList.add('cast1'); }
 if (x > 0 && ELEV[G.map[y][x - 1]] - eHere >= 1) d.classList.add('castl');
 if (eHere > 0 || G.map[y][x] === 'B') { const f1 = document.createElement('i'); f1.className = 'face s'; d.appendChild(f1); const f2 = document.createElement('i'); f2.className = 'face w'; d.appendChild(f2); }
 d.dataset.x = x; d.dataset.y = y;
+if (BUILDING[G.map[y][x]]) { d.classList.add('building'); d.title = TERRAIN[G.map[y][x]].name + '：地面不可行走，飛行可停留屋頂'; }
 const t = TERRAIN[G.map[y][x]];
 if (t.emoji) { const sp = document.createElement('span'); sp.className = 'terr'; sp.textContent = t.emoji; d.appendChild(sp);}
 d.addEventListener('click', e => routeBoardClick(x, y, e));
@@ -1439,7 +1451,7 @@ $('btn-end-turn').disabled = G.phase!== 'player' || G.busy || G.over;
 renderBurn();
 }
 function clearHighlights() {
-document.querySelectorAll('#map .tile').forEach(t => t.classList.remove('hl-move', 'hl-atk', 'hl-skill', 'hl-aoe'));
+document.querySelectorAll('#map .tile').forEach(t => t.classList.remove('hl-move', 'hl-atk', 'hl-skill', 'hl-aoe', 'hl-blocked'));
 }
 function showPanel(u) {
 const p = $('unit-panel');
@@ -1565,6 +1577,7 @@ const u = G.selected;
 if (G.mode === 'move' && u) {
 if (x === u.x && y === u.y) { openActionMenu(u); return; }
     if (G.reach[key(x, y)]!== undefined) { doMove(u, x, y); return;}
+if (isBuilding(x, y) && u.mtype !== 'fly') { toast('🏠 建築物上方不能行走，地面單位請繞行（飛行單位可以）'); return; }
 const clicked = unitAt(x, y);
 if (clicked && clicked.side === 'hero' &&!clicked.acted && clicked!== u) { selectUnit(clicked); return;}
 if (clicked) showPanel(clicked);
@@ -1589,6 +1602,7 @@ G.reach = computeReach(u);
 clearHighlights();
 Object.keys(G.reach).forEach(k => { const [x, y] = k.split(',').map(Number); tileEl(x, y).classList.add('hl-move');});
 tileEl(u.x, u.y).classList.add('hl-move');
+if (u.mtype !== 'fly') document.querySelectorAll('#map .tile.building').forEach(t => t.classList.add('hl-blocked')); /* 地面單位：建築格打✕不可走 */
 $('action-menu').classList.add('hidden');
 showPanel(u); renderAll();
 }
