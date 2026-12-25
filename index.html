@@ -598,6 +598,37 @@ button { font-family:inherit; cursor:pointer;}
 #terr-info .ti-val{font-size:19px;line-height:1.1;text-shadow:1px 1px 0 #000}
 #terr-info .ti-name{font-size:11px;color:#FFE9A8}
 @media(max-width:380px){#sel-info{width:172px}#sel-info .si-name{font-size:14px}#terr-info .ti-val{font-size:16px}}
+
+/* ===== v47 光明與黑暗式橫向戰鬥舞台 ===== */
+#battle-overlay{background:rgba(4,4,12,.92);padding:8px}
+.sf-stage{position:relative;width:100%;max-width:560px;aspect-ratio:4/3.1;max-height:92dvh;background:#0B1026;border:2px solid #57507A;border-radius:10px;overflow:hidden;color:#fff;font-weight:800}
+.sf-scene{position:absolute;left:0;right:0;top:23%;height:52%;overflow:hidden;background:linear-gradient(180deg,#7EC8F7 0%,#BFE7FF 42%,#8FAE6B 43%,#5E7A45 100%)}
+.sf-scene img.sf-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
+.sf-ground{position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(40,32,20,.55))}
+.sf-plat{position:absolute;bottom:4%;width:34%;height:15%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(90,74,52,.95),rgba(60,48,34,.85) 62%,rgba(0,0,0,0) 74%)}
+.sf-plat.def{left:3%}.sf-plat.att{right:3%}
+.sf-plat img{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);width:72%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.sf-doll{position:absolute;bottom:9%;height:76%;max-width:36%;object-fit:contain;filter:drop-shadow(0 5px 5px rgba(0,0,0,.55));z-index:3}
+.sf-doll.def{left:7%}.sf-doll.att{right:7%}
+.sf-token{position:absolute;bottom:14%;font-size:72px;z-index:3}.sf-token.def{left:12%}.sf-token.att{right:12%}
+.sf-portrait{position:absolute;left:6px;top:6px;width:23%;aspect-ratio:1/1.08;z-index:5;border:3px solid #D9A441;outline:1px solid #5B3A12;background:#E8D9A8;overflow:hidden}
+.sf-portrait img{width:100%;height:100%;object-fit:cover}
+.sf-info{position:absolute;z-index:5;width:min(215px,52%);background:linear-gradient(180deg,rgba(24,48,140,.97),rgba(10,24,92,.97));border:2px solid #D9A441;outline:1px solid #5B3A12;box-shadow:inset 0 0 0 2px rgba(255,220,130,.35);border-radius:5px;padding:5px 8px 6px}
+.sf-info.att{right:6px;top:6px}.sf-info.def{left:6px;bottom:6px}
+.sf-info .si-head{display:flex;justify-content:space-between;gap:6px;font-size:15px;text-shadow:1px 1px 0 #000}
+.sf-info .si-lv{color:#FFE9A8}
+.sf-info .si-row{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px}
+.sf-info .si-lab{width:24px;color:#BFE0FF}
+.sf-info .si-bar{flex:1;height:10px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.65);border-radius:3px;overflow:hidden}
+.sf-info .si-bar i{display:block;height:100%;transition:width .45s ease}
+.sf-info .si-bar.hp i{background:linear-gradient(90deg,#F5C542,#FFE066)}
+.sf-info .si-bar.mp i{background:linear-gradient(90deg,#38BDF8,#A5F3FC)}
+.sf-info .si-num{min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+#bo-log{position:absolute;right:6px;bottom:6px;z-index:5;width:44%;margin:0;min-height:0;background:rgba(8,10,28,.88);border:1.5px solid #8A7433;border-radius:6px;padding:6px 8px;font-size:12.5px;line-height:1.5;text-align:left}
+.sf-fx{position:absolute;z-index:6;font-size:44px;pointer-events:none;filter:drop-shadow(0 0 10px currentColor)}
+.sf-dmg{position:absolute;left:16%;top:30%;z-index:7;font-size:30px;font-weight:900;color:#FFE066;text-shadow:2px 2px 0 #000;pointer-events:none}
+.sf-dmg.heal{color:#7CFC9A}
+@media(max-width:380px){.sf-info{width:178px}.sf-info .si-head{font-size:13px}#bo-log{font-size:11px}}
 </style>
 
 <!-- ===== 遊戲畫面 ===== -->
@@ -653,12 +684,11 @@ button { font-family:inherit; cursor:pointer;}
 
 <!-- ===== 戰鬥演出 ===== -->
 <div id="battle-overlay" class="overlay hidden">
-<div class="ov-card">
-<div class="bo-stage">
-<div class="bo-unit" id="bo-left"></div>
-<div class="bo-vs">VS</div>
-<div class="bo-unit foe" id="bo-right"></div>
-</div>
+<div class="sf-stage" id="sf-stage">
+<div class="sf-scene" id="sf-scene"></div>
+<div class="sf-portrait" id="sf-portrait"></div>
+<div class="sf-info att" id="sf-att-info"></div>
+<div class="sf-info def" id="sf-def-info"></div>
 <div class="bo-log" id="bo-log"></div>
 </div>
 </div>
@@ -1557,18 +1587,82 @@ lastCrit = roll > 2.3;
 const dmg = Math.max(1, Math.round(raw + roll));
 return dmg;
 }
-function boUnitHTML(u) {
-const face = u.img? `<img src="${u.img}" alt="${u.name}">`: `<div class="bo-token">${u.token || (u.name? u.name[0]: '🙂')}</div>`;
-return `${face}<div class="bo-name">${u.name} Lv${u.lv}</div><div class="bo-hp"><i style="width:${Math.max(0, Math.round(u.hp / u.maxhp * 100))}%"></i></div>`;
+function sfInfoHTML(u) {
+return '<div class="si-head"><span>' + u.name + '</span><span class="si-lv">L' + u.lv + '</span></div>'
++ '<div class="si-row"><span class="si-lab">HP</span><span class="si-bar hp"><i style="width:' + Math.max(0, Math.round(u.hp / u.maxhp * 100)) + '%"></i></span><span class="si-num">' + u.hp + '/' + u.maxhp + '</span></div>'
++ '<div class="si-row"><span class="si-lab">MP</span><span class="si-bar mp"><i style="width:' + (u.maxmp? Math.round(u.mp / u.maxmp * 100): 0) + '%"></i></span><span class="si-num">' + u.mp + '/' + u.maxmp + '</span></div>';
 }
-async function battleScene(att, def, lines) {
-$('bo-left').innerHTML = boUnitHTML(att);
-$('bo-right').innerHTML = boUnitHTML(def);
-$('bo-log').textContent = lines;
+function sfDollHTML(u, side) {
+const spr = SPRITES[u.cid];
+const terr = terrainAt(u.x, u.y), ok = OBJKEY[G.map[u.y][u.x]];
+const plat = '<div class="sf-plat ' + side + '" title="' + terr.name + '">' + (ok && OBJECTS[ok]? '<img src="' + OBJECTS[ok] + '" alt="">': '') + '</div>';
+if (spr) return plat + '<img class="sf-doll ' + side + '" id="sf-doll-' + side + '" src="' + spr + '" alt="' + u.name + '">';
+return plat + '<div class="sf-token ' + side + '" id="sf-doll-' + side + '">' + (u.token || (u.name? u.name[0]: '🙂')) + '</div>';
+}
+let sfSkip = false;
+function sfSetup(att, def, lines) {
+const scene = $('sf-scene');
+const artKey = (STAGE_ART[G.chapter] || [])[G.stageIdx];
+const bg = artKey && MAP_ART[artKey]? '<img class="sf-bg" src="' + MAP_ART[artKey] + '" alt="">': '';
+scene.innerHTML = bg + '<div class="sf-ground"></div>' + sfDollHTML(def, 'def') + sfDollHTML(att, 'att');
+$('sf-portrait').innerHTML = att.img? '<img src="' + att.img + '" alt="' + att.name + '">': '<div style="font-size:56px;text-align:center;line-height:1.6">' + (att.token || att.name[0]) + '</div>';
+$('sf-att-info').innerHTML = sfInfoHTML(att);
+$('sf-def-info').innerHTML = sfInfoHTML(def);
+$('bo-log').textContent = lines || '';
+}
+async function battleScene(att, def, lines) { sfSetup(att, def, lines); $('battle-overlay').classList.remove('hidden'); await sleep(650); }
+async function closeBattleScene(delay) { await sleep(delay || 500); $('battle-overlay').classList.add('hidden'); }
+async function stageBattle(att, def, opts) {
+opts = opts || {};
+const log = { kind: opts.kind || 'melee', att: att.cid, def: def? def.cid: null, phases: [] };
+if (typeof G !== 'undefined' && G) { if (!G._actLog) G._actLog = []; G._actLog.push(log); }
+const applyHit = () => { if (!log.phases.includes('hit')) log.phases.push('hit'); if (opts.applyHit) opts.applyHit(); };
+if (FAST() || !fxEnabled()) { if (opts.charge) log.phases.push('charge'); log.phases.push('windup','strike'); applyHit(); log.phases.push('recover'); return; }
+sfSkip = false;
+sfSetup(att, def, opts.label || '');
 $('battle-overlay').classList.remove('hidden');
-await sleep(650);
+const attEl = $('sf-doll-att'), defEl = $('sf-doll-def'), scene = $('sf-scene');
+const hpBefore = def.hp;
+const anim = (el, frames, dur) => el && el.animate? el.animate(frames, { duration: Math.max(1, dur / (window.__speedMul || 1)), easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {}): sleep(dur);
+try {
+if (opts.charge) log.phases.push('charge');
+log.phases.push('windup');
+await sleep(260); if (sfSkip) throw 'skip';
+log.phases.push('strike');
+const kind = opts.kind || 'melee', fx = opts.fx || {};
+if (kind === 'melee') {
+await anim(attEl, [{ transform: 'translateX(0)' }, { transform: 'translateX(14px) rotate(6deg)' }], 160);
+await anim(attEl, [{ transform: 'translateX(14px) rotate(6deg)' }, { transform: 'translateX(-46%) translateY(-16px) rotate(-14deg) scale(1.06)' }], 200);
+} else if (kind === 'ranged' || kind === 'cast' || kind === 'heal') {
+await anim(attEl, [{ transform: 'translateY(0)' }, { transform: 'translateY(-14px) scale(1.05)', filter: 'drop-shadow(0 0 14px ' + (fx.c || '#FFD54F') + ') brightness(1.3)' }], 300);
+const proj = document.createElement('div'); proj.className = 'sf-fx'; proj.textContent = fx.e || '✨'; proj.style.color = fx.c || '#FFD54F';
+proj.style.right = '24%'; proj.style.top = '34%'; scene.appendChild(proj);
+await anim(proj, [{ transform: 'translate(0,0) scale(.7)', opacity: 1 }, { transform: 'translate(-46vw,-6vh) scale(1.5)', opacity: 1 }], 380);
+proj.remove();
 }
-async function closeBattleScene(delay) { await sleep(delay || 500); $('battle-overlay').classList.add('hidden');}
+if (sfSkip) throw 'skip';
+applyHit();
+$('sf-def-info').innerHTML = sfInfoHTML(def);
+$('sf-att-info').innerHTML = sfInfoHTML(att);
+const delta = def.hp - hpBefore;
+const dmgEl = document.createElement('div'); dmgEl.className = 'sf-dmg' + (delta > 0? ' heal': '');
+dmgEl.textContent = delta > 0? '+' + delta: (delta < 0? String(delta): '');
+scene.appendChild(dmgEl);
+anim(dmgEl, [{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'translateY(-18px)', opacity: 1 }], 650);
+if (opts.logAfter) $('bo-log').textContent = typeof opts.logAfter === 'function'? opts.logAfter(): opts.logAfter;
+if (def.hp <= 0) {
+await anim(defEl, [{ transform: 'rotate(0)', filter: 'brightness(2.4)' }, { transform: 'translateY(18px) rotate(-72deg)', opacity: .25 }], 520);
+} else if (kind === 'heal') {
+await anim(defEl, [{ transform: 'translateY(0)' }, { transform: 'translateY(-14px) scale(1.06)', filter: 'brightness(1.5) drop-shadow(0 0 14px #4ADE80)' }, { transform: 'translateY(0)' }], 520);
+} else {
+await anim(defEl, [{ transform: 'translateX(0)', filter: 'brightness(2.6)' }, { transform: 'translateX(-16px) rotate(-9deg)' }, { transform: 'translateX(8px) rotate(5deg)' }, { transform: 'translateX(0)' }], 460);
+}
+log.phases.push('recover');
+await sleep(opts.hold || 340);
+} catch (e) { if (e !== 'skip') throw e; applyHit(); $('sf-def-info').innerHTML = sfInfoHTML(def); if (opts.logAfter) $('bo-log').textContent = typeof opts.logAfter === 'function'? opts.logAfter(): opts.logAfter; }
+$('battle-overlay').classList.add('hidden');
+}
+document.addEventListener('DOMContentLoaded', () => { const ov = $('battle-overlay'); if (ov) ov.addEventListener('click', () => { sfSkip = true; }); });
 
 const SKILL_FX = { '太極符印':{e:'🟣',c:'#A855F7',s:'taichi'}, '命之吐息':{e:'💚',c:'#4ADE80',s:'heal'}, '火尖槍・乾坤圈':{e:'🔥',c:'#F97316',s:'fire'}, '哮天犬襲擊':{e:'💨',c:'#93C5FD',s:'dog'}, '莫邪宝劍':{e:'⚔️',c:'#FACC15',s:'sword'}, '風雷轟擊':{e:'⚡',c:'#FDE047',s:'thunder'}, '捆仙繩':{e:'🪢',c:'#D6A05A',s:'bind'}, '降魔杵':{e:'💥',c:'#FB923C',s:'crush'}, '開天珠':{e:'🔮',c:'#C084FC',s:'orb'}, '雌雄双鞭・雷撃':{e:'⚡',c:'#FDE047',s:'thunder'}, '定海珠連撃':{e:'🔵',c:'#60A5FA',s:'orb'}, '魅惑妖香':{e:'🌸',c:'#F9A8D4',s:'charm'}, '通天神火柱':{e:'🔥',c:'#F97316',s:'fire'}, '九龍神火罩':{e:'🐉',c:'#EF4444',s:'fire'}, '玲瓏寶塔':{e:'🗼',c:'#FACC15',s:'tower'}, '畫戟寒波':{e:'🌊',c:'#38BDF8',s:'wave'}, '琵琶魔音':{e:'🎵',c:'#E879F9',s:'music'}, '讒言惑眾':{e:'💬',c:'#A8A29E',s:'speech'}, '佞臣令箭':{e:'🏹',c:'#F87171',s:'arrow'}, '神牛衝鋒':{e:'🐂',c:'#FFB74D',s:'crush'}, '連環雙刀':{e:'⚔️',c:'#A5D6A7',s:'sword'}, '開山大斧':{e:'🪓',c:'#FFCC80',s:'crush'}, '鎮關鐵戟':{e:'🔱',c:'#90CAF9',s:'sword'}, '火龍標':{e:'🐉',c:'#FF7043',s:'fire'}, '烈火計':{e:'🧨',c:'#FF5722',s:'fire'}, '呼名落馬術':{e:'💫',c:'#B388FF',s:'bind'}, '風林丸':{e:'⚫',c:'#90A4AE',s:'orb'}, '化血神刀':{e:'🩸',c:'#EF5350',s:'sword'}, '柴刀破軍':{e:'⚔️',c:'#BCAAA4',s:'sword'}, '南宮破陣槍':{e:'🔱',c:'#FFE082',s:'sword'}, '辛甲快劍':{e:'🗡️',c:'#B0BEC5',s:'sword'}, '遁龍樁':{e:'✨',c:'#FFAB40',s:'bind'}, '吳鉤雙劍':{e:'⚔️',c:'#81D4FA',s:'sword'}, '探子雙刀':{e:'🗡️',c:'#90A4AE',s:'sword'}, '雷音戟':{e:'⚡',c:'#4FC3F7',s:'thunder'}, '青雲劍・黑風':{e:'🌪️',c:'#4DB6AC',s:'sword'}, '混元傘・遮天':{e:'☂️',c:'#BA68C8',s:'bind'}, '碧玉琵琶・烈風':{e:'🎵',c:'#64B5F6',s:'music'}, '花狐貂襲擊':{e:'🦊',c:'#FFB74D',s:'dog'}, '飛石連打':{e:'🪨',c:'#BCAAA4',s:'crush'}, '毒龍絞':{e:'🐉',c:'#7CB342',s:'sword'}, '惡虎撲':{e:'🐯',c:'#FFB74D',s:'crush'}, '番天印':{e:'🔶',c:'#FFD54F',s:'crush'}, '陰陽鏡':{e:'🪞',c:'#F48FB1',s:'orb'}, '雌雄雙鞭・雷擊':{e:'⚡',c:'#FFEE58',s:'thunder'}, '破軍槍':{e:'🔱',c:'#B0BEC5',s:'sword'}, '斷浪刀':{e:'⚔️',c:'#80CBC4',s:'sword'}, '天絕陣':{e:'☠️',c:'#B0BEC5',s:'crush'}, '地烈陣':{e:'🌋',c:'#FF7043',s:'fire'}, '風吼陣':{e:'🌪️',c:'#4DB6AC',s:'bind'}, '寒冰陣':{e:'❄️',c:'#81D4FA',s:'orb'}, '金光陣':{e:'✨',c:'#FFD54F',s:'orb'}, '化血陣':{e:'🩸',c:'#EF5350',s:'sword'}, '烈焰陣':{e:'🔥',c:'#FF5722',s:'fire'}, '落魂陣':{e:'👻',c:'#9575CD',s:'bind'}, '紅水陣':{e:'🌊',c:'#E53935',s:'wave'}, '紅沙陣':{e:'🏜️',c:'#FFAB40',s:'crush'}, '追魂飛劍':{e:'🗡️',c:'#FCA5A5',s:'sword'}, '攝魂鈴':{e:'🔔',c:'#C4B5FD',s:'music'}, '金蛟剪':{e:'🐉',c:'#FDE68A',s:'shear'}, '斬仙飛刀':{e:'🌟',c:'#FEF9C3',s:'orb'} };
 const SIGILS = {
@@ -2038,11 +2132,11 @@ if (td !== 0) setTimeout(() => floatText(def, '🛡️' + terrainAt(def.x, def.y
 if (fxEnabled() && def.hp <= 0) setTimeout(() => floatText(def, '💥擊破！', 'ko'), FAST() ? 0 : Math.round(210 / (window.__speedMul || 1)));
 addStats(att, def, dmg);
 };
-if (sk) await playSkillFx(att, def, sk, null, applyHit);
-else await dollAction(att, def, actKind(att, def, null), fx, applyHit);
-applyHit();
 const tdLog = terrainDef(def);
-await battleScene(att, def, `${att.name} 的${label}！\n${def.name} 受到 ${dmg} 點傷害${tdLog !== 0? '（' + terrainAt(def.x, def.y).name + terrainDefLabel(tdLog) + '）': ''}${def.hp <= 0 ? '\n💥 ' + def.name + ' 被擊倒了！' : ''}`);
+if (sk) { if (!G._fxLog) G._fxLog = []; G._fxLog.push(sk.name); speakSkill(att, sk); }
+await stageBattle(att, def, { charge: !!sk, kind: actKind(att, def, sk), fx, label: att.name + ' 的' + label + '！', applyHit,
+logAfter: () => att.name + ' 的' + label + '！\n' + def.name + ' 受到 ' + dmg + ' 點傷害' + (tdLog !== 0? '（' + terrainAt(def.x, def.y).name + terrainDefLabel(tdLog) + '）': '') + (def.hp <= 0? '\n💥 ' + def.name + ' 被擊倒了！': '') });
+applyHit();
 return dmg;
 }
 function gainExp(u, amount) {
@@ -2099,22 +2193,19 @@ if (sk.type === 'heal') {
 const amt = sk.power + u.lv;
 let healApplied = false;
 const applyHeal = () => { if (healApplied) return; healApplied = true; target.hp = Math.min(target.maxhp, target.hp + amt); floatText(target, '+' + amt, 'heal'); };
-await playSkillFx(u, target, sk, null, applyHeal);
+if (!G._fxLog) G._fxLog = []; G._fxLog.push(sk.name); speakSkill(u, sk);
+await stageBattle(u, target, { kind: 'heal', fx: SKILL_FX[sk.name] || { e: '💚', c: '#4ADE80' }, label: u.name + ' 施展「' + sk.name + '」！', applyHit: applyHeal, logAfter: u.name + ' 施展「' + sk.name + '」！\n' + target.name + ' 回復 ' + amt + ' 點 HP' });
 applyHeal();
-await battleScene(u, target, `${u.name} 施展「${sk.name}」！\n${target.name} 回復 ${amt} 點 HP`);
-await closeBattleScene(500);
 if (u!== target) gainExp(u, 10);
 } else if (sk.type === 'aoe') {
 const victims = G.units.filter(v => v.hp > 0 && v.side!== u.side && Math.abs(v.x - target.x) + Math.abs(v.y - target.y) <= 1);
 let aoeApplied = false;
 const applyAoe = () => { if (aoeApplied) return; aoeApplied = true; const fxA = SKILL_FX[sk.name] || { c: '#F5D67B' }; for (const v of victims) { const dmg = calcDamage(u, v, sk.power); v.hp = Math.max(0, v.hp - dmg); floatText(v, '-' + dmg, (fxEnabled() && lastCrit) ? 'crit' : ''); if (fxEnabled() && v.hp <= 0) floatText(v, '💥擊破！', 'ko'); addStats(u, v, dmg); hurtAnim(v, fxA, v.x - u.x, v.y - u.y); } };
-await playSkillFx(u, target, sk, victims, applyAoe);
+if (!G._fxLog) G._fxLog = []; G._fxLog.push(sk.name); speakSkill(u, sk);
+await stageBattle(u, target, { kind: 'cast', fx: SKILL_FX[sk.name] || { e: '⚡', c: '#FDE047' }, label: u.name + ' 施展「' + sk.name + '」！', applyHit: applyAoe, hold: 850,
+logAfter: () => victims.map(v => v.name + ' 受到重創' + (terrainDef(v) !== 0? '（' + terrainAt(v.x, v.y).name + terrainDefLabel(terrainDef(v)) + '）': '') + (v.hp <= 0? '，被擊倒！': '')).join('\n') });
 applyAoe();
-await battleScene(u, target, `${u.name} 施展「${sk.name}」！\n⚡ 落雷轟向 ${target.name} 周圍！`);
 if (isFireSkill(sk)) { victims.forEach(v => igniteTile(v.x, v.y)); igniteTile(target.x, target.y); }
-await sleep(500);
-$('bo-log').textContent = victims.map(v => `${v.name} 受到重創${terrainDef(v) !== 0? '（' + terrainAt(v.x, v.y).name + terrainDefLabel(terrainDef(v)) + '）': ''}${v.hp <= 0? '，被擊倒！': ''}`).join('\n');
-await closeBattleScene(700);
 const kills = victims.filter(v => v.hp <= 0).length;
 const lv = gainExp(u, 20 + kills * 30); if (lv) toast(`⭐ ${u.name} 升到 Lv${lv}！`, 2600);
 } else {
