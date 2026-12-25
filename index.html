@@ -1707,15 +1707,49 @@ let voiceOn = true;
 try { voiceOn = localStorage.getItem('hoshin_voice_on')!== '0'; } catch (e) {}
 function refreshVoiceBtn() { const b = $('btn-voice'); if (b) b.textContent = voiceOn? '🔊': '🔇'; }
 function toggleVoice() { voiceOn = !voiceOn; try { localStorage.setItem('hoshin_voice_on', voiceOn? '1': '0'); } catch (e) {} if (!voiceOn && window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} } refreshVoiceBtn(); }
+/* 技能語音依角色特性：冷靜/熱血/嘶吼威嚴/冷酷嫵媚/陰險/溫和/狂野/仙人，音高語速音量與喊法各異，抑揚頓挫 */
+const VOICE_PROFILES = {
+calm:   { label:'冷靜沉著', pitch:0.85, rate:0.92, volume:0.95, say:n=>'看好了。'+n+'！' },
+hot:    { label:'熱血少年', pitch:1.35, rate:1.18, volume:1.0,  say:n=>'喝啊！'+n+'！！' },
+roar:   { label:'威嚴嘶吼', pitch:0.60, rate:0.95, volume:1.0,  say:n=>'喝！！'+n+'！！！' },
+cold:   { label:'冷酷嫵媚', pitch:1.15, rate:0.82, volume:0.90, say:n=>'呵呵……'+n+'。' },
+sly:    { label:'陰險狡詐', pitch:0.95, rate:0.88, volume:0.92, say:n=>'嘿嘿……'+n+'！' },
+gentle: { label:'溫和守護', pitch:1.20, rate:0.95, volume:0.95, say:n=>'守護大家——'+n+'！' },
+wild:   { label:'狂野粗獷', pitch:0.75, rate:1.12, volume:1.0,  say:n=>'喔喔喔！'+n+'！！' },
+elder:  { label:'仙人威嚴', pitch:0.70, rate:0.85, volume:1.0,  say:n=>'宝貝啊，'+n+'！' }
+};
+const VOICE_BY_CID = {
+taikobo:'calm', youzen:'calm', lijing:'calm', xinjia:'calm', jili:'calm', yuqing:'calm',
+supushan:'gentle',
+nataku:'hot', tenka:'hot', raishinshi:'hot', jinzha:'hot', muzha:'hot', wuji:'hot', xueehu:'hot', handulong:'hot', aobing:'hot', chenkugong:'hot', yaoshaosi:'hot',
+huangfeihu:'roar', huangming:'roar', zhouji:'roar', xugai:'roar', nangongshi:'roar', igo:'roar', bunchuu:'roar', choukoumei:'roar', choukoumei2:'roar',
+chentong:'roar', chenwu:'roar', zhangguifang:'roar', chaotian:'roar', chaolei:'roar', molihong:'roar', molishou:'roar', soldier:'roar', archer:'roar',
+dakki:'cold', dakki_fox:'cold', wangguiren:'cold', jinguang:'cold',
+shinkouhyou:'sly', feizhong:'sly', youhun:'sly', caster:'sly', wraith:'sly',
+dokouson:'wild', longxuhu:'wild', brute:'wild', fenglin:'wild', yuhua:'wild', molihai:'wild',
+yunzhongzi:'elder', taiitsu:'elder', guangchengzi:'elder', chijingzi:'elder', rikua:'elder',
+moliqing:'elder', qinwan:'elder', zhaojiang:'elder', dongquan:'elder', yuanjiao:'elder', sunliang:'elder', baili:'elder', yaobin:'elder', wangyi:'elder', zhangshao:'elder'
+};
+function voiceProfileOf(caster) {
+const key = (caster && VOICE_BY_CID[caster.cid]) || (caster && caster.side === 'enemy' ? 'roar' : 'hot');
+return Object.assign({ key }, VOICE_PROFILES[key]);
+}
+window.__voiceProfile = voiceProfileOf;
 function speakSkill(caster, sk) {
-if (!voiceOn) return;
+if (!voiceOn || !sk) return;
 try {
 const synth = window.speechSynthesis; if (!synth) return;
 synth.cancel();
-const u = new SpeechSynthesisUtterance('看我的' + sk.name + '！');
-u.lang = 'zh-TW'; u.rate = 1.05; u.pitch = 1.1;
+const prof = voiceProfileOf(caster);
+const text = prof.say(String(sk.name).replace(/・/g, '、'));
+const u = new SpeechSynthesisUtterance(text);
+u.lang = 'zh-TW'; u.rate = prof.rate; u.pitch = prof.pitch; u.volume = prof.volume;
 const vs = synth.getVoices().filter(v => /zh/i.test(v.lang));
-if (vs.length) u.voice = vs[0];
+if (vs.length) {
+const fem = vs.find(v => /female|woman|girl|mei|ting|yao|hui|sin-ji|li-mu/i.test(v.name));
+u.voice = (prof.key === 'cold' || prof.key === 'gentle') && fem ? fem : vs[0];
+}
+window.__lastVoice = { cid: caster && caster.cid, name: caster && caster.name, profile: prof.key, label: prof.label, pitch: prof.pitch, rate: prof.rate, volume: prof.volume, text };
 synth.speak(u);
 } catch (e) {}
 }
@@ -2786,11 +2820,14 @@ function applyAssets() {
 })();
 
 
-/* ===== 四軌配樂狀態機：opening(標題開頭)/map(戰鬥地圖)/battle(戰鬥畫面)/victory(勝利) =====
-   music.js 背景載入（96kbps 內嵌），未到齊遊戲照常可玩；音量 0.45 低於語音/音效。 */
+/* ===== 配樂狀態機：theme(用戶音檔,開頭+戰鬥地圖共用同一播放器)/battle(原戰鬥配樂)/victory(勝利) =====
+   music.js 背景載入（96kbps 內嵌），未到齊遊戲照常可玩。
+   戰鬥時切斷背景樂切戰鬥曲，戰鬥結束恢復背景樂並保留播放位置（pause 不歸零）。
+   背景樂音量 0.38、戰鬥/勝利 0.42，皆低於音效與技能語音，不掩蓋。 */
 let bgmOn = true; try { bgmOn = localStorage.getItem('hoshin_bgm_on') !== '0'; } catch (e) {}
 let bgmZone = 'opening', bgmUnlocked = false, bgmReady = false;
-const BGM_IDS = { opening: 'bgm-opening', map: 'bgm-map', battle: 'bgm-battle', victory: 'bgm-victory' };
+const BGM_IDS = { opening: 'bgm-opening', map: 'bgm-opening', battle: 'bgm-battle', victory: 'bgm-victory' };
+const BGM_VOL = { 'bgm-opening': 0.38, 'bgm-battle': 0.42, 'bgm-victory': 0.42 };
 function bgmEl(zone) { return document.getElementById(BGM_IDS[zone]); }
 function refreshBgmBtns() {
   const b = $('btn-bgm'); if (b) b.textContent = bgmOn ? '🎵' : '🔕';
@@ -2798,13 +2835,14 @@ function refreshBgmBtns() {
 }
 function bgmApply(restart) {
   refreshBgmBtns();
-  Object.keys(BGM_IDS).forEach(z => {
-    const a = bgmEl(z); if (!a) return;
-    a.volume = 0.45; a.loop = true;
-    if (bgmOn && bgmUnlocked && bgmReady && z === bgmZone) {
+  const activeId = BGM_IDS[bgmZone];
+  [...new Set(Object.values(BGM_IDS))].forEach(id => {
+    const a = document.getElementById(id); if (!a) return;
+    a.volume = BGM_VOL[id] || 0.38; a.loop = true;
+    if (bgmOn && bgmUnlocked && bgmReady && id === activeId) {
       if (restart) { try { a.currentTime = 0; } catch (e) {} }
       const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
-    } else if (!a.paused) a.pause();
+    } else if (!a.paused) a.pause(); /* pause 保留 currentTime，恢復時接續播放 */
   });
   window.__bgmState = { zone: bgmZone, on: bgmOn, unlocked: bgmUnlocked, ready: bgmReady };
 }
@@ -2831,12 +2869,13 @@ function unlockBgm() { if (!bgmUnlocked) { bgmUnlocked = true; } dismissBgmGate(
   const applyMusic = function () {
     try {
       const M = window.__HOSHIN_MUSIC__ || {};
-      Object.keys(BGM_IDS).forEach(z => { const a = bgmEl(z); if (a && M[z]) { a.src = M[z]; a.preload = 'auto'; } });
+      const theme = document.getElementById('bgm-opening');
+      if (theme && (M.theme || M.opening)) { theme.src = M.theme || M.opening; theme.preload = 'auto'; }
+      ['battle', 'victory'].forEach(z => { const a = bgmEl(z); if (a && M[z]) { a.src = M[z]; a.preload = 'auto'; } });
       bgmReady = true; bgmApply();
       if (bgmOn && !bgmUnlocked) {
-        /* 已安裝 PWA 等允許自動播放時，開頭曲直接響起並收起入口門 */
         const a = bgmEl(bgmZone);
-        if (a) { a.volume = 0.45; const pr = a.play(); if (pr && pr.then) pr.then(() => { bgmUnlocked = true; dismissBgmGate(); bgmApply(); }).catch(() => {}); }
+        if (a) { a.volume = BGM_VOL[a.id] || 0.38; const pr = a.play(); if (pr && pr.then) pr.then(() => { bgmUnlocked = true; dismissBgmGate(); bgmApply(); }).catch(() => {}); }
       } else bgmApply();
     } catch (e) {}
   };
@@ -2844,7 +2883,7 @@ function unlockBgm() { if (!bgmUnlocked) { bgmUnlocked = true; } dismissBgmGate(
   const sc = document.getElementById('music-js') || document.createElement('script');
   if (!sc.src) { sc.src = 'music.js'; sc.async = true; document.head.appendChild(sc); }
   sc.addEventListener('load', applyMusic);
-  sc.addEventListener('error', function () { /* 配樂載入失敗：靜音照常可玩 */ dismissBgmGate(); });
+  sc.addEventListener('error', function () { dismissBgmGate(); });
 })();
 
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {});}
