@@ -576,6 +576,28 @@ button { font-family:inherit; cursor:pointer;}
 .dmg-float.terr-note.neg { color:#FFB4B4; }
 .terr-legend { display:grid; grid-template-columns:1fr 1fr; gap:3px 10px; font-size:13px; margin:6px 0; }
 .terr-legend b { color:#FFE9A8; }
+
+/* ===== v47 選角浮動資訊框（光明與黑暗式）＋移除公仔下方血條 ===== */
+.unit .hpbar{display:none!important}
+.unit.fig img.sprite{height:100%}
+#sel-info{position:absolute;top:40px;right:6px;z-index:30;width:min(196px,52vw);pointer-events:none;background:linear-gradient(180deg,rgba(24,48,140,.96),rgba(10,24,92,.96));border:2px solid #D9A441;outline:1px solid #5B3A12;box-shadow:inset 0 0 0 2px rgba(255,220,130,.35),0 4px 14px rgba(0,0,0,.55);border-radius:6px;color:#fff;padding:6px 8px 7px;font-weight:800}
+#sel-info.hidden,#terr-info.hidden{display:none}
+#sel-info .si-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px;border-bottom:1px solid rgba(255,255,255,.35);padding-bottom:3px}
+#sel-info .si-name{font-size:16px;letter-spacing:.5px;text-shadow:1px 1px 0 #000;white-space:nowrap;overflow:hidden}
+#sel-info .si-cls{font-size:11px;color:#FFE9A8;white-space:nowrap}
+#sel-info .si-row{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12px}
+#sel-info .si-lab{width:24px;color:#BFE0FF}
+#sel-info .si-bar{flex:1;height:10px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.65);border-radius:3px;overflow:hidden}
+#sel-info .si-bar i{display:block;height:100%}
+#sel-info .si-bar.hp i{background:linear-gradient(90deg,#F5C542,#FFE066)}
+#sel-info .si-bar.mp i{background:linear-gradient(90deg,#38BDF8,#A5F3FC)}
+#sel-info .si-num{min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+#sel-info .si-stats{margin-top:5px;font-size:11px;color:#E7E2F7;line-height:1.45}
+#terr-info{position:absolute;top:40px;left:6px;z-index:30;pointer-events:none;background:linear-gradient(180deg,rgba(24,48,140,.96),rgba(10,24,92,.96));border:2px solid #D9A441;outline:1px solid #5B3A12;box-shadow:inset 0 0 0 2px rgba(255,220,130,.35),0 4px 14px rgba(0,0,0,.55);border-radius:6px;color:#fff;padding:5px 9px 6px;text-align:center;font-weight:800}
+#terr-info .ti-lab{font-size:11px;color:#BFE0FF;letter-spacing:1px}
+#terr-info .ti-val{font-size:19px;line-height:1.1;text-shadow:1px 1px 0 #000}
+#terr-info .ti-name{font-size:11px;color:#FFE9A8}
+@media(max-width:380px){#sel-info{width:172px}#sel-info .si-name{font-size:14px}#terr-info .ti-val{font-size:16px}}
 </style>
 
 <!-- ===== 遊戲畫面 ===== -->
@@ -618,7 +640,7 @@ button { font-family:inherit; cursor:pointer;}
 <button class="top-btn" id="btn-voice" onclick="toggleVoice()" title="語音開關">🔊</button>
 <button class="top-btn" onclick="openSlots()" title="存檔">💾</button>
 </div>
-<div id="map-wrap"><div id="map"></div><div id="skill-fx" class="hidden"><div class="sfx-glow"></div><div id="sfx-sigil"></div><img id="sfx-sprite" alt=""><div id="sfx-parts"></div><div id="sfx-name"></div></div><div id="skill-banner" class="hidden"><div class="sb-plate"><div class="sb-user"></div><div class="sb-name"></div><div class="sb-shine"></div></div></div><div id="fx-layer"></div><div id="fx-tint"></div><div id="skill-card" class="hidden"><div class="sc-user"></div><div class="sc-name"></div></div><div id="battle-hud"><div id="stats-board">⚔️ 累計傷害 <b id="stat-dmg">0</b>・💥 擊破 <b id="stat-kills">0</b></div><div id="hud-btns"><button id="btn-fx" onclick="toggleFx()">✨ 特效開</button><button id="btn-speed" onclick="toggleSpeed()">⏩ 1x</button><button id="btn-auto" onclick="toggleAuto()">🤖 手動</button></div></div></div>
+<div id="map-wrap"><div id="map"></div><div id="skill-fx" class="hidden"><div class="sfx-glow"></div><div id="sfx-sigil"></div><img id="sfx-sprite" alt=""><div id="sfx-parts"></div><div id="sfx-name"></div></div><div id="skill-banner" class="hidden"><div class="sb-plate"><div class="sb-user"></div><div class="sb-name"></div><div class="sb-shine"></div></div></div><div id="fx-layer"></div><div id="fx-tint"></div><div id="skill-card" class="hidden"><div class="sc-user"></div><div class="sc-name"></div></div><div id="battle-hud"><div id="stats-board">⚔️ 累計傷害 <b id="stat-dmg">0</b>・💥 擊破 <b id="stat-kills">0</b></div><div id="hud-btns"><button id="btn-fx" onclick="toggleFx()">✨ 特效開</button><button id="btn-speed" onclick="toggleSpeed()">⏩ 1x</button><button id="btn-auto" onclick="toggleAuto()">🤖 手動</button></div></div><div id="terr-info" class="hidden"></div><div id="sel-info" class="hidden"></div></div>
 <div id="unit-panel"><div class="panel-hint">點選一位我方仙人開始行動<br>（藍格＝可移動・紅格＝可攻擊・單指拖曳移動地圖）</div></div>
 <div id="action-menu" class="hidden">
 <button id="act-attack" onclick="chooseAttack()">⚔️ 攻擊</button>
@@ -1291,9 +1313,7 @@ const spr = SPRITES[u.cid];
     if (spr) { el.classList.add('fig'); const bs = document.createElement('div'); bs.className = 'base'; el.appendChild(bs); const im = document.createElement('img'); im.className = 'sprite'; im.src = spr; im.alt = u.name; el.appendChild(im);}
     else if (u.img) { const im = document.createElement('img'); im.src = u.img; im.alt = u.name; el.appendChild(im);}
 else { const sp = document.createElement('span'); sp.className = 'token'; sp.textContent = u.token || (u.name? u.name[0]: '🙂'); if (!u.token) { sp.style.color = '#24304D'; sp.style.fontWeight = '900'; } el.appendChild(sp);}
-const hb = document.createElement('div'); hb.className = 'hpbar';
-const fill = document.createElement('i'); fill.style.width = Math.max(0, Math.round(u.hp / u.maxhp * 100)) + '%';
-hb.appendChild(fill); el.appendChild(hb);
+/* v47: 公仔下方不顯示血條，HP/MP 改選角浮動資訊框呈現 */
 if (fxEnabled()) {
 const badges = [];
 if (u.rooted) badges.push('🪢');
@@ -1314,18 +1334,19 @@ function clearHighlights() {
 document.querySelectorAll('#map .tile').forEach(t => t.classList.remove('hl-move', 'hl-atk', 'hl-skill', 'hl-aoe', 'hl-blocked'));
 }
 function showPanel(u) {
-const p = $('unit-panel');
-if (!u) { p.innerHTML = '<div class="panel-hint">點選一位我方仙人開始行動<br>（藍格＝可移動・紅格＝可攻擊・單指拖曳移動地圖）</div>'; return;}
-const face = u.img? `<img class="p-img" src="${u.img}" alt="${u.name}">`: `<div class="p-img">${u.token || (u.name? u.name[0]: '🙂')}</div>`;
-const skillTxt = u.skill? `✨ ${u.skill.name}（MP${u.skill.cost}）${u.skill.desc || ''}`: '無宝貝';
-p.innerHTML = `${face}<div class="p-main">
-<div class="p-name">${u.name}<span class="lv">Lv${u.lv}</span><span class="cls">${u.cls || ''}</span></div>
-<div class="bar hp"><i style="width:${Math.max(0, Math.round(u.hp / u.maxhp * 100))}%"></i></div>
-<div class="bar mp"><i style="width:${u.maxmp? Math.round(u.mp / u.maxmp * 100): 0}%"></i></div>
-<div class="p-nums"><span>HP ${u.hp}/${u.maxhp}</span><span>MP ${u.mp}/${u.maxmp}</span></div>
-<div class="p-stats">攻 ${u.atk}・防 ${u.def}・移動 ${u.mov}・射程 ${u.rmin === u.rmax? u.rmax: u.rmin + '~' + u.rmax}${u.mtype === 'fly'? '・飛行': ''}｜${terrainAt(u.x, u.y).name}（${terrainDefLabel(terrainDef(u))}）</div>
-<div class="p-skill">${skillTxt}</div>
-</div>`;
+const p = $('unit-panel'), si = $('sel-info'), ti = $('terr-info');
+if (!u) { p.classList.remove('hidden'); p.innerHTML = '<div class="panel-hint">點選一位我方仙人開始行動<br>（藍格＝可移動・紅格＝可攻擊・單指拖曳移動地圖）</div>'; if (si) si.classList.add('hidden'); if (ti) ti.classList.add('hidden'); return;}
+const tdef = terrainDef(u);
+if (ti) { ti.innerHTML = '<div class="ti-lab">地形效果</div><div class="ti-val">' + (tdef > 0? '+': '') + tdef + '%</div><div class="ti-name">' + terrainAt(u.x, u.y).name + '</div>'; ti.classList.remove('hidden'); }
+if (si) {
+const skillTxt = u.skill? '✨ ' + u.skill.name + '（MP' + u.skill.cost + '）': '無宝貝';
+si.innerHTML = '<div class="si-head"><span class="si-name">' + u.name + '</span><span class="si-cls">' + (u.cls || '') + ' Lv' + u.lv + '</span></div>'
++ '<div class="si-row"><span class="si-lab">HP</span><span class="si-bar hp"><i style="width:' + Math.max(0, Math.round(u.hp / u.maxhp * 100)) + '%"></i></span><span class="si-num">' + u.hp + '/' + u.maxhp + '</span></div>'
++ '<div class="si-row"><span class="si-lab">MP</span><span class="si-bar mp"><i style="width:' + (u.maxmp? Math.round(u.mp / u.maxmp * 100): 0) + '%"></i></span><span class="si-num">' + u.mp + '/' + u.maxmp + '</span></div>'
++ '<div class="si-stats">攻 ' + u.atk + '・防 ' + u.def + '・移動 ' + u.mov + '・射程 ' + (u.rmin === u.rmax? u.rmax: u.rmin + '~' + u.rmax) + (u.mtype === 'fly'? '・飛行': '') + '<br>' + skillTxt + '</div>';
+si.classList.remove('hidden');
+}
+p.classList.add('hidden'); p.innerHTML = '';
 }
 function floatText(u, txt, cls) {
 const el = tileEl(u.x, u.y); if (!el) return;
