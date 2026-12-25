@@ -568,6 +568,14 @@ button { font-family:inherit; cursor:pointer;}
 .t-bridge .terr img.obj { width:122%; }
 .t-wall { background-color:#5B5348; background-size:cover; background-position:center; }
 .tile.building { outline:2px solid rgba(255,180,90,.75); outline-offset:-2px; }
+/* ===== v45 地形地物防禦加成 ===== */
+.tile .terr-def { position:absolute; right:1px; bottom:1px; z-index:4; pointer-events:none; font-size:8px; font-weight:900; line-height:1; padding:1px 2px; letter-spacing:-.3px; border-radius:999px; color:#FFF7D6; background:rgba(24,60,32,.82); border:1px solid rgba(140,255,170,.75); text-shadow:0 1px 2px #000; }
+.tile .terr-def.neg { color:#FFE1E1; background:rgba(90,20,20,.85); border-color:rgba(255,140,140,.8); }
+.tile.hl-move .terr-def { font-size:8.5px; background:rgba(16,80,40,.95); }
+.dmg-float.terr-note { font-size:12px; color:#A7F3C9; top:34%; }
+.dmg-float.terr-note.neg { color:#FFB4B4; }
+.terr-legend { display:grid; grid-template-columns:1fr 1fr; gap:3px 10px; font-size:13px; margin:6px 0; }
+.terr-legend b { color:#FFE9A8; }
 </style>
 
 <!-- ===== 遊戲畫面 ===== -->
@@ -657,7 +665,7 @@ button { font-family:inherit; cursor:pointer;}
 <div class="result-title">📖 玩法說明</div>
 <div class="result-body" style="text-align:left;">點我方角色顯示藍色移動範圍，點格子移動；接著選「攻擊」（紅格點敵人）、「宝貝」技能或「待機」。全員行動後自動換敵方回合，也可按「結束回合」。
 
-🌲森林 防禦+20%・⛰️山岳 +30%，站在高防禦地形更耐打。🏯城塞・🏠房屋・🧱城牆是建築地物，上方不能行走也不能停留，地面單位必須繞行；只有飛行單位（哪吒・四不像・雷震子）可飛越建築、城牆與河川、停在屋頂（防禦+30%）。地圖為平面俯視，建築、樹林、石塊、城牆皆以AI繪製地物呈現。
+🛡️地形地物防禦加成（受擊傷害直接減免，格子右下角有標示）：<span class="terr-legend"><span>🏯城塞 <b>+30%</b></span><span>🧱城牆 <b>+30%</b></span><span>🏠房屋 <b>+20%</b></span><span>⛰️山岳・石塊 <b>+20%</b></span><span>🌲樹林 <b>+15%</b></span><span>平原・道路・木橋 <b>±0%</b></span><span>🌊河流 <b>-10%</b>（受傷加重）</span></span>🏯城塞・🏠房屋・🧱城牆是建築地物，上方不能行走也不能停留，地面單位必須繞行；只有飛行單位（哪吒・四不像・雷震子）可飛越建築、城牆與河流、停在屋頂或城牆上享受防禦加成。點任一格可看該格地形與防禦加成；移動藍格上的標示就是停在該格的加成。地圖為平面俯視，建築、樹林、石塊、城牆皆以AI繪製地物呈現。
 
 每位仙人有專屬技能，消耗 MP（霊力），每回合回復 4 點。技能攻擊不會被反擊。
 
@@ -679,12 +687,12 @@ const SPRITES = {}; /* 圖片由 assets.js 背景載入後填入（漸進載入�
 const TERRAIN = {
 '.': { name:'平原', emoji:'', cost:{foot:1, fly:1}, def:0},
 'R': { name:'道路', emoji:'', cost:{foot:1, fly:1}, def:0},
-'T': { name:'森林', emoji:'', cost:{foot:2, fly:1}, def:20},
-'M': { name:'山岳', emoji:'', cost:{foot:3, fly:1}, def:30},
-'W': { name:'河川', emoji:'', cost:{foot:99,fly:1}, def:0},
-'B': { name:'橋', emoji:'', cost:{foot:1, fly:1}, def:0},
+'T': { name:'樹林', emoji:'🌲', cost:{foot:2, fly:1}, def:15},
+'M': { name:'山岳・石塊', emoji:'⛰️', cost:{foot:3, fly:1}, def:20},
+'W': { name:'河流', emoji:'🌊', cost:{foot:99,fly:1}, def:-10},
+'B': { name:'木橋', emoji:'🌉', cost:{foot:1, fly:1}, def:0},
 'C': { name:'城塞（建築）', emoji:'🏯', cost:{foot:99, fly:1}, def:30},
-'H': { name:'房屋（建築）', emoji:'🏠', cost:{foot:99, fly:1}, def:30},
+'H': { name:'房屋（建築）', emoji:'🏠', cost:{foot:99, fly:1}, def:20},
 'X': { name:'城牆（建築）', emoji:'🧱', cost:{foot:99, fly:1}, def:30},
 
 };
@@ -1106,6 +1114,10 @@ if (u.earth && t.cost.foot < 90) return 1;
 return t.cost[u.mtype];
 }
 function terrainDef(u) { return terrainAt(u.x, u.y).def;}
+/* v45 地形防禦加成：def% = 受擊傷害減免%（負值=受傷加重），單一來源不疊加 */
+function terrainDefLabel(d) { return d > 0? '防禦+' + d + '%': d < 0? '防禦' + d + '%（受傷加重）': '防禦±0%';}
+function terrainInfoText(x, y) { const t = terrainAt(x, y); return t.name + '｜' + terrainDefLabel(t.def) + (BUILDING[G.map[y][x]]? '｜地面不可行走，飛行可停留': '');}
+function effHp(v) { return v.hp * (1 + terrainDef(v) / 100);} /* AI目標評估：高防禦地形上更耐打 */
 
 /* ================= 關卡流程 ================= */
 function newGame() {
@@ -1251,8 +1263,10 @@ if (y > 0) { const dE = ELEV[G.map[y - 1][x]] - eHere; if (dE >= 2) d.classList.
 if (x > 0 && ELEV[G.map[y][x - 1]] - eHere >= 1) d.classList.add('castl');
 if (eHere > 0 || G.map[y][x] === 'B') { const f1 = document.createElement('i'); f1.className = 'face s'; d.appendChild(f1); const f2 = document.createElement('i'); f2.className = 'face w'; d.appendChild(f2); }
 d.dataset.x = x; d.dataset.y = y;
-if (BUILDING[G.map[y][x]]) { d.classList.add('building'); d.title = TERRAIN[G.map[y][x]].name + '：地面不可行走，飛行可停留屋頂'; }
+if (BUILDING[G.map[y][x]]) d.classList.add('building');
 const t = TERRAIN[G.map[y][x]];
+d.title = t.name + '：' + terrainDefLabel(t.def) + (BUILDING[G.map[y][x]]? '，地面不可行走，飛行可停留屋頂': '');
+if (t.def !== 0) { const bd = document.createElement('span'); bd.className = 'terr-def' + (t.def < 0? ' neg': ''); bd.textContent = (t.def > 0? '+': '') + t.def + '%'; d.appendChild(bd);}
 const ok = OBJKEY[G.map[y][x]];
 if (ok) { const sp = document.createElement('span'); sp.className = 'terr'; sp.dataset.obj = ok;
   if (OBJECTS[ok]) { const im = document.createElement('img'); im.className = 'obj'; im.src = OBJECTS[ok]; im.alt = t.name; sp.appendChild(im); }
@@ -1309,7 +1323,7 @@ p.innerHTML = `${face}<div class="p-main">
 <div class="bar hp"><i style="width:${Math.max(0, Math.round(u.hp / u.maxhp * 100))}%"></i></div>
 <div class="bar mp"><i style="width:${u.maxmp? Math.round(u.mp / u.maxmp * 100): 0}%"></i></div>
 <div class="p-nums"><span>HP ${u.hp}/${u.maxhp}</span><span>MP ${u.mp}/${u.maxmp}</span></div>
-<div class="p-stats">攻 ${u.atk}・防 ${u.def}・移動 ${u.mov}・射程 ${u.rmin === u.rmax? u.rmax: u.rmin + '~' + u.rmax}${u.mtype === 'fly'? '・飛行': ''}｜${terrainAt(u.x, u.y).name}${terrainDef(u)? '（防禦+' + terrainDef(u) + '%）': ''}</div>
+<div class="p-stats">攻 ${u.atk}・防 ${u.def}・移動 ${u.mov}・射程 ${u.rmin === u.rmax? u.rmax: u.rmin + '~' + u.rmax}${u.mtype === 'fly'? '・飛行': ''}｜${terrainAt(u.x, u.y).name}（${terrainDefLabel(terrainDef(u))}）</div>
 <div class="p-skill">${skillTxt}</div>
 </div>`;
 }
@@ -1427,6 +1441,7 @@ if (isBuilding(x, y) && u.mtype !== 'fly') { toast('🏠 建築／城牆上方�
 const clicked = unitAt(x, y);
 if (clicked && clicked.side === 'hero' &&!clicked.acted && clicked!== u) { selectUnit(clicked); return;}
 if (clicked) showPanel(clicked);
+else toast('🛡️ ' + terrainInfoText(x, y));
 return;
 }
 if (G.mode === 'attack' || G.mode === 'skill') {
@@ -1440,6 +1455,7 @@ cancelToMenu(); return;
 }
 const clicked = unitAt(x, y);
 if (clicked) { showPanel(clicked); if (clicked.side === 'hero' &&!clicked.acted) selectUnit(clicked);}
+else toast('🛡️ ' + terrainInfoText(x, y));
 }
 function selectUnit(u) {
 G.selected = u; G.mode = 'move';
@@ -1512,7 +1528,9 @@ if (G.units.every(v => v.side!== 'hero' || v.hp <= 0 || v.acted)) endPlayerPhase
 /* ================= 戰鬥 ================= */
 let lastCrit = false;
 function calcDamage(att, def, mult) {
-const raw = att.atk * mult - def.def * (1 + terrainDef(def) / 100);
+/* v45：基礎傷害=(攻擊×威力-防禦)，再依所在地形防禦加成%直接減免（河流-10%則加重），不與其他地形疊加 */
+const base = Math.max(1, att.atk * mult - def.def);
+const raw = base * (1 - terrainDef(def) / 100);
 const roll = Math.random() * 5 - 2;
 lastCrit = roll > 2.3;
 const dmg = Math.max(1, Math.round(raw + roll));
@@ -1796,9 +1814,9 @@ if (allies.length) { allies.sort((a, b) => (a.hp / a.maxhp) - (b.hp / b.maxhp));
 }
 if (u.skill && u.skill.type!== 'heal' && u.mp >= u.skill.cost) {
 const ts = targetsFrom(u, u.skill.rmin, u.skill.rmax);
-if (ts.length && Math.random() < 0.65) { ts.sort((a, b) => a.hp - b.hp); await doSkill(u, ts[0]); return; }
+if (ts.length && Math.random() < 0.65) { ts.sort((a, b) => effHp(a) - effHp(b)); await doSkill(u, ts[0]); return; }
 }
-const bestFrom = (x, y) => { let best = null; G.units.forEach(v => { if (v.side === 'enemy' && v.hp > 0) { const d = Math.abs(v.x - x) + Math.abs(v.y - y); if (d >= u.rmin && d <= u.rmax && (!best || v.hp < best.hp)) best = v; } }); return best; };
+const bestFrom = (x, y) => { let best = null; G.units.forEach(v => { if (v.side === 'enemy' && v.hp > 0) { const d = Math.abs(v.x - x) + Math.abs(v.y - y); if (d >= u.rmin && d <= u.rmax && (!best || effHp(v) < effHp(best))) best = v; } }); return best; }; /* v45 優先打低防禦地形目標 */
 let target = bestFrom(u.x, u.y);
 if (!target &&!wasRooted) {
 const reach = computeReach(u);
@@ -1809,7 +1827,7 @@ const spots = Object.keys(reach).concat([key(u.x, u.y)]);
 for (const k of spots) {
 const [x, y] = k.split(',').map(Number);
 let dMin = 1e9; foes.forEach(f => { dMin = Math.min(dMin, Math.abs(f.x - x) + Math.abs(f.y - y)); });
-let score = -dMin * 2 + terrainAt(x, y).def / 25;
+let score = -dMin * 2 + terrainAt(x, y).def / 10; /* v45 AI優先站高防禦地形 */
 const t = bestFrom(x, y); if (t) score += 100 - t.hp / 10;
 if (score > bestScore) { bestScore = score; bestKey = [x, y]; }
 }
@@ -1994,13 +2012,16 @@ setTimeout(() => floatText(def, '-' + p3, ''), FAST() ? 0 : Math.round(230 / (wi
 } else {
 floatText(def, '-' + dmg, (fxEnabled() && crit) ? 'crit' : '');
 }
+const td = terrainDef(def);
+if (td !== 0) setTimeout(() => floatText(def, '🛡️' + terrainAt(def.x, def.y).name + ' ' + (td > 0? '+': '') + td + '%', 'terr-note' + (td < 0? ' neg': '')), FAST()? 0: 260);
 if (fxEnabled() && def.hp <= 0) setTimeout(() => floatText(def, '💥擊破！', 'ko'), FAST() ? 0 : Math.round(210 / (window.__speedMul || 1)));
 addStats(att, def, dmg);
 };
 if (sk) await playSkillFx(att, def, sk, null, applyHit);
 else await dollAction(att, def, actKind(att, def, null), fx, applyHit);
 applyHit();
-await battleScene(att, def, `${att.name} 的${label}！\n${def.name} 受到 ${dmg} 點傷害${def.hp <= 0 ? '\n💥 ' + def.name + ' 被擊倒了！' : ''}`);
+const tdLog = terrainDef(def);
+await battleScene(att, def, `${att.name} 的${label}！\n${def.name} 受到 ${dmg} 點傷害${tdLog !== 0? '（' + terrainAt(def.x, def.y).name + terrainDefLabel(tdLog) + '）': ''}${def.hp <= 0 ? '\n💥 ' + def.name + ' 被擊倒了！' : ''}`);
 return dmg;
 }
 function gainExp(u, amount) {
@@ -2071,7 +2092,7 @@ applyAoe();
 await battleScene(u, target, `${u.name} 施展「${sk.name}」！\n⚡ 落雷轟向 ${target.name} 周圍！`);
 if (isFireSkill(sk)) { victims.forEach(v => igniteTile(v.x, v.y)); igniteTile(target.x, target.y); }
 await sleep(500);
-$('bo-log').textContent = victims.map(v => `${v.name} 受到重創${v.hp <= 0? '，被擊倒！': ''}`).join('\n');
+$('bo-log').textContent = victims.map(v => `${v.name} 受到重創${terrainDef(v) !== 0? '（' + terrainAt(v.x, v.y).name + terrainDefLabel(terrainDef(v)) + '）': ''}${v.hp <= 0? '，被擊倒！': ''}`).join('\n');
 await closeBattleScene(700);
 const kills = victims.filter(v => v.hp <= 0).length;
 const lv = gainExp(u, 20 + kills * 30); if (lv) toast(`⭐ ${u.name} 升到 Lv${lv}！`, 2600);
@@ -2177,7 +2198,7 @@ let best = null;
 G.units.forEach(h => {
 if (h.side!== 'hero' || h.hp <= 0) return;
 const d = Math.abs(h.x - x) + Math.abs(h.y - y);
-if (d >= e.rmin && d <= e.rmax) { if (!best || h.hp < best.hp) best = h;}
+if (d >= e.rmin && d <= e.rmax) { if (!best || effHp(h) < effHp(best)) best = h;} /* v45 優先打低防禦地形目標 */
 });
 return best;
 }
@@ -2190,7 +2211,7 @@ if (e.skill && e.mp >= e.skill.cost) {
 const ts = targetsFrom(e, e.skill.rmin, e.skill.rmax);
 if (ts.length && Math.random() < 0.65) {
 e.mp -= e.skill.cost;
-const t = ts.sort((a, b) => a.hp - b.hp)[0];
+const t = ts.sort((a, b) => effHp(a) - effHp(b))[0];
 G.busy = true;
 await strike(e, t, e.skill.power, `宝貝「${e.skill.name}」`);
 await closeBattleScene(500);
@@ -2210,7 +2231,7 @@ const spots = Object.keys(reach).concat([key(e.x, e.y)]);
 for (const k of spots) {
 const [x, y] = k.split(',').map(Number);
 const dHero = Math.abs(hero.x - x) + Math.abs(hero.y - y);
-let score = -dHero * 2 + terrainAt(x, y).def / 25;
+let score = -dHero * 2 + terrainAt(x, y).def / 10; /* v45 AI優先站高防禦地形 */
 const t = bestAttackFrom(e, x, y);
 if (t) score += 100 - t.hp / 10;
 if (score > bestScore) { bestScore = score; bestKey = [x, y];}
