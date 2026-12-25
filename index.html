@@ -717,7 +717,7 @@ button { font-family:inherit; cursor:pointer;}
 <div class="result-title">📖 玩法說明</div>
 <div class="result-body" style="text-align:left;">點我方角色顯示藍色移動範圍，點格子移動；接著選「攻擊」（紅格點敵人）、「宝貝」技能或「待機」。全員行動後自動換敵方回合，也可按「結束回合」。
 
-🛡️地形地物防禦加成（受擊傷害直接減免；點擊單位後移動藍格會顯示該格加成，點任一格也可查看）：<span class="terr-legend"><span>🏯城塞 <b>+30%</b></span><span>🧱城牆 <b>+30%</b></span><span>🏠房屋 <b>+20%</b></span><span>⛰️山岳・石塊 <b>+20%</b></span><span>🌲樹林 <b>+15%</b></span><span>平原・道路・木橋 <b>±0%</b></span><span>🌊河流 <b>-10%</b>（受傷加重）</span></span>🏯城塞・🏠房屋・🧱城牆是建築地物，上方不能行走也不能停留，地面單位必須繞行；只有飛行單位（哪吒・四不像・雷震子）可飛越建築、城牆與河流、停在屋頂或城牆上享受防禦加成。防禦數字不常駐顯示：點任一格可看該格地形與防禦加成，點擊單位後移動藍格上的標示就是停在該格的加成。地圖為平面俯視，建築、樹林、石塊、城牆皆以AI繪製地物呈現。
+🛡️地形地物防禦加成（受擊傷害直接減免；點擊單位後移動藍格會顯示該格加成，點任一格也可查看）：<span class="terr-legend"><span>🏯城塞 <b>+30%</b></span><span>🧱城牆 <b>+30%</b></span><span>🏠房屋 <b>+20%</b></span><span>⛰️山岳・石塊 <b>+20%</b></span><span>🌲樹林 <b>+15%</b></span><span>平原・道路・木橋 <b>±0%</b></span><span>🌊河流 <b>-10%</b>（受傷加重）</span></span>🏯城塞・🏠房屋・🧱城牆是建築地物，上方不能行走也不能停留，地面單位必須繞行；只有飛行單位（哪吒・四不像・雷震子）可飛越建築、城牆與河流、停在屋頂或城牆上享受防禦加成。防禦數字不常駐顯示：點任一格可看該格地形與防禦加成，點擊單位後移動藍格上的標示就是停在該格的加成。地圖為平面俯視，建築、樹林、石塊、城牆皆以AI繪製地物呈現；河流與橋樑由底圖自然呈現，不另外疊加方塊（通行與防禦規則照舊，點格可查看）。
 
 每位仙人有專屬技能，消耗 MP（霊力），每回合回復 4 點。技能攻擊不會被反擊。
 
@@ -749,7 +749,7 @@ const TERRAIN = {
 
 };
 const TCLASS = { '.':'t-plain', 'R':'t-road', 'T':'t-forest', 'M':'t-mount', 'W':'t-water', 'B':'t-bridge', 'C':'t-castle', 'H':'t-house', 'X':'t-wall'};
-const OBJKEY = { 'C':'castle', 'H':'house', 'X':'wall', 'T':'forest', 'M':'mount', 'W':'water', 'B':'bridge', 'R':'road' }; /* v44 AI繪製地物 */
+const OBJKEY = { 'C':'castle', 'H':'house', 'X':'wall', 'T':'forest', 'M':'mount', 'R':'road' }; /* v44 AI繪製地物；v48 河流/橋樑不疊地物方塊，由底圖自然呈現（地形規則保留） */
 const OBJECTS = {}; /* objects.js 背景載入後填入 */
 const OBJ_EMOJI = { castle:'🏯', house:'🏠', wall:'🧱', forest:'🌲', mount:'⛰️', water:'🌊', bridge:'🌉', road:'' };
 const BUILDING = { 'C':true, 'H':true, 'X':true }; /* 建築格：地面不可行走／停留，飛行可飛越停留屋頂 */
