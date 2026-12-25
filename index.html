@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
+<script id="music-js" src="music.js" async></script>
 <style id="critical-css">
 * { margin:0; padding:0; box-sizing:border-box;}
 html, body {
@@ -113,6 +114,7 @@ function newGame(){__stubNote()} function continueGame(){__stubNote()} function 
 <button class="btn-sub" onclick="openCodex()">🗂️ 角色名鑑</button>
 <button class="btn-sub" onclick="openChapters()">📚 章節選擇</button>
 <button class="btn-sub" onclick="openSlots()">💾 存檔／讀取</button>
+<button class="btn-sub" id="btn-bgm-title" onclick="toggleBgm()">🎵 配樂：開</button>
 <p class="title-note">點選我方角色 → 藍格移動 → 紅格攻擊敵人<br>善用宝貝（技能）與地形防禦，別讓太公望倒下！</p>
 </div>
 </div>
@@ -668,6 +670,7 @@ button { font-family:inherit; cursor:pointer;}
 <span class="phase-pill phase-hero" id="phase-label">我方回合</span>
 <button class="top-btn" onclick="restartStage()">↩ 重開</button>
 <button class="top-btn" onclick="backToTitle()">標題</button>
+<button class="top-btn" id="btn-bgm" onclick="toggleBgm()" title="配樂開關">🎵</button>
 <button class="top-btn" id="btn-voice" onclick="toggleVoice()" title="語音開關">🔊</button>
 <button class="top-btn" onclick="openSlots()" title="存檔">💾</button>
 </div>
@@ -726,6 +729,18 @@ button { font-family:inherit; cursor:pointer;}
 </div>
 </div>
 
+<audio id="bgm-opening" loop preload="none"></audio>
+<audio id="bgm-map" loop preload="none"></audio>
+<audio id="bgm-battle" loop preload="none"></audio>
+<audio id="bgm-victory" loop preload="none"></audio>
+<div id="bgm-gate" class="hidden" style="position:fixed;inset:0;z-index:90;background:rgba(10,8,20,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;text-align:center;padding:20px">
+<div style="width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE9A8,#C9962E 70%);display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;color:#5A3A08;box-shadow:0 0 0 6px rgba(201,150,46,.25)">封</div>
+<div style="font-size:24px;font-weight:900;color:#F5D67B;letter-spacing:.1em">封神演義・封神戰棋</div>
+<div style="font-size:15px;color:#D9D2F5">開頭／戰鬥地圖／戰鬥畫面／勝利 四軌配樂</div>
+<div style="margin-top:10px;font-size:18px;font-weight:900;color:#FFE9A8;animation:bgmGatePulse 1.2s ease-in-out infinite">👆 點擊畫面・開啟配樂進入</div>
+<button id="bgm-gate-mute" style="margin-top:6px;background:rgba(40,34,66,.95);color:#CFC9B8;border:1.5px solid #57507A;border-radius:999px;padding:9px 20px;font-size:14px;font-weight:800">🔕 靜音進入</button>
+</div>
+<style>@keyframes bgmGatePulse{0%,100%{opacity:1}50%{opacity:.45}}</style>
 <div id="stage-banner" class="hidden"><div class="b-main" id="banner-main"></div><div class="b-sub" id="banner-sub"></div></div>
 <div id="toast" class="hidden"></div>
 
@@ -1190,6 +1205,7 @@ startStage(ch, Math.min(Math.max(saveData.stage || 0, 0), stagesOf(ch).length - 
 function backToTitle() {
 if (G && !G.over && (G.phase !== 'player' || G.busy)) { toast('敵方回合結束後再操作'); return; }
 G = null;
+setBgmZone('opening');
 $('game-screen').classList.add('hidden');
 $('title-screen').classList.remove('hidden');
 loadSave();
@@ -1208,6 +1224,7 @@ st.foes.forEach(f => G.units.push(makeFoe(f[0], f[1], f[2], f[3])));
 if (saveData) { saveData.chapter = ch; saveData.stage = idx; persistSave();}
 $('title-screen').classList.add('hidden');
 $('game-screen').classList.remove('hidden');
+setBgmZone('map');
 $('result-overlay').classList.add('hidden');
 $('battle-overlay').classList.add('hidden');
 $('dialogue-overlay').classList.add('hidden'); dlgQueue = []; dlgDone = null;
@@ -1619,6 +1636,7 @@ if (typeof G !== 'undefined' && G) { if (!G._actLog) G._actLog = []; G._actLog.p
 const applyHit = () => { if (!log.phases.includes('hit')) log.phases.push('hit'); if (opts.applyHit) opts.applyHit(); };
 if (FAST() || !fxEnabled()) { if (opts.charge) log.phases.push('charge'); log.phases.push('windup','strike'); applyHit(); log.phases.push('recover'); return; }
 sfSkip = false;
+setBgmZone('battle');
 sfSetup(att, def, opts.label || '');
 $('battle-overlay').classList.remove('hidden');
 const attEl = $('sf-doll-att'), defEl = $('sf-doll-def'), scene = $('sf-scene');
@@ -1661,6 +1679,7 @@ log.phases.push('recover');
 await sleep(opts.hold || 340);
 } catch (e) { if (e !== 'skip') throw e; applyHit(); $('sf-def-info').innerHTML = sfInfoHTML(def); if (opts.logAfter) $('bo-log').textContent = typeof opts.logAfter === 'function'? opts.logAfter(): opts.logAfter; }
 $('battle-overlay').classList.add('hidden');
+if (!(typeof G !== 'undefined' && G && G.over)) setBgmZone('map');
 }
 document.addEventListener('DOMContentLoaded', () => { const ov = $('battle-overlay'); if (ov) ov.addEventListener('click', () => { sfSkip = true; }); });
 
@@ -2234,6 +2253,7 @@ return false;
 }
 function onStageClear() {
 G.over = true;
+setBgmZone('victory', true);
 const stages = stagesOf(G.chapter);
 const last = G.stageIdx >= stages.length - 1;
 const hasNextChapter = G.chapter + 1 < CHAPTERS.length;
@@ -2262,6 +2282,7 @@ $('result-overlay').classList.remove('hidden');
 }
 function onStageFail() {
 G.over = true;
+setBgmZone('opening');
 $('result-title').textContent = '💀 敗北……';
 $('result-body').textContent = '封神之路暫時受挫。\n調整站位、善用地形与宝貝，再戰一次吧！\n（等級經驗會保留）';
 $('result-btn').textContent = '↩ 重新挑戰本關';
@@ -2762,6 +2783,68 @@ function applyAssets() {
   };
   sc.onerror = function () { /* 地物圖載入失敗：維持 emoji 佔位，照常可玩 */ };
   document.head.appendChild(sc);
+})();
+
+
+/* ===== 四軌配樂狀態機：opening(標題開頭)/map(戰鬥地圖)/battle(戰鬥畫面)/victory(勝利) =====
+   music.js 背景載入（96kbps 內嵌），未到齊遊戲照常可玩；音量 0.45 低於語音/音效。 */
+let bgmOn = true; try { bgmOn = localStorage.getItem('hoshin_bgm_on') !== '0'; } catch (e) {}
+let bgmZone = 'opening', bgmUnlocked = false, bgmReady = false;
+const BGM_IDS = { opening: 'bgm-opening', map: 'bgm-map', battle: 'bgm-battle', victory: 'bgm-victory' };
+function bgmEl(zone) { return document.getElementById(BGM_IDS[zone]); }
+function refreshBgmBtns() {
+  const b = $('btn-bgm'); if (b) b.textContent = bgmOn ? '🎵' : '🔕';
+  const t = $('btn-bgm-title'); if (t) t.textContent = bgmOn ? '🎵 配樂：開' : '🔕 配樂：關';
+}
+function bgmApply(restart) {
+  refreshBgmBtns();
+  Object.keys(BGM_IDS).forEach(z => {
+    const a = bgmEl(z); if (!a) return;
+    a.volume = 0.45; a.loop = true;
+    if (bgmOn && bgmUnlocked && bgmReady && z === bgmZone) {
+      if (restart) { try { a.currentTime = 0; } catch (e) {} }
+      const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
+    } else if (!a.paused) a.pause();
+  });
+  window.__bgmState = { zone: bgmZone, on: bgmOn, unlocked: bgmUnlocked, ready: bgmReady };
+}
+function setBgmZone(zone, restart) { if (!BGM_IDS[zone]) return; bgmZone = zone; bgmApply(!!restart); }
+function toggleBgm() {
+  bgmOn = !bgmOn; bgmUnlocked = true;
+  try { localStorage.setItem('hoshin_bgm_on', bgmOn ? '1' : '0'); } catch (e) {}
+  dismissBgmGate(); bgmApply();
+}
+function dismissBgmGate() { const g = $('bgm-gate'); if (g) g.classList.add('hidden'); }
+function unlockBgm() { if (!bgmUnlocked) { bgmUnlocked = true; } dismissBgmGate(); bgmApply(); }
+(function initBgmGate() {
+  const g = $('bgm-gate'); if (!g) return;
+  if (bgmOn) g.classList.remove('hidden');
+  g.addEventListener('pointerdown', e => { if (e.target && e.target.id === 'bgm-gate-mute') return; unlockBgm(); });
+  const mute = $('bgm-gate-mute');
+  if (mute) mute.addEventListener('pointerdown', e => { e.stopPropagation(); if (bgmOn) toggleBgm(); else { bgmUnlocked = true; dismissBgmGate(); bgmApply(); } });
+  document.addEventListener('pointerdown', function kick() {
+    if (!bgmUnlocked && bgmOn) { bgmUnlocked = true; bgmApply(); }
+  }, true);
+  refreshBgmBtns(); bgmApply();
+})();
+(function loadMusic() {
+  const applyMusic = function () {
+    try {
+      const M = window.__HOSHIN_MUSIC__ || {};
+      Object.keys(BGM_IDS).forEach(z => { const a = bgmEl(z); if (a && M[z]) { a.src = M[z]; a.preload = 'auto'; } });
+      bgmReady = true; bgmApply();
+      if (bgmOn && !bgmUnlocked) {
+        /* 已安裝 PWA 等允許自動播放時，開頭曲直接響起並收起入口門 */
+        const a = bgmEl(bgmZone);
+        if (a) { a.volume = 0.45; const pr = a.play(); if (pr && pr.then) pr.then(() => { bgmUnlocked = true; dismissBgmGate(); bgmApply(); }).catch(() => {}); }
+      } else bgmApply();
+    } catch (e) {}
+  };
+  if (window.__HOSHIN_MUSIC__) { applyMusic(); return; }
+  const sc = document.getElementById('music-js') || document.createElement('script');
+  if (!sc.src) { sc.src = 'music.js'; sc.async = true; document.head.appendChild(sc); }
+  sc.addEventListener('load', applyMusic);
+  sc.addEventListener('error', function () { /* 配樂載入失敗：靜音照常可玩 */ dismissBgmGate(); });
 })();
 
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {});}

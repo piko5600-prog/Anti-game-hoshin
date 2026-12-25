@@ -1,5 +1,5 @@
 // 封神演義：封神戰棋 — 離線快取
-const CACHE_NAME = 'hoshin-srpg-v48';
+const CACHE_NAME = 'hoshin-srpg-v49';
 const NAV_TIMEOUT_MS = 2500;
 // v31: with no cache at all, also cap the network wait; on timeout serve a waiting page
 // (auto-retries) while the real download continues in the background into the cache.
@@ -18,7 +18,7 @@ self.addEventListener('install', (event) => {
   // v32: 圖片資產 assets.js 另外 best-effort 預快取（不併入 CORE addAll）：
   // 下載慢或失敗都不會讓核心安裝失敗；成功後離線開啟也有完整圖片。
   // 若此次沒快取到，頁面實際載入 assets.js 時 runtime handler 也會順手存入快取。
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => Promise.all([cache.add('./assets.js'), cache.add('./maps.js'), cache.add('./objects.js')])).catch(() => {}));
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => Promise.all([cache.add('./assets.js'), cache.add('./maps.js'), cache.add('./objects.js'), cache.add('./music.js')])).catch(() => {}));
 });
 self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
