@@ -2915,11 +2915,11 @@ function applyAssets() {
 /* ===== 原創配樂狀態機：opening(開頭標題)/map(關卡地圖)/battle(戰鬥)/victory(勝利) 四軌獨立 =====
    music.js 背景載入（96kbps 內嵌），未到齊遊戲照常可玩。
    戰鬥時切斷背景樂切戰鬥曲，戰鬥結束恢復背景樂並保留播放位置（pause 不歸零）。
-   背景樂音量 0.38、戰鬥/勝利 0.42，皆低於音效與技能語音，不掩蓋。 */
+   v56緊張感重製：關卡地圖138bpm太鼓低弦琵琶戰國緊迫風、戰鬥164bpm更激烈，音量開頭0.75/地圖0.8/戰鬥0.85/勝利0.8。 */
 let bgmOn = true; try { bgmOn = localStorage.getItem('hoshin_bgm_on') !== '0'; } catch (e) {}
 let bgmZone = 'opening', bgmUnlocked = false, bgmReady = false;
 const BGM_IDS = { opening: 'bgm-opening', map: 'bgm-map', battle: 'bgm-battle', victory: 'bgm-victory' };
-const BGM_VOL = { 'bgm-opening': 0.7, 'bgm-map': 0.65, 'bgm-battle': 0.75, 'bgm-victory': 0.75 };
+const BGM_VOL = { 'bgm-opening': 0.75, 'bgm-map': 0.8, 'bgm-battle': 0.85, 'bgm-victory': 0.8 };
 function bgmEl(zone) { return document.getElementById(BGM_IDS[zone]); }
 function refreshBgmBtns() {
   const b = $('btn-bgm'); if (b) b.textContent = bgmOn ? '🎵' : '🔕';
