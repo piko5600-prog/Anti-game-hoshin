@@ -729,7 +729,7 @@ button { font-family:inherit; cursor:pointer;}
 </div>
 </div>
 
-<audio id="bgm-opening" loop preload="none"></audio>
+<audio id="bgm-opening" loop preload="auto"></audio>
 <audio id="bgm-map" loop preload="none"></audio>
 <audio id="bgm-battle" loop preload="none"></audio>
 <audio id="bgm-victory" loop preload="none"></audio>
@@ -740,6 +740,7 @@ button { font-family:inherit; cursor:pointer;}
 <div style="margin-top:10px;font-size:18px;font-weight:900;color:#FFE9A8;animation:bgmGatePulse 1.2s ease-in-out infinite">👆 點擊畫面・開啟配樂進入</div>
 <button id="bgm-gate-mute" style="margin-top:6px;background:rgba(40,34,66,.95);color:#CFC9B8;border:1.5px solid #57507A;border-radius:999px;padding:9px 20px;font-size:14px;font-weight:800">🔕 靜音進入</button>
 </div>
+<button id="bgm-enable" class="hidden" style="position:fixed;right:12px;bottom:12px;z-index:95;background:rgba(201,150,46,.95);color:#241703;border:2px solid #FFE9A8;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:900;box-shadow:0 4px 16px rgba(0,0,0,.5)">🎵 點擊開啟配樂</button>
 <style>@keyframes bgmGatePulse{0%,100%{opacity:1}50%{opacity:.45}}</style>
 <div id="stage-banner" class="hidden"><div class="b-main" id="banner-main"></div><div class="b-sub" id="banner-sub"></div></div>
 <div id="toast" class="hidden"></div>
@@ -2887,7 +2888,7 @@ function applyAssets() {
 let bgmOn = true; try { bgmOn = localStorage.getItem('hoshin_bgm_on') !== '0'; } catch (e) {}
 let bgmZone = 'opening', bgmUnlocked = false, bgmReady = false;
 const BGM_IDS = { opening: 'bgm-opening', map: 'bgm-map', battle: 'bgm-battle', victory: 'bgm-victory' };
-const BGM_VOL = { 'bgm-opening': 0.38, 'bgm-map': 0.36, 'bgm-battle': 0.42, 'bgm-victory': 0.42 };
+const BGM_VOL = { 'bgm-opening': 0.7, 'bgm-map': 0.65, 'bgm-battle': 0.75, 'bgm-victory': 0.75 };
 function bgmEl(zone) { return document.getElementById(BGM_IDS[zone]); }
 function refreshBgmBtns() {
   const b = $('btn-bgm'); if (b) b.textContent = bgmOn ? '🎵' : '🔕';
@@ -2901,7 +2902,7 @@ function bgmApply(restart) {
     a.volume = BGM_VOL[id] || 0.38; a.loop = true;
     if (bgmOn && bgmUnlocked && bgmReady && id === activeId) {
       if (restart) { try { a.currentTime = 0; } catch (e) {} }
-      const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
+      const pr = a.play(); if (pr && pr.then) pr.then(() => { const eb = $('bgm-enable'); if (eb) eb.classList.add('hidden'); }).catch(() => { const eb = $('bgm-enable'); if (eb && bgmOn) eb.classList.remove('hidden'); });
     } else if (!a.paused) a.pause(); /* pause 保留 currentTime，恢復時接續播放 */
   });
   window.__bgmState = { zone: bgmZone, on: bgmOn, unlocked: bgmUnlocked, ready: bgmReady };
@@ -2913,27 +2914,30 @@ function toggleBgm() {
   dismissBgmGate(); bgmApply();
 }
 function dismissBgmGate() { const g = $('bgm-gate'); if (g) g.classList.add('hidden'); }
-function unlockBgm() { if (!bgmUnlocked) { bgmUnlocked = true; } dismissBgmGate(); bgmApply(); }
+function unlockBgm() { bgmUnlocked = true; if (!bgmOn) { bgmOn = true; try { localStorage.setItem('hoshin_bgm_on', '1'); } catch (e) {} } dismissBgmGate(); bgmApply(); }
 (function initBgmGate() {
   const g = $('bgm-gate'); if (!g) return;
-  if (bgmOn) g.classList.remove('hidden');
+  g.classList.remove('hidden');
+  if (!bgmOn) { const t = g.querySelectorAll('div')[2]; if (t) t.textContent = '配樂目前關閉・點擊開啟配樂進入'; }
   g.addEventListener('pointerdown', e => { if (e.target && e.target.id === 'bgm-gate-mute') return; unlockBgm(); });
   const mute = $('bgm-gate-mute');
   if (mute) mute.addEventListener('pointerdown', e => { e.stopPropagation(); if (bgmOn) toggleBgm(); else { bgmUnlocked = true; dismissBgmGate(); bgmApply(); } });
   document.addEventListener('pointerdown', function kick() {
-    if (!bgmUnlocked && bgmOn) { bgmUnlocked = true; bgmApply(); }
+    if (bgmOn) { bgmUnlocked = true; bgmApply(); }
   }, true);
+  const eb = $('bgm-enable');
+  if (eb) eb.addEventListener('pointerdown', e => { e.stopPropagation(); unlockBgm(); });
   refreshBgmBtns(); bgmApply();
 })();
 (function loadMusic() {
   const applyMusic = function () {
     try {
       const M = window.__HOSHIN_MUSIC__ || {};
-      ['opening', 'map', 'battle', 'victory'].forEach(z => { const a = bgmEl(z); if (a && M[z]) { a.src = M[z]; a.preload = 'auto'; } });
+      ['opening', 'map', 'battle', 'victory'].forEach(z => { const a = bgmEl(z); if (a && M[z]) { a.src = M[z]; a.preload = 'auto'; a.muted = false; try { a.load(); } catch (e) {} a.addEventListener('canplay', () => bgmApply()); } });
       bgmReady = true; bgmApply();
       if (bgmOn && !bgmUnlocked) {
         const a = bgmEl(bgmZone);
-        if (a) { a.volume = BGM_VOL[a.id] || 0.38; const pr = a.play(); if (pr && pr.then) pr.then(() => { bgmUnlocked = true; dismissBgmGate(); bgmApply(); }).catch(() => {}); }
+        if (a) { a.volume = BGM_VOL[a.id] || 0.7; const pr = a.play(); if (pr && pr.then) pr.then(() => { bgmUnlocked = true; dismissBgmGate(); bgmApply(); }).catch(() => { /* 等使用者下一次點擊時由 pointerdown 重試 */ }); }
       } else bgmApply();
     } catch (e) {}
   };
