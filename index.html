@@ -2880,14 +2880,14 @@ function applyAssets() {
 })();
 
 
-/* ===== 配樂狀態機：theme(用戶音檔,開頭+戰鬥地圖共用同一播放器)/battle(原戰鬥配樂)/victory(勝利) =====
+/* ===== 原創配樂狀態機：opening(開頭標題)/map(關卡地圖)/battle(戰鬥)/victory(勝利) 四軌獨立 =====
    music.js 背景載入（96kbps 內嵌），未到齊遊戲照常可玩。
    戰鬥時切斷背景樂切戰鬥曲，戰鬥結束恢復背景樂並保留播放位置（pause 不歸零）。
    背景樂音量 0.38、戰鬥/勝利 0.42，皆低於音效與技能語音，不掩蓋。 */
 let bgmOn = true; try { bgmOn = localStorage.getItem('hoshin_bgm_on') !== '0'; } catch (e) {}
 let bgmZone = 'opening', bgmUnlocked = false, bgmReady = false;
-const BGM_IDS = { opening: 'bgm-opening', map: 'bgm-opening', battle: 'bgm-battle', victory: 'bgm-victory' };
-const BGM_VOL = { 'bgm-opening': 0.38, 'bgm-battle': 0.42, 'bgm-victory': 0.42 };
+const BGM_IDS = { opening: 'bgm-opening', map: 'bgm-map', battle: 'bgm-battle', victory: 'bgm-victory' };
+const BGM_VOL = { 'bgm-opening': 0.38, 'bgm-map': 0.36, 'bgm-battle': 0.42, 'bgm-victory': 0.42 };
 function bgmEl(zone) { return document.getElementById(BGM_IDS[zone]); }
 function refreshBgmBtns() {
   const b = $('btn-bgm'); if (b) b.textContent = bgmOn ? '🎵' : '🔕';
@@ -2929,9 +2929,7 @@ function unlockBgm() { if (!bgmUnlocked) { bgmUnlocked = true; } dismissBgmGate(
   const applyMusic = function () {
     try {
       const M = window.__HOSHIN_MUSIC__ || {};
-      const theme = document.getElementById('bgm-opening');
-      if (theme && (M.theme || M.opening)) { theme.src = M.theme || M.opening; theme.preload = 'auto'; }
-      ['battle', 'victory'].forEach(z => { const a = bgmEl(z); if (a && M[z]) { a.src = M[z]; a.preload = 'auto'; } });
+      ['opening', 'map', 'battle', 'victory'].forEach(z => { const a = bgmEl(z); if (a && M[z]) { a.src = M[z]; a.preload = 'auto'; } });
       bgmReady = true; bgmApply();
       if (bgmOn && !bgmUnlocked) {
         const a = bgmEl(bgmZone);
