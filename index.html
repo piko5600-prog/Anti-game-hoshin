@@ -115,7 +115,7 @@ function newGame(){__stubNote()} function continueGame(){__stubNote()} function 
 <button class="btn-sub" onclick="openChapters()">📚 章節選擇</button>
 <button class="btn-sub" onclick="openSlots()">💾 存檔／讀取</button>
 <button class="btn-sub" id="btn-bgm-title" onclick="toggleBgm()">🎵 配樂：開</button>
-<p class="title-note">點選我方角色 → 藍格移動 → 紅格攻擊敵人<br>善用宝貝（技能）與地形防禦，別讓太公望倒下！</p>
+<p class="title-note">點選我方角色 → 藍格移動 → 紅格攻擊敵人<br>善用宝貝（技能）與地形防禦，別讓太公望倒下！<br>選單直向・進入關卡請轉橫向</p>
 </div>
 </div>
 <style>
@@ -748,12 +748,24 @@ button { font-family:inherit; cursor:pointer;}
 /* ===== v52 手機橫向滿版＋透明資訊條 ===== */
 #rotate-hint{display:none}
 @media (orientation:portrait) and (max-width:600px){
- #rotate-hint{display:flex;position:fixed;inset:0;z-index:200;background:rgba(10,8,20,.94);flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+ body.in-game:not(.rotate-dismissed) #rotate-hint{display:flex;position:fixed;inset:0;z-index:200;background:rgba(10,8,20,.94);flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
  #rotate-hint .rh-icon{font-size:64px;animation:rhTurn 1.6s ease-in-out infinite}
  #rotate-hint .rh-title{font-size:22px;font-weight:900;color:#F5D67B}
  #rotate-hint .rh-desc{font-size:14px;line-height:1.7;color:#CFC9B8}
  #rotate-hint button{min-height:46px;padding:10px 22px;border-radius:999px;border:1.5px solid #57507A;background:rgba(87,80,122,.35);color:#E7E2F7;font-size:14px;font-weight:800}
  @keyframes rhTurn{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
+}
+@media (orientation:portrait) and (max-width:600px){
+ /* v55 開機選單直向：一頁完整 */
+ #title-screen{min-height:100dvh;padding:10px 12px}
+ .title-card{max-width:430px;padding:16px 18px 12px}
+ .title-seal{width:54px;height:54px;font-size:27px;margin-bottom:6px}
+ .game-title{font-size:28px}
+ .title-desc{font-size:12.5px;line-height:1.55;margin:8px 2px 10px}
+ .title-cast{margin-bottom:10px}.title-cast img{width:36px;height:36px}
+ .btn-main{min-height:48px;margin-bottom:8px}
+ .btn-sub{min-height:44px;margin-bottom:8px}
+ .title-note{font-size:10.5px;line-height:1.5}
 }
 @media (orientation:landscape) and (max-height:540px){
  html,body{height:100dvh;overflow:hidden;background:#14121F radial-gradient(circle at 85% 100%,#3A2A18 0%,transparent 55%)}
@@ -799,7 +811,26 @@ button { font-family:inherit; cursor:pointer;}
  #sel-info{width:min(185px,40vw)}
 }
 </style>
-<div id="rotate-hint"><div class="rh-icon">📱</div><div class="rh-title">請將手機轉成橫向</div><div class="rh-desc">《封神演義：封神戰棋》為橫向畫面，<br>轉成橫向後棋盤更大、資訊更清楚。<br>若沒有跟著轉，請先關閉「直向鎖定」。</div><button onclick="document.getElementById('rotate-hint').style.display='none'">仍要直向遊玩</button></div>
+<div id="rotate-hint"><div class="rh-icon">📱</div><div class="rh-title">進入遊戲・請將手機轉成橫向</div><div class="rh-desc">開機選單為直向，關卡戰場為橫向滿版。<br>轉成橫向後棋盤更大、資訊更清楚。<br>若沒有跟著轉，請先關閉「直向鎖定」。</div><button onclick="dismissRotateHint()">仍要直向遊玩</button></div>
+<script>
+/* v55 開機選單直向、進入遊戲橫向 */
+window.dismissRotateHint=function(){document.body.classList.add('rotate-dismissed');};
+(function(){
+ var gs=document.getElementById('game-screen');
+ function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||!!document.fullscreenElement;}
+ function tryLock(o){try{if(standalone()&&screen.orientation&&screen.orientation.lock){var r=screen.orientation.lock(o);if(r&&r.catch)r.catch(function(){});}}catch(e){}}
+ function sync(){
+  var inGame=gs&&!gs.classList.contains('hidden');
+  var was=document.body.classList.contains('in-game');
+  document.body.classList.toggle('in-game',!!inGame);
+  if(inGame&&!was){document.body.classList.remove('rotate-dismissed');tryLock('landscape');}
+  if(!inGame&&was){document.body.classList.remove('rotate-dismissed');tryLock('portrait');}
+ }
+ if(gs&&window.MutationObserver)new MutationObserver(sync).observe(gs,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('resize',sync);window.addEventListener('orientationchange',sync);
+ document.addEventListener('DOMContentLoaded',sync);sync();
+})();
+</script>
 
 
 <script>
