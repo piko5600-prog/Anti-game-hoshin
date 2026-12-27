@@ -743,6 +743,48 @@ button { font-family:inherit; cursor:pointer;}
 <style>@keyframes bgmGatePulse{0%,100%{opacity:1}50%{opacity:.45}}</style>
 <div id="stage-banner" class="hidden"><div class="b-main" id="banner-main"></div><div class="b-sub" id="banner-sub"></div></div>
 <div id="toast" class="hidden"></div>
+<style>
+/* ===== v51 手機橫向版型 ===== */
+#rotate-hint{display:none}
+@media (orientation:portrait) and (max-width:600px){
+ #rotate-hint{display:flex;position:fixed;inset:0;z-index:200;background:rgba(10,8,20,.94);flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+ #rotate-hint .rh-icon{font-size:64px;animation:rhTurn 1.6s ease-in-out infinite}
+ #rotate-hint .rh-title{font-size:22px;font-weight:900;color:#F5D67B}
+ #rotate-hint .rh-desc{font-size:14px;line-height:1.7;color:#CFC9B8}
+ #rotate-hint button{min-height:46px;padding:10px 22px;border-radius:999px;border:1.5px solid #57507A;background:rgba(87,80,122,.35);color:#E7E2F7;font-size:14px;font-weight:800}
+ @keyframes rhTurn{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
+}
+@media (orientation:landscape) and (max-height:540px){
+ html,body{height:100dvh;overflow:hidden;background:#14121F radial-gradient(circle at 85% 100%,#3A2A18 0%,transparent 55%)}
+ #title-screen{min-height:100dvh;padding:6px 10px}
+ .title-card{max-width:720px;padding:10px 18px;display:grid;grid-template-columns:1fr 1fr;column-gap:12px;align-items:center}
+ .title-seal,.game-title,.game-sub,.title-desc,.title-cast,.title-note{grid-column:1/-1}
+ .title-seal{width:34px;height:34px;font-size:18px;margin-bottom:0}
+ .game-title{font-size:24px}
+ .title-desc{display:none}
+ .title-cast{margin-bottom:5px}
+ .title-cast img{width:24px;height:24px}
+ .btn-main,.btn-sub{min-height:38px;margin-bottom:5px;font-size:14px}
+ #game-screen{max-width:none;height:100dvh;display:grid;grid-template-columns:auto minmax(185px,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"map top" "map panel" "map action" "map end";column-gap:6px;row-gap:5px;padding:4px}
+ .topbar{grid-area:top;margin:0;flex-wrap:wrap}
+ #map-wrap{grid-area:map;height:100%;width:calc((100dvh - 8px)*4/3)}
+ #map{width:100%}
+ #unit-panel{grid-area:panel;margin:0;min-height:0;overflow-y:auto;align-items:flex-start}
+ #unit-panel.hidden{display:flex!important}
+ #unit-panel.hidden::after{content:'藍格＝可移動・紅格＝可攻擊\A單指拖曳移動地圖・雙指縮放';white-space:pre-line;font-size:12.5px;line-height:1.7;color:#CFC9B8;padding:4px}
+ #action-menu{grid-area:action;margin:0;display:grid;grid-template-columns:1fr 1fr}
+ #action-menu button{min-height:42px}
+ .btn-endturn{grid-area:end;margin:0;min-height:42px}
+ .overlay{padding:8px}
+ .ov-card{max-width:660px;max-height:96dvh;overflow-y:auto;padding:12px 16px}
+ #codex-grid{display:grid;grid-template-columns:1fr 1fr;max-height:64dvh}
+ .cxd-card{max-height:94dvh}
+ .sf-stage{width:min(740px,122dvh);max-width:96vw}
+ #sel-info{width:min(185px,40vw)}
+}
+</style>
+<div id="rotate-hint"><div class="rh-icon">📱</div><div class="rh-title">請將手機轉成橫向</div><div class="rh-desc">《封神演義：封神戰棋》為橫向畫面，<br>轉成橫向後棋盤更大、資訊更清楚。<br>若沒有跟著轉，請先關閉「直向鎖定」。</div><button onclick="document.getElementById('rotate-hint').style.display='none'">仍要直向遊玩</button></div>
+
 
 <script>
 'use strict';
@@ -2500,6 +2542,7 @@ choukoumei2: '定海珠被落寶金錢收走後，趙公明向三霄娘娘借來
 // ===== 棋盤單指拖曳平移／雙指縮放（拉近拉遠） =====
 const BZ = { s: 1.5, x: 0, y: 0 };
 function defaultBoardScale() {
+  if ((window.innerWidth || 0) > (window.innerHeight || 0)) return 1; // v51 橫向：棋盤填滿高度，不再預設放大裁切
   const h = window.innerHeight || 0;
   if (!h) return 1.95;
   // v44 平面俯視：390x844 約 1.36、360x740 約 1.19，單指拖曳／雙指縮放看遍棋盤。
@@ -2524,6 +2567,8 @@ function applyBoardZoom() {
   if (wrap) wrap.classList.toggle('zoomed', BZ.s > 1.02 || Math.abs(BZ.x) > 2 || Math.abs(BZ.y) > 2);
 }
 window.__resetBoardZoom = function () { BZ.s = defaultBoardScale(); BZ.x = 0; BZ.y = 0; applyBoardZoom(); };
+let __lastLandscape = (window.innerWidth || 0) > (window.innerHeight || 0);
+window.addEventListener('resize', () => { const l = (window.innerWidth || 0) > (window.innerHeight || 0); if (l !== __lastLandscape) { __lastLandscape = l; window.__resetBoardZoom(); } });
 window.__boardZoomState = function () { const lim = clampBoardPan(); return { s: BZ.s, x: BZ.x, y: BZ.y, maxX: lim.maxX, maxY: lim.maxY }; };
 (function initBoardZoom() {
   const wrap = document.getElementById('map-wrap');
