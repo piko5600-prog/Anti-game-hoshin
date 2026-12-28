@@ -164,7 +164,6 @@ button { font-family:inherit; cursor:pointer;}
 #map.aimap { background-size:118% 118%; background-repeat:no-repeat; }
 #map.aimap .tile { background-image:none !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.16); }
 #map.aimap .t-plain { background-color:rgba(255,255,255,0); }
-#map.aimap .t-road { background-color:rgba(190,155,90,.20); }
 #map.aimap .t-forest { background-color:rgba(30,95,52,.30); }
 #map.aimap .t-mount { background-color:rgba(95,82,70,.38); }
 #map.aimap .t-water { background-color:rgba(28,100,185,.38); animation:none; }
@@ -183,7 +182,6 @@ button { font-family:inherit; cursor:pointer;}
 .tile .terr { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:15px;}
 .t-plain { background-color:#7C9A52; background-size:cover; background-position:center; box-shadow:inset 0 1px 0 rgba(255,255,255,.16), inset 0 -2px 0 rgba(0,0,0,.12);}
 
-.t-road { background-color:#B49B6B; background-size:cover; background-position:center; box-shadow:inset 0 1px 0 rgba(255,255,255,.2), inset 0 -2px 0 rgba(0,0,0,.1);}
 
 .t-forest { background-color:#2F5A3E; background-size:cover; background-position:center; box-shadow:inset 0 2px 0 rgba(255,255,255,.32), inset 0 -5px 0 rgba(0,0,0,.45), inset 3px 0 0 rgba(255,255,255,.05), inset -3px 0 0 rgba(0,0,0,.14);}
 
@@ -558,15 +556,14 @@ button { font-family:inherit; cursor:pointer;}
 .t-mount .unit.fig,.t-castle .unit.fig,.t-house .unit.fig,.t-wall .unit.fig,.t-forest .unit.fig { transform:none; }
 .unit.fig { left:-14%; right:-14%; height:168%; }
 #map.aimap .tile { box-shadow:inset 0 0 0 1px rgba(255,255,255,.34), inset 0 0 0 2px rgba(20,16,40,.16); }
-#map.aimap .t-forest,#map.aimap .t-mount,#map.aimap .t-water,#map.aimap .t-bridge,#map.aimap .t-castle,#map.aimap .t-house,#map.aimap .t-wall,#map.aimap .t-road { background-color:rgba(255,255,255,0); }
-#map.aimap .terr { display:flex; }
+#map.aimap .t-forest,#map.aimap .t-mount,#map.aimap .t-water,#map.aimap .t-bridge,#map.aimap .t-castle,#map.aimap .t-house,#map.aimap .t-wall,#map.aimap .terr { display:flex; }
 .tile .terr { z-index:2; pointer-events:none; }
 .tile .terr img.obj { width:116%; max-width:none; height:auto; pointer-events:none; filter:drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
 .tile.building .terr { width:auto; height:auto; margin:0; background:none; border:none; border-radius:0; transform:none; filter:none; }
 .tile.building .terr img.obj { width:126%; transform:translateY(-7%); }
 .t-forest .terr img.obj { width:120%; transform:translateY(-4%); }
 .t-mount .terr img.obj { width:118%; transform:translateY(-3%); }
-.t-water .terr img.obj, .t-road .terr img.obj { width:108%; opacity:.96; }
+.t-water .terr img.obj { width:108%; opacity:.96; }
 .t-bridge .terr img.obj { width:122%; }
 .t-wall { background-color:#5B5348; background-size:cover; background-position:center; }
 .tile.building { outline:2px solid rgba(255,180,90,.75); outline-offset:-2px; }
@@ -720,7 +717,7 @@ button { font-family:inherit; cursor:pointer;}
 <div class="result-title">📖 玩法說明</div>
 <div class="result-body" style="text-align:left;">點我方角色顯示藍色移動範圍，點格子移動；接著選「攻擊」（紅格點敵人）、「宝貝」技能或「待機」。全員行動後自動換敵方回合，也可按「結束回合」。
 
-🛡️地形地物防禦加成（受擊傷害直接減免；點擊單位後移動藍格會顯示該格加成，點任一格也可查看）：<span class="terr-legend"><span>🏯城塞 <b>+30%</b></span><span>🧱城牆 <b>+30%</b></span><span>🏠房屋 <b>+20%</b></span><span>⛰️山岳・石塊 <b>+20%</b></span><span>🌲樹林 <b>+15%</b></span><span>平原・道路・木橋 <b>±0%</b></span><span>🌊河流 <b>-10%</b>（受傷加重）</span></span>🏯城塞・🏠房屋・🧱城牆是建築地物，上方不能行走也不能停留，地面單位必須繞行；只有飛行單位（哪吒・四不像・雷震子）可飛越建築、城牆與河流、停在屋頂或城牆上享受防禦加成。防禦數字不常駐顯示：點任一格可看該格地形與防禦加成，點擊單位後移動藍格上的標示就是停在該格的加成。地圖為平面俯視，建築、樹林、石塊、城牆皆以AI繪製地物呈現；河流與橋樑由底圖自然呈現，不另外疊加方塊（通行與防禦規則照舊，點格可查看）。
+🛡️地形地物防禦加成（受擊傷害直接減免；點擊單位後移動藍格會顯示該格加成，點任一格也可查看）：<span class="terr-legend"><span>🏯城塞 <b>+30%</b></span><span>🧱城牆 <b>+30%</b></span><span>🏠房屋 <b>+20%</b></span><span>⛰️山岳・石塊 <b>+20%</b></span><span>🌲樹林 <b>+15%</b></span><span>平原・木橋 <b>±0%</b></span><span>🌊河流 <b>-10%</b>（受傷加重）</span></span>🏯城塞・🏠房屋・🧱城牆是建築地物，上方不能行走也不能停留，地面單位必須繞行；只有飛行單位（哪吒・四不像・雷震子）可飛越建築、城牆與河流、停在屋頂或城牆上享受防禦加成。防禦數字不常駐顯示：點任一格可看該格地形與防禦加成，點擊單位後移動藍格上的標示就是停在該格的加成。地圖為平面俯視，建築、樹林、石塊、城牆皆以AI繪製地物呈現；河流與橋樑由底圖自然呈現，不另外疊加方塊（通行與防禦規則照舊，點格可查看）。
 
 每位仙人有專屬技能，消耗 MP（霊力），每回合回復 4 點。技能攻擊不會被反擊。
 
@@ -842,7 +839,6 @@ const SPRITES = {}; /* 圖片由 assets.js 背景載入後填入（漸進載入�
 
 const TERRAIN = {
 '.': { name:'平原', emoji:'', cost:{foot:1, fly:1}, def:0},
-'R': { name:'道路', emoji:'', cost:{foot:1, fly:1}, def:0},
 'T': { name:'樹林', emoji:'🌲', cost:{foot:2, fly:1}, def:15},
 'M': { name:'山岳・石塊', emoji:'⛰️', cost:{foot:3, fly:1}, def:20},
 'W': { name:'河流', emoji:'🌊', cost:{foot:99,fly:1}, def:-10},
@@ -852,10 +848,10 @@ const TERRAIN = {
 'X': { name:'城牆（建築）', emoji:'🧱', cost:{foot:99, fly:1}, def:30},
 
 };
-const TCLASS = { '.':'t-plain', 'R':'t-road', 'T':'t-forest', 'M':'t-mount', 'W':'t-water', 'B':'t-bridge', 'C':'t-castle', 'H':'t-house', 'X':'t-wall'};
-const OBJKEY = { 'C':'castle', 'H':'house', 'X':'wall', 'T':'forest', 'M':'mount', 'R':'road' }; /* v44 AI繪製地物；v48 河流/橋樑不疊地物方塊，由底圖自然呈現（地形規則保留） */
+const TCLASS = { '.':'t-plain', 'T':'t-forest', 'M':'t-mount', 'W':'t-water', 'B':'t-bridge', 'C':'t-castle', 'H':'t-house', 'X':'t-wall'};
+const OBJKEY = { 'C':'castle', 'H':'house', 'X':'wall', 'T':'forest', 'M':'mount' }; /* v44 AI繪製地物；v48 河流/橋樑不疊地物方塊，由底圖自然呈現（地形規則保留） */
 const OBJECTS = {}; /* objects.js 背景載入後填入 */
-const OBJ_EMOJI = { castle:'🏯', house:'🏠', wall:'🧱', forest:'🌲', mount:'⛰️', water:'🌊', bridge:'🌉', road:'' };
+const OBJ_EMOJI = { castle:'🏯', house:'🏠', wall:'🧱', forest:'🌲', mount:'⛰️', water:'🌊', bridge:'🌉' };
 const BUILDING = { 'C':true, 'H':true, 'X':true }; /* 建築格：地面不可行走／停留，飛行可飛越停留屋頂 */
 function isBuilding(x, y) { return !!BUILDING[G.map[y][x]]; }
 
@@ -1004,7 +1000,7 @@ skill:{ name:'金蛟剪', type:'aoe', power:1.25, rmin:1, rmax:2, cost:10}}
 const CHAPTERS = [
 { id:'prologue', name:'序章・摘星樓之戰', sub:'漫畫版濃縮四幕', lvStart:0, stages: [
 { name:'第一幕・朝歌郊外', sub:'巡邏兵を退けよ',
-map: ['............', '.TT....TT...', '.TT..RR...M.', '.....RR..MM.', '..T..RR.....', '..T..RR.TT..', '.....RR.TT..', '.MM..RR...X.', '............'],
+map: ['............', '.TT....TT...', '.TT.......M.', '.........MM.', '..T.........', '..T.....TT..', '........TT..', '.MM.......X.', '............'],
 heroes:[ ['taikobo',1,7],['supushan',1,6],['nataku',2,8],['youzen',0,8]],
 foes:[ ['soldier',8,1,1],['soldier',9,3,1],['archer',10,2,2],['brute',9,6,1]],
 intro:[ ['taikobo','此地是朝歌郊外。紂王無道、妲己惑主，我等奉元始天尊之命——封神的時刻到了！'],
@@ -1018,14 +1014,14 @@ intro:[ ['tenka','太公望！黃天化來也——家父黃飛虎反出朝歌�
 ['shinkouhyou','呵呵呵……太公望，封神榜上有名的，該是我申公豹才對。今日就送你們上榜！'],
 ['taikobo','申公豹……！雷震子、黃天化，新夥伴的力量，借給我吧！']]},
 { name:'第三幕・金雞嶺', sub:'太師聞仲',
-map: ['..MM....TT..', '.MMMM..TTT..', '..MM.......X', '....RRR...CC', '.T..RRR.....', '.T..RRR..TT.', '....RRR..TT.', '..MM.....MM.', '..MM..T..MM.'],
+map: ['..MM....TT..', '.MMMM..TTT..', '..MM.......X', '..........CC', '.T..........', '.T.......TT.', '.........TT.', '..MM.....MM.', '..MM..T..MM.'],
 heroes:[ ['taikobo',0,4],['supushan',0,3],['nataku',1,5],['youzen',0,5],['tenka',1,3],['raishinshi',0,2],['dokouson',1,4],['igo',0,6]],
 foes:[ ['soldier',8,0,3],['brute',9,2,3],['caster',10,1,4],['soldier',8,8,3],['brute',9,6,4],['caster',10,7,3],['soldier',9,4,3],['bunchuu',10,4,4]],
 intro:[ ['dokouson','嘿嘿，土行孫在此！鑽地挖土、綑人綁仙，包在我身上！'],
 ['bunchuu','老夫聞仲，奉旨征討叛逆。太公望——老夫的雌雄鞭，可不認什麼封神大業！'],
 ['igo','韋護在此。太師，請恕晚輩无礼——降魔杵下，唯有退避！']]},
 { name:'最終幕・摘星樓決戰', sub:'妲己を討て',
-map: ['.....CX.....', '.TT..CC..TT.', '.TT.....TT..', '....RRRR....', '.M..RRRR..M.', '.M..RRRR..M.', '....RRRR....', '.TT.....TT..', '.....TT.....'],
+map: ['.....CX.....', '.TT..CC..TT.', '.TT.....TT..', '............', '.M........M.', '.M........M.', '............', '.TT.....TT..', '.....TT.....'],
 heroes:[ ['taikobo',5,8],['supushan',4,8],['nataku',6,8],['youzen',3,7],['tenka',7,7],['raishinshi',2,8],['dokouson',8,8],['igo',5,7]],
 foes:[ ['soldier',4,1,4],['brute',7,1,4],['caster',3,2,5],['archer',8,2,4],['soldier',4,0,4],['brute',7,0,5],['choukoumei',2,1,5],['dakki',9,1,6]],
 intro:[ ['dakki','哎呀呀……太公望大人，何必打打殺殺呢？陪妾身喝一杯，不好嗎？'],
@@ -1033,20 +1029,20 @@ intro:[ ['dakki','哎呀呀……太公望大人，何必打打殺殺呢？陪�
 ['youzen','全員，決戰了。趙公明交給我，妲己……由太公望親手了結！']]},]},
 { id:'ch1', name:'第一章・封神計画始動', sub:'漫畫版第一章・哪吒篇', lvStart:0, stages: [
 { name:'第一章之一・太公望下山', sub:'封神計画始動',
-map: ['............', '.TT....TT...', '.TT..RR...M.', '.....RR..MM.', '..T..RR.....', '..T..RR.TT..', '.....RR.TT..', '.MM..RR...X.', '............'],
+map: ['............', '.TT....TT...', '.TT.......M.', '.........MM.', '..T.........', '..T.....TT..', '........TT..', '.MM.......X.', '............'],
 heroes:[ ['taikobo',1,7],['supushan',1,6]],
 foes:[ ['soldier',8,1,1],['soldier',9,3,1],['brute',9,6,1],['archer',10,2,2]],
 intro:[ ['taikobo','元始天尊交給我的任務——「封神計画」。紂王無道、妲己惑主，四不像，我們走！'],
 ['supushan','嗶——！（四不像精神抖擻，封神之路開始了）']]},
 { name:'第一章之二・陳塘關', sub:'哪吒誕生',
-map: ['............', '..TT....WW..', '..TT..C.WW..', '......X.WWW.', '.R....C.WW..', '.R..TT..WW..', '.R..TT......', '....M.......', '............'],
+map: ['............', '..TT....WW..', '..TT..C.WW..', '......X.WWW.', '......C.WW..', '....TT..WW..', '....TT......', '....M.......', '............'],
 heroes:[ ['taikobo',1,7],['supushan',1,6],['nataku',2,8]],
 foes:[ ['lijing',7,2,2],['soldier',7,1,1],['soldier',5,3,1],['archer',5,4,2]],
 intro:[ ['nataku','我叫哪吒！陳塘關李靖之子——爹爹整天只會念我，今天就讓他看看我的本事！'],
 ['lijing','逆子！又在外面惹禍——太公望？崑崙的人來我陳塘關有何貴幹！'],
 ['taikobo','李總兵息怒。哪吒與封神計画有緣，這孩子，我保了。']]},
 { name:'第一章之三・蓮花化身', sub:'太乙真人・哪吒重生',
-map: ['......X.....', '....TT...WW.', '.TT.TT..BWW.', '....R...BWW.', '....R....WW.', '..MMR...BWW.', '..MM....BWW.', '....TTH.....', '..........H.'],
+map: ['......X.....', '....TT...WW.', '.TT.TT..BWW.', '........BWW.', '.........WW.', '..MM....BWW.', '..MM....BWW.', '....TTH.....', '..........H.'],
 heroes:[ ['taikobo',1,7],['supushan',1,6],['taiitsu',0,8],['nataku',2,8]],
 foes:[ ['aobing',8,2,3],['brute',7,3,2],['caster',8,4,2],['wraith',7,1,2]],
 intro:[ ['taiitsu','呵呵呵，哪吒這孩子，老道用蓮花替他重塑了身子——比以前更強啦！'],
@@ -1061,21 +1057,21 @@ intro:[ ['shinkouhyou','呵呵呵……太公望，封神計画的執行者本�
 ['nataku','管他什麼珠，看我的火尖槍！']]}]},
 { id:'ch2', name:'第二章・飛虎反商', sub:'漫畫版第二章・過五關', lvStart:4, stages: [
 { name:'第二章之一・午門逼反', sub:'武成王の反旗',
-map: ['..CX....TT..', '..CC..R.....', '......R..CC.', '.TT...R..XC.', '....RRRR....', '......R.....', '..M...R..T..', '......R.....', '....TT......'],
+map: ['..CX....TT..', '..CC........', '.........CC.', '.TT......XC.', '............', '............', '..M......T..', '............', '....TT......'],
 heroes:[ ['huangfeihu',1,4],['huangming',0,3],['zhouji',0,5]],
 foes:[ ['feizhong',9,1,5],['youhun',9,7,5],['soldier',8,3,5],['soldier',8,5,5],['brute',10,4,6],['archer',10,6,5]],
 intro:[ ['huangfeihu','賈夫人墜樓、姜皇后慘死——紂王！我黃飛虎反了！'],
 ['feizhong','武成王，午門已閉，你插翅難飛！乖乖束手就擒吧！'],
 ['huangming','大哥，我等誓死追隨——殺出朝歌！']]},
 { name:'第二章之二・潼關臨潼', sub:'火龍標を破れ',
-map: ['.....MM.....', '..T..MM..C..', '.....MM..C..', '.RRR.MM.....', '.RRR........', '.RRR.MM.....', '.....MM..X..', '..T..MM..C..', '.....MM.....'],
+map: ['.....MM.....', '..T..MM..C..', '.....MM..C..', '.....MM.....', '............', '.....MM.....', '.....MM..X..', '..T..MM..C..', '.....MM.....'],
 heroes:[ ['huangfeihu',1,4],['huangming',1,3],['zhouji',2,5]],
 foes:[ ['chentong',9,4,7],['soldier',8,3,6],['soldier',8,5,6],['archer',10,2,6],['brute',10,6,6]],
 intro:[ ['chentong','黃飛虎！潼關有我陳桐在此，火龍標下無活口！'],
 ['huangfeihu','陳桐，念在同袍之情，讓開道路！'],
 ['zhouji','大哥小心他的標——咱們散開陣形，別聚在一起！']]},
 { name:'第二章之三・穿雲界牌', sub:'烈火と義将',
-map: ['....TT......', '..C.TT...C..', '..X.TT......', '....TT.RR...', '.TT...RR.CX.', '....TTRR.CC.', '..C.TT......', '..C.TT..M...', '....TT......'],
+map: ['....TT......', '..C.TT...C..', '..X.TT......', '....TT......', '.TT......CX.', '....TT...CC.', '..C.TT......', '..C.TT..M...', '....TT......'],
 heroes:[ ['huangfeihu',1,4],['huangming',0,3],['zhouji',0,5]],
 foes:[ ['chenwu',5,1,9],['xugai',10,3,9],['soldier',7,3,7],['soldier',7,5,7],['archer',9,2,7],['brute',9,6,7]],
 intro:[ ['chenwu','嘿嘿，穿雲關的林子裡，我早備下了烈火……'],
@@ -1083,7 +1079,7 @@ intro:[ ['chenwu','嘿嘿，穿雲關的林子裡，我早備下了烈火……'
 ['xugai','界牌關徐蓋在此！武成王，可敢與我堂堂正正一戰！'],
 ['huangfeihu','好！徐將軍是條漢子，飛虎奉陪！']]},
 { name:'第二章之四・青龍關', sub:'呼名落馬を封じよ',
-map: ['.....TT...C.', '..M..TT..CX.', '.....TT.....', '.RRR....TT..', '.RRR.RR.....', '.RRR....XC..', '.....TT..XC.', '..M..TT.....', '.....TT...C.'],
+map: ['.....TT...C.', '..M..TT..CX.', '.....TT.....', '........TT..', '............', '........XC..', '.....TT..XC.', '..M..TT.....', '.....TT...C.'],
 heroes:[ ['taikobo',0,7],['supushan',0,6],['huangfeihu',1,4],['huangming',0,3],['zhouji',1,5],['xugai',1,2],['tenka',2,6],['lijing',0,1]],
 foes:[ ['zhangguifang',10,4,11],['fenglin',8,2,10],['yuhua',8,6,10],['soldier',9,3,9],['soldier',9,4,9],['archer',11,2,9],['brute',11,6,9],['caster',11,4,9]],
 intro:[ ['tenka','父親！天化來遲了——張桂芳，莫邪宝劍伺候！'],
@@ -1101,14 +1097,14 @@ intro:[ ['taikobo','文王親臨渭水……老夫姜尚，等候多時了。'],
 ['chaotian','哼，什麼金臺拜將——晁田晁雷在此，姜尚納命來！'],
 ['nangongshi','保護丞相！西岐將士，迎敵！']]},
 { name:'第三章之二・雷震子誕生', sub:'風雷雙翼の初陣',
-map: ['..M...TT....', '.MMM..TT..X.', '..M...TT..C.', '.....TT.....', '.TT..RR..TT.', '.....RR.....', '..M..TT..M..', '.MMM.TT.MMM.', '..M...TT....'],
+map: ['..M...TT....', '.MMM..TT..X.', '..M...TT..C.', '.....TT.....', '.TT......TT.', '............', '..M..TT..M..', '.MMM.TT.MMM.', '..M...TT....'],
 heroes:[ ['yunzhongzi',1,2],['raishinshi',2,4],['taikobo',1,6],['supushan',0,7]],
 foes:[ ['brute',9,2,8],['brute',9,6,8],['soldier',8,4,8],['soldier',10,4,8],['archer',10,0,8],['caster',11,7,8]],
 intro:[ ['yunzhongzi','雷震子服下仙杏，背生風雷雙翼——今日便是你的初陣。'],
 ['raishinshi','師父，我能飛了！山下的追兵就交給我吧！'],
 ['taikobo','小心，殷商追兵已至山下——雷震子，展翅！']]},
 { name:'第三章之三・魔家四將（上）', sub:'青雲劍と混元傘',
-map: ['.CC....TT...', '.XC..R......', '.....R..M...', '..TT.R......', '.....RRRR...', '..TT.R......', '.....R..TT..', '.XC..R......', '.CX....TT...'],
+map: ['.CC....TT...', '.XC.........', '........M...', '..TT........', '............', '..TT........', '........TT..', '.XC.........', '.CX....TT...'],
 heroes:[ ['taikobo',1,4],['supushan',0,3],['nataku',2,2],['youzen',2,6],['lijing',0,1],['jinzha',2,3],['muzha',2,5]],
 foes:[ ['moliqing',10,3,11],['molihong',10,5,11],['soldier',9,4,10],['brute',11,4,10],['archer',11,1,10]],
 intro:[ ['moliqing','吾乃魔禮青！青雲劍一出，黑風卷地——西岐小兒受死！'],
@@ -1116,7 +1112,7 @@ intro:[ ['moliqing','吾乃魔禮青！青雲劍一出，黑風卷地——西�
 ['jinzha','父親！孩兒奉師命下山助周——遁龍樁！'],
 ['muzha','大哥說得對，今日父子三人並肩作戰！']]},
 { name:'第三章之四・魔家四將（下）', sub:'花狐貂を破れ',
-map: ['....TT......', '.M..TT...C..', '....TT...C..', '.RRR....TT..', '.RRR.RR.....', '.RRR....XC..', '....TT..CX..', '.M..TT......', '....TT......'],
+map: ['....TT......', '.M..TT...C..', '....TT...C..', '........TT..', '............', '........XC..', '....TT..CX..', '.M..TT......', '....TT......'],
 heroes:[ ['taikobo',1,7],['supushan',0,6],['nataku',2,2],['youzen',2,5],['lijing',1,1],['jinzha',2,3],['muzha',2,6],['nangongshi',1,4]],
 foes:[ ['molihai',10,3,12],['molishou',10,5,12],['soldier',8,2,11],['soldier',10,6,11],['brute',11,4,11],['archer',11,1,11]],
 intro:[ ['molihai','大哥二哥竟然敗了？看我碧玉琵琶——四弦齊動，風火無邊！'],
@@ -1126,7 +1122,7 @@ intro:[ ['molihai','大哥二哥竟然敗了？看我碧玉琵琶——四弦齊
 ]},
 { id:'ch4', name:'第四章・聞仲征西', sub:'漫畫版第四章・十絶陣', lvStart:8, stages: [
 { name:'第四章之一・太師壓境', sub:'聞仲親征',
-map: ['....TT..X...', '.T..TT...M..', '.....R......', '..TT.RR.....', 'RRRRRRRRRRR.', '..TT.RR.....', '.....R...T..', '.M...R....H.', '...HTT......'],
+map: ['....TT..X...', '.T..TT...M..', '............', '..TT........', '............', '..TT........', '.........T..', '.M........H.', '...HTT......'],
 heroes:[ ['taikobo',1,4],['supushan',0,4],['nangongshi',1,2],['longxuhu',2,6],['wuji',1,6]],
 foes:[ ['bunchuu',10,4,10],['jili',9,2,9],['yuqing',9,6,9],['soldier',11,3,8],['soldier',11,5,8],['archer',11,1,8]],
 intro:[ ['bunchuu','老夫聞仲！姜尚小兒，西岐反賊——今日便教你知道厲害！'],
@@ -1150,7 +1146,7 @@ intro:[ ['guangchengzi','十絶陣凶煞沖天——廣成子、赤精子奉師�
 ['jinguang','金光陣起！鏡光所至，血肉成灰！'],
 ['taikobo','有兩位師兄相助，今日連破六陣！']]},
 { name:'第四章之四・聞仲退兵', sub:'岐山對峙',
-map: ['..M..X.M..H.', '.MMM..MMM...', '..M..R..M...', '.....R......', '.TT.RRR.TT..', '.....R......', '..M..R..M...', '.MMM..MMM...', '..M...HM....'],
+map: ['..M..X.M..H.', '.MMM..MMM...', '..M.....M...', '............', '.TT.....TT..', '............', '..M.....M...', '.MMM..MMM...', '..M...HM....'],
 heroes:[ ['taikobo',1,4],['supushan',0,3],['huangfeihu',2,4],['nataku',2,2],['youzen',2,6],['longxuhu',1,1],['nangongshi',1,7],['lijing',0,5]],
 foes:[ ['bunchuu',10,4,14],['jili',9,2,12],['yuqing',9,6,12],['soldier',11,3,11],['soldier',11,5,11],['brute',10,1,11],['archer',11,7,11]],
 intro:[ ['bunchuu','十絶陣已破……老夫小覷了崑崙。傳令，暫退岐山整軍！'],
@@ -1159,7 +1155,7 @@ intro:[ ['bunchuu','十絶陣已破……老夫小覷了崑崙。傳令，暫退
 ]},
 { id:'ch5', name:'第五章・趙公明', sub:'漫畫版第五章・定海珠', lvStart:10, stages: [
 { name:'第五章之一・定海珠', sub:'趙公明下山',
-map: ['....TT......', '.T..TT...M..', '.....R......', '..TT.RR...X.', 'RRRRRRRRRR.C', '..TT.RR...C.', '.....R...T..', '.M...R......', '....TT......'],
+map: ['....TT......', '.T..TT...M..', '............', '..TT......X.', '...........C', '..TT......C.', '.........T..', '.M..........', '....TT......'],
 heroes:[ ['taikobo',1,4],['supushan',0,3],['youzen',2,5],['nataku',2,2],['tenka',0,7],['raishinshi',0,1],['igo',1,5]],
 foes:[ ['choukoumei',10,4,16],['chenkugong',9,2,14],['yaoshaosi',9,6,14],['soldier',11,2,12],['soldier',11,6,12],['archer',11,0,12],['caster',10,7,12],['brute',11,3,12]],
 intro:[ ['choukoumei','吾乃峨嵋山趙公明！聞太師有難，趙某下山——崑崙的小輩，誰敢擋我定海珠！'],
@@ -1167,7 +1163,7 @@ intro:[ ['choukoumei','吾乃峨嵋山趙公明！聞太師有難，趙某下山
 ['youzen','哼，宝貝再利，也要打得中才行。全軍，散開迎敵！'],
 ['chenkugong','師父，讓弟子先會會他們！']]},
 { name:'第五章之二・落寶金錢', sub:'金蛟剪',
-map: ['X.MM..H.MM..', '.MMMM..MMM..', '..MM.TT.MM..', '....TT......', '.T..RR..T...', '....RR......', '..T.RR..MM..', '....RR.MMM..', '....TT..M.H.'],
+map: ['X.MM..H.MM..', '.MMMM..MMM..', '..MM.TT.MM..', '....TT......', '.T......T...', '............', '..T.....MM..', '.......MMM..', '....TT..M.H.'],
 heroes:[ ['taikobo',1,4],['supushan',0,4],['youzen',2,3],['nataku',2,5],['huangfeihu',1,2],['jinzha',1,6],['muzha',0,5]],
 foes:[ ['choukoumei2',10,4,18],['brute',8,3,14],['brute',7,3,14],['caster',11,2,14],['caster',11,6,14],['archer',11,4,14],['soldier',11,1,13],['soldier',11,7,13]],
 intro:[ ['taikobo','方才武夷山兩位散仙——蕭升、曹寶以「落寶金錢」收去了定海珠。可惜蕭升道友遭了毒手……此仇，今日一併討回！'],
@@ -1264,7 +1260,7 @@ x, y, acted:false, rooted:false, boss:!!b.boss,
 img: b.boss? (PORTRAITS[id] || ''): '', token: b.token || '👹'};
 }
 function unitAt(x, y) { return G.units.find(u => u.hp > 0 && u.x === x && u.y === y) || null;}
-function terrainAt(x, y) { return TERRAIN[G.map[y][x]];}
+function terrainAt(x, y) { return TERRAIN[G.map[y][x]] || TERRAIN['.'];} /* v58 未知/舊地形碼退回平原，舊存檔相容 */
 function moveCost(u, x, y) {
 const t = terrainAt(x, y);
 if (isBuilding(x, y)) return u.mtype === 'fly'? 1: 99; /* 房子上方不能行走，飛行除外（遁地亦不可） */
@@ -1311,7 +1307,7 @@ function startStage(ch, idx, showIntro) {
 if (window.__resetBoardZoom) window.__resetBoardZoom();
 const st = stagesOf(ch)[idx];
 uidSeq = 1;
-G = { chapter: ch, stageIdx: idx, stage: st, map: st.map.map(r => r.split('')), turn: 1, phase: 'player',
+G = { chapter: ch, stageIdx: idx, stage: st, map: st.map.map(r => r.replace(/R/g,'.').split('')) /* v58 道路格取消：舊關卡/存檔的R一律平原 */, turn: 1, phase: 'player',
 units: [], selected: null, mode: 'idle', reach: {}, targets: [], over: false, busy: false, burn: {}, stats: { dmg: 0, kills: 0 }};
 joinFloor = (CHAPTERS[ch].lvStart || 0) + idx * 2 + 1;
   st.heroes.forEach(h => G.units.push(makeHero(h[0], h[1], h[2])));
@@ -1422,8 +1418,8 @@ m.innerHTML = '';
 for (let y = 0; y < 9; y++) for (let x = 0; x < 12; x++) {
 const d = document.createElement('div');
 d.className = 'tile ' + TCLASS[G.map[y][x]];
-if (G.map[y][x] === 'T' || G.map[y][x] === 'W' || G.map[y][x] === 'M' || G.map[y][x] === '.' || G.map[y][x] === 'R') d.classList.add('v' + ((x + y) % 2));
-const ELEV = { '.':0, 'R':0, 'T':1, 'M':2, 'W':-1, 'B':0, 'C':2, 'H':2, 'X':2 };
+if (G.map[y][x] === 'T' || G.map[y][x] === 'W' || G.map[y][x] === 'M' || G.map[y][x] === '.') d.classList.add('v' + ((x + y) % 2));
+const ELEV = { '.':0, 'T':1, 'M':2, 'W':-1, 'B':0, 'C':2, 'H':2, 'X':2 };
 const eHere = ELEV[G.map[y][x]];
 if (y > 0) { const dE = ELEV[G.map[y - 1][x]] - eHere; if (dE >= 2) d.classList.add('cast2'); else if (dE === 1) d.classList.add('cast1'); }
 if (x > 0 && ELEV[G.map[y][x - 1]] - eHere >= 1) d.classList.add('castl');
