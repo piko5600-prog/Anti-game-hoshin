@@ -672,7 +672,7 @@ button { font-family:inherit; cursor:pointer;}
 <div class="dp-head"><div class="dp-title">⚔️ 出征將領選擇</div><div class="dp-sub" id="deploy-sub"></div></div>
 <div class="dp-body">
 <div class="dp-col"><h3>本關出戰名單（點可更換欄位）</h3><div class="dp-list" id="deploy-slots"></div></div>
-<div class="dp-col"><h3>已登場將領（點選上陣・直接繼承原出征角色等級）</h3><div class="dp-list" id="deploy-pool"></div></div>
+<div class="dp-col"><h3>已登場將領（點選上陣・本關繼承原出征角色等級）</h3><div class="dp-list" id="deploy-pool"></div></div>
 </div>
 <div class="dp-foot"><button class="dp-subbtn" onclick="cancelDeploy()">返回標題</button><button class="dp-subbtn" onclick="resetDeploy()">預設陣容</button><button id="deploy-confirm" onclick="confirmDeploy()">確認出戰 ➡</button></div>
 </div>
@@ -760,7 +760,7 @@ button { font-family:inherit; cursor:pointer;}
 
 每位仙人有專屬技能，消耗 MP（霊力），每回合回復 4 點。技能攻擊不會被反擊。
 
-每關開始前可選擇出征將領：🔒必須角色（主帥、劇情台詞與本關初登場者）不可更換，其餘欄位可換上已登場將領，換上者直接繼承原出征角色等級並保存，後續上陣沿用。\n\n全滅敵軍獲勝；太公望戰死或全員倒下則敗北。打倒敵人獲得經驗，升級提升能力，進度自動保存。</div>
+每關開始前可選擇出征將領：🔒必須角色（主帥、劇情台詞與本關初登場者）不可更換，其餘欄位可換上已登場將領，換上者本關直接繼承原出征角色等級（經驗取高），永久等級只保留自身成長、後續上陣再繼承該欄位等級。\n\n全滅敵軍獲勝；太公望戰死或全員倒下則敗北。打倒敵人獲得經驗，升級提升能力，進度自動保存。</div>
 <button class="dlg-next" onclick="document.getElementById('help-overlay').classList.add('hidden')">知道了</button>
 </div>
 </div>
@@ -835,6 +835,9 @@ button { font-family:inherit; cursor:pointer;}
 }
 /* v60: toast不擋點按；名鑑通用敵兵公仔頭像裁切；橫向小按鈕加大 */
 #toast{pointer-events:none}
+/* v68: toast不遮選人確認鈕；邊欄公仔不裁切 */
+#toast.toast-top{bottom:auto;top:54px}
+.unit.fig img.sprite{max-width:100%}
 .cx-face-sprite,.cxd-face-sprite{object-fit:cover;object-position:50% 14%;background:radial-gradient(120% 100% at 50% 0%,#3A2F5E 0%,#17132A 72%)}
 #hud-btns button{min-height:34px}
 @media (orientation:landscape) and (max-height:540px){
@@ -1545,6 +1548,7 @@ else b.textContent='📜 繼續作戰'; }
 
 function toast(msg, ms) {
 const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
+const dp = $('deploy-overlay'); t.classList.toggle('toast-top', !!(dp && !dp.classList.contains('hidden'))); /* v68 選人畫面提示移至上方，不遮確認出戰鈕 */
 clearTimeout(t._h); t._h = setTimeout(() => t.classList.add('hidden'), ms || 2200);
 }
 
@@ -1565,6 +1569,8 @@ const lv = lvOverride? Math.max(1, Math.min(99, Math.floor(lvOverride))): effect
 const exp = expOverride !== undefined? Math.max(0, Math.min(99, Math.floor(expOverride) || 0)): Math.max(0, Math.floor(+meta.exp) || 0);
 const st = heroStats(id, lv), b = HEROES[id];
 return { uid: uidSeq++, side:'hero', cid:id, name:b.name, cls:b.cls, lv, exp,
+ownLv: (saveData && saveData.units && saveData.units[id])? Math.max(1, Math.min(99, Math.floor(+saveData.units[id].lv) || 1)): lv,
+ownExp: (saveData && saveData.units && saveData.units[id])? Math.max(0, Math.min(99, Math.floor(+saveData.units[id].exp) || 0)): exp,
 hp:st.maxhp, maxhp:st.maxhp, mp:st.maxmp, maxmp:st.maxmp, atk:st.atk, def:st.def,
 mov:b.mov, rmin:b.rmin, rmax:b.rmax, mtype:b.mtype, earth:!!b.earth, skill:b.skill,
 x, y, acted:false, rooted:false, img:PORTRAITS[id] || '', token:''};
@@ -1688,7 +1694,7 @@ function unlockedHeroPool(ch, idx) {
 const seen = [], foeIds = new Set(stagesOf(ch)[idx].foes.map(f => f[0]));
 for (let ci = 0; ci <= ch; ci++) { const last = ci === ch? idx: CHAPTERS[ci].stages.length - 1;
 for (let si = 0; si <= last; si++) CHAPTERS[ci].stages[si].heroes.forEach(h => { if (!seen.includes(h[0])) seen.push(h[0]); }); }
-if (saveData && isPlainObj(saveData.units)) Object.keys(saveData.units).forEach(id => { if (HEROES[id] && !seen.includes(id)) seen.push(id); }); /* 舊存檔已解鎖 */
+/* v68 選人池限該關已登場：重溫/舊存檔的未來角色不出現、不劇透 */
 return seen.filter(id => HEROES[id] && !foeIds.has(id)); /* 本關敵方角色不可上陣 */
 }
 function openDeploy(ch, idx, showIntro) {
@@ -1697,7 +1703,8 @@ const slots = st.heroes.map(h => { const u = G.units.find(v => v.side === 'hero'
 return { orig: h[0], chosen: h[0], x: h[1], y: h[2], required: req.has(h[0]), lv: u? u.lv: effectiveHeroLv(h[0]), exp: u? u.exp: 0 }; });
 __deploy = { ch, idx, showIntro, slots, pool: unlockedHeroPool(ch, idx),
 sel: slots.findIndex(x => !x.required) };
-$('deploy-sub').textContent = CHAPTERS[ch].name + '・' + st.name + '｜🔒必須角色不可更換，其餘點欄位後再點將領上陣，換上者直接繼承原出征角色等級（不低於自身等級）並保存。';
+if (slots.every(x => x.required)) { confirmDeploy(); return; } /* v68 全員必須幕跳過選人直接對話 */
+$('deploy-sub').textContent = CHAPTERS[ch].name + '・' + st.name + '｜🔒必須角色不可更換，其餘點欄位後再點將領上陣，換上者本關繼承原出征角色等級（不低於自身、經驗取高），永久等級只保留自身成長。';
 renderDeploy();
 $('deploy-overlay').classList.remove('hidden');
 }
@@ -1751,13 +1758,18 @@ const d = __deploy; __deploy = null;
 const foes = G.units.filter(u => u.side === 'enemy');
 const heroes = d.slots.map(slot => {
 const lv = deployInheritLv(slot, slot.chosen);
-const exp = lv > slot.lv? ((saveData && saveData.units && saveData.units[slot.chosen] || {}).exp || 0): slot.exp; /* 繼承原出征角色等級與經驗 */
-return makeHero(slot.chosen, slot.x, slot.y, lv, exp);
+const rec = (saveData && saveData.units && saveData.units[slot.chosen]) || null;
+const ownLv = rec? Math.max(1, Math.min(99, Math.floor(+rec.lv) || 1)): effectiveHeroLv(slot.chosen);
+const ownExp = rec? Math.max(0, Math.min(99, Math.floor(+rec.exp) || 0)): 0;
+const exp = Math.max(slot.exp || 0, ownExp); /* v68 經驗取高不遺失 */
+const u = makeHero(slot.chosen, slot.x, slot.y, lv, exp);
+u.ownLv = ownLv; u.ownExp = ownExp; /* v68 繼承僅本關上陣等級，永久只保留自身成長 */
+return u;
 });
 G.units = heroes.concat(foes); G.selected = null; G.mode = 'idle'; G.targets = [];
 if (!saveData) saveData = { chapter: d.ch, stage: d.idx, units:{}, cleared:[], branch:{} };
 if (!isPlainObj(saveData.units)) saveData.units = {};
-heroes.forEach(u => { const old = saveData.units[u.cid]; saveData.units[u.cid] = { lv: Math.max(u.lv, old? old.lv || 1: 1), exp: u.exp }; }); /* 繼承等級保存，後續上陣直接沿用 */
+heroes.forEach(u => { saveData.units[u.cid] = { lv: u.ownLv, exp: u.ownExp }; }); /* v68 永久等級只存自身，防洗全隊同級；後續上陣再繼承欄位等級 */
 persistSave();
 $('deploy-overlay').classList.add('hidden');
 buildMap(); renderAll(); updateStatsBoard(); refreshHudBtns(); showPanel(null);
@@ -1931,7 +1943,7 @@ if (u.hp <= 0) return;
 const el = document.createElement('div');
 el.className = 'unit ' + u.side + (u.boss? ' boss': '') + (u.acted? ' acted': '') + (G.selected === u? ' selected': '');
 el.dataset.uid = u.uid;
-if (u.x === 0) { el.style.left = '0'; el.style.right = '-28%'; } else if (u.x === 11) { el.style.right = '0'; el.style.left = '-28%'; } /* v66 邊欄公仔不裁切 */
+if (u.x === 0) { el.style.left = '4%'; el.style.right = '-32%'; } else if (u.x === 11) { el.style.right = '4%'; el.style.left = '-32%'; } /* v68 邊欄公仔向內收不裁切 */
 el.addEventListener('click', e => { e.stopPropagation(); routeBoardClick(u.x, u.y, e); });
 const spr = SPRITES[u.cid];
     if (spr) { el.classList.add('fig'); const bs = document.createElement('div'); bs.className = 'base'; el.appendChild(bs); const im = document.createElement('img'); im.className = 'sprite'; im.src = spr; im.alt = u.name; el.appendChild(im);}
@@ -2802,9 +2814,12 @@ const g = HEROES[u.cid].growth;
 u.maxhp += g.hp; u.hp += g.hp; u.maxmp += g.mp; u.mp += g.mp; u.atk += g.atk; u.def += g.def;
 leveled = u.lv;
 }
+/* v68 自身成長軌：經驗同額累積，永久等級不吃繼承等級 */
+if (u.ownLv === undefined) { u.ownLv = u.lv; u.ownExp = u.exp; }
+else { u.ownExp += amount; while (u.ownExp >= need && u.ownLv < 99) { u.ownExp -= need; u.ownLv++; } if (u.ownLv >= 99) u.ownExp = Math.min(u.ownExp, 99); }
 if (!saveData) saveData = { chapter: (typeof G !== 'undefined' && G && G.chapter) || 0, stage: (typeof G !== 'undefined' && G && G.stageIdx) || 0, units:{}, cleared:[] };
 if (!saveData.units) saveData.units = {};
-saveData.units[u.cid] = { lv: u.lv, exp: u.exp};
+saveData.units[u.cid] = { lv: u.ownLv, exp: u.ownExp};
 persistSave();
 return leveled;
 }
@@ -3268,7 +3283,7 @@ return out; } catch (e) { return {}; } }
 function persistSlots(o) { try { localStorage.setItem(SLOTS_KEY, JSON.stringify(o)); return true; } catch (e) { toast('⚠️ 存檔欄位寫入失敗（儲存空間不足）'); return false; } }
 function currentProgress() {
 if (typeof G !== 'undefined' && G && G.units && G.units.some(u => u.side === 'hero')) {
-const units = sanitizeUnits(saveData && saveData.units); G.units.filter(u => u.side === 'hero').forEach(u => { units[u.cid] = { lv: u.lv, exp: u.exp || 0 }; });
+const units = sanitizeUnits(saveData && saveData.units); G.units.filter(u => u.side === 'hero').forEach(u => { units[u.cid] = { lv: u.ownLv !== undefined? u.ownLv: u.lv, exp: u.ownExp !== undefined? u.ownExp: (u.exp || 0) }; }); /* v68 欄位存檔不洗繼承等級 */
 const rp = G.replay && saveData; /* v66 重溫中存檔保存主進度而非重溫位置 */
 return { chapter: rp? saveData.chapter: G.chapter, stage: rp? saveData.stage: G.stageIdx, units, cleared: sanitizeCleared(saveData && saveData.cleared), branch: sanitizeBranch(saveData && saveData.branch), finished: !!(saveData && saveData.finished) };
 }
