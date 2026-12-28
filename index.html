@@ -81,7 +81,7 @@ button { font-family:inherit; cursor:pointer;}
 .cx-bio { font-size:11.5px; color:#9D94C4; line-height:1.6; margin-top:5px; }
 .cx-sprite { width:44px; height:58px; object-fit:contain; flex-shrink:0; align-self:center; filter:drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
 #map-wrap.sfx-shake-lg { animation:sfxShakeLg .45s ease; }
-@keyframes sfxIn { 0% { opacity:0; transform:scale(.4) translateY(16px);} 25% { opacity:1; transform:scale(1.12) translateY(0);} 45% { transform:scale(1) translateX(0);} 62% { transform:scale(1.07) translateX(var(--sfx-lunge, 10px));} 100% { opacity:1; transform:scale(1) translateX(0);} }
+@keyframes sfxIn { 0% { opacity:0; transform:scaleX(calc(var(--sfx-face, 1) * -0.4)) scaleY(.4) translateY(16px);} 25% { opacity:1; transform:scaleX(calc(var(--sfx-face, 1) * 1.12)) scaleY(1.12) translateY(0);} 45% { transform:scaleX(var(--sfx-face, 1)) translateX(0);} 62% { transform:scaleX(calc(var(--sfx-face, 1) * 1.07)) scaleY(1.07) translateX(var(--sfx-lunge, 10px));} 100% { opacity:1; transform:scaleX(var(--sfx-face, 1)) translateX(0);} }
 @keyframes sfxGlow { 0% { opacity:0; transform:scale(.5);} 30% { opacity:.6;} 100% { opacity:0; transform:scale(1.3);} }
 @keyframes sfxPart { 0% { opacity:0; transform:translate(0,0) scale(.5);} 25% { opacity:1;} 100% { opacity:0; transform:translate(var(--dx), var(--dy)) scale(1.3);} }
 @keyframes sfxShake { 0%,100% { transform:translate(0,0);} 25% { transform:translate(3px,-2px);} 55% { transform:translate(-3px,2px);} 80% { transform:translate(2px,1px);} }
@@ -321,7 +321,7 @@ button { font-family:inherit; cursor:pointer;}
   .sig-fall { opacity:0; animation:sigFall .7s ease-in forwards; }
   .sig-fall.d1 { animation-delay:.15s; } .sig-fall.d2 { animation-delay:.3s; }
   @keyframes sigFall { 0% { opacity:0; transform:translateY(-26px);} 25% { opacity:1;} 100% { opacity:0; transform:translateY(30px);} }
-  @keyframes sfxIn { 0% { opacity:0; transform:scale(.4) translateY(16px);} 25% { opacity:1; transform:scale(1.12) translateY(0);} 45% { transform:scale(1) translateX(0);} 62% { transform:scale(1.07) translateX(var(--sfx-lunge, 10px));} 100% { opacity:1; transform:scale(1) translateX(0);} }
+  @keyframes sfxIn { 0% { opacity:0; transform:scaleX(calc(var(--sfx-face, 1) * -0.4)) scaleY(.4) translateY(16px);} 25% { opacity:1; transform:scaleX(calc(var(--sfx-face, 1) * 1.12)) scaleY(1.12) translateY(0);} 45% { transform:scaleX(var(--sfx-face, 1)) translateX(0);} 62% { transform:scaleX(calc(var(--sfx-face, 1) * 1.07)) scaleY(1.07) translateX(var(--sfx-lunge, 10px));} 100% { opacity:1; transform:scaleX(var(--sfx-face, 1)) translateX(0);} }
   @keyframes sfxGlow { 0% { opacity:0; transform:scale(.5);} 30% { opacity:.6;} 100% { opacity:0; transform:scale(1.3);} }
   @keyframes sfxName { 0% { opacity:0; transform:translate(-50%,10px) scale(.7);} 18% { opacity:1; transform:translate(-50%,0) scale(1.1);} 30% { transform:translate(-50%,0) scale(1);} 88% { opacity:1;} 100% { opacity:0;} }
   @keyframes sfxPart { 0% { opacity:0; transform:translate(0,0) scale(.5);} 25% { opacity:1;} 100% { opacity:0; transform:translate(var(--dx), var(--dy)) scale(1.3);} }
@@ -636,12 +636,12 @@ button { font-family:inherit; cursor:pointer;}
 .sf-plat{position:absolute;bottom:4%;width:34%;height:15%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(90,74,52,.95),rgba(60,48,34,.85) 62%,rgba(0,0,0,0) 74%)}
 .sf-plat.def{left:3%}.sf-plat.att{right:3%}
 .sf-plat img{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);width:72%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
-/* v70 兩方角色面向對方：左方朝右、右方鏡像朝左，身體以 rotateY 呈 3/4 朝向 */
+/* v71 攻擊時轉朝向對方：左方原本朝左→轉朝右、右方原本朝右→轉朝左，rotateY 明顯側身 */
 .sf-fighter{position:absolute;bottom:9%;height:76%;width:34%;z-index:3;transform-origin:50% 94%}
 .sf-fighter.def{left:5%}.sf-fighter.att{right:5%}
 .sf-doll-img{height:100%;max-width:100%;object-fit:contain;display:block;margin:0 auto;filter:drop-shadow(0 5px 5px rgba(0,0,0,.55));transform-origin:50% 94%}
-.sf-fighter.def .sf-doll-img{transform:perspective(650px) rotateY(26deg)}
-.sf-fighter.att .sf-doll-img{transform:scaleX(-1) perspective(650px) rotateY(26deg)}
+.sf-fighter.def .sf-doll-img{transform:perspective(520px) rotateY(44deg)}
+.sf-fighter.att .sf-doll-img{transform:scaleX(-1) perspective(520px) rotateY(44deg)}
 .sf-token{position:absolute;bottom:14%;font-size:72px;z-index:3}.sf-token.def{left:12%}.sf-token.att{right:12%}
 .sf-portrait{position:absolute;left:6px;top:6px;width:23%;aspect-ratio:1/1.08;z-index:5;border:3px solid #D9A441;outline:1px solid #5B3A12;background:#E8D9A8;overflow:hidden}
 .sf-portrait img{width:100%;height:100%;object-fit:cover}
@@ -670,6 +670,9 @@ button { font-family:inherit; cursor:pointer;}
 .map-weapon{position:absolute;left:-58%;top:16%;width:150%;z-index:9;pointer-events:none;transform-origin:50% 50%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 .map-weapon svg{width:100%;height:auto;display:block;overflow:visible}
 .unit.hurt img.sprite{filter:brightness(2.2) sepia(.7) hue-rotate(-35deg) saturate(2.4)!important}
+/* v71 地圖公仔朝向：face-left 鏡像朝左、face-right 朝右，攻擊/受擊後保持面向對方 */
+.unit.face-left img.sprite{transform:scaleX(-1)}
+.unit.face-right img.sprite{transform:scaleX(1)}
 @media(max-width:380px){.sf-info{width:178px}.sf-info .si-head{font-size:13px}#bo-log{font-size:11px}}
 </style>
 
@@ -1957,6 +1960,8 @@ if (u.hp <= 0) return;
 const el = document.createElement('div');
 el.className = 'unit ' + u.side + (u.boss? ' boss': '') + (u.acted? ' acted': '') + (G.selected === u? ' selected': '');
 el.dataset.uid = u.uid;
+if (!u.facing) u.facing = u.side === 'hero' ? 'right' : 'left'; /* v71 預設面向敵方，攻擊時再依對手位置轉向 */
+el.classList.add('face-' + u.facing); el.dataset.facing = u.facing;
 if (u.x === 0) { el.style.left = '4%'; el.style.right = '-32%'; } else if (u.x === 11) { el.style.right = '4%'; el.style.left = '-32%'; } /* v68 邊欄公仔向內收不裁切 */
 el.addEventListener('click', e => { e.stopPropagation(); routeBoardClick(u.x, u.y, e); });
 const spr = SPRITES[u.cid];
@@ -2319,11 +2324,20 @@ const anim = (el, frames, dur) => el && el.animate? el.animate(frames, { duratio
 /* v70 角色本體連貫動作：根部跨步(root)＋身體姿勢(body)＋武器握持(weapon)三層同步，
    武器只繞握把旋轉、隨身體移動，絕不脫離角色飛出。att 在右面向左、def 在左面向右。
    body 姿勢以「面向右」為本地座標撰寫，att 以 scaleX(-1) 鏡像後即面向左，兩方共用同一套動作。 */
-const FACE_ATT = 'scaleX(-1) perspective(650px) rotateY(26deg) ';
-const FACE_DEF = 'perspective(650px) rotateY(26deg) ';
+const FACE_ATT = 'scaleX(-1) perspective(520px) rotateY(44deg) ';
+const FACE_DEF = 'perspective(520px) rotateY(44deg) ';
+/* v71 轉身面向對方：att 在右原本朝右→轉朝左；def 在左原本朝左→轉朝右，全程保持 */
+const TURN_ATT_FROM = 'scaleX(-1) perspective(520px) rotateY(-44deg)';
+const TURN_DEF_FROM = 'perspective(520px) rotateY(-44deg)';
 const body = (frames, dur) => anim(attImg, frames.map(f => Object.assign({}, f, { transform: FACE_ATT + (f.transform || '') })), dur);
 const root = (frames, dur) => anim(attEl, frames, dur);
 try {
+log.phases.push('turn');
+await Promise.all([
+  anim(attImg, [{ transform: TURN_ATT_FROM }, { transform: FACE_ATT + 'rotate(0deg)' }], 280),
+  anim(defImg, [{ transform: TURN_DEF_FROM }, { transform: FACE_DEF + 'rotate(0deg)' }], 280)]);
+if (attEl) attEl.dataset.facing = 'left';
+if (defEl) defEl.dataset.facing = 'right';
 if (opts.charge) log.phases.push('charge');
 const kind = opts.kind || 'melee', fx = opts.fx || {};
 const sk = opts.sk || ((opts.label || '').indexOf('宝貝') >= 0 || kind === 'cast' || kind === 'heal' ? att.skill : null);
@@ -2627,8 +2641,11 @@ function hurtAnim(def, fx, ox, oy) {
 const D = poseEl(def); if (!D.el) return;
 D.el.classList.add('hurt');
 const len = Math.hypot(ox, oy) || 1, kx = ox / len * 7, ky = oy / len * 7;
-const dir = Math.sign(ox) || 1;
-const FB = 'scaleX(' + (ox > 0 ? -1 : 1) + ') '; /* v70 受擊者面向攻擊者（本地座標面向右） */
+/* v71 受擊者轉朝向攻擊者：攻擊者在左→朝左、在右→朝右（ox 為受擊者減攻擊者） */
+const faceDir = ox > 0 ? -1 : ox < 0 ? 1 : (oy > 0 ? -1 : 1);
+def.facing = faceDir < 0 ? 'left' : 'right';
+D.el.classList.remove('face-left', 'face-right'); D.el.classList.add('face-' + def.facing); D.el.dataset.facing = def.facing;
+const FB = 'scaleX(' + faceDir + ') ';
 if (def.hp <= 0) {
 dollAnim(D.spr, [
 { transform: FB + 'rotate(0deg)', filter: 'brightness(2.4)' },
@@ -2672,11 +2689,14 @@ if (FAST() || !fxEnabled()) { phase('windup'); phase('strike'); hit(); phase('re
 actSkip = false;
 const A = poseEl(att);
 if (!A.el) { hit(); return; }
-const dir = def ? (Math.sign((def.x - att.x) - (def.y - att.y)) || 1) : 1;
+const dir = def ? ((def.x - att.x) !== 0 ? Math.sign(def.x - att.x) : ((def.y - att.y) > 0 ? 1 : -1)) : 1; /* v71 依對手左右轉向，斜向/上下亦正確 */
 const at = tileEl(att.x, att.y), dt = def ? tileEl(def.x, def.y) : null;
 const ox = dt ? dt.offsetLeft - at.offsetLeft : 0, oy = dt ? dt.offsetTop - at.offsetTop : 0;
 const glow = 'drop-shadow(0 0 11px ' + ((fx && fx.c) || '#FFD54F') + ') brightness(1.28)';
-const B = 'scaleX(' + (dir < 0 ? -1 : 1) + ') '; /* v70 地圖公仔面向目標：本地座標面向右，目標在左時鏡像 */
+const B = 'scaleX(' + dir + ') '; /* v71 攻擊者轉朝向對方：目標在左朝左、在右朝右 */
+att.facing = dir < 0 ? 'left' : 'right';
+A.el.classList.remove('face-left', 'face-right'); A.el.classList.add('face-' + att.facing); A.el.dataset.facing = att.facing;
+if (def) { const fd = -dir; def.facing = fd < 0 ? 'left' : 'right'; const DE = poseEl(def); if (DE.el) { DE.el.classList.remove('face-left', 'face-right'); DE.el.classList.add('face-' + def.facing); DE.el.dataset.facing = def.facing; } }
 A.el.classList.add('acting');
 /* v69 地圖公仔武器動作 */
 const wtype = kind === 'heal' ? 'heal' : weaponOf(att, opts.sk || null);
@@ -2689,6 +2709,13 @@ A.el.appendChild(mwpn);
 const MW = (frames, dur) => dollAnim(mwpn, frames.map(f => Object.assign({}, f, { transform: (dir > 0 ? 'scaleX(-1) ' : '') + (f.transform || '') })), dur, 'ease-out', true);
 try {
 if (opts.delay) { phase('charge'); await sleep(opts.delay); if (actSkip) throw 'skip'; }
+phase('turn'); /* v71 先轉身面向對方再出手：原本朝右轉朝左、原本朝左轉朝右 */
+await dollAnim(A.spr, [
+{ transform: 'scaleX(' + (-dir) + ') perspective(420px) rotateY(-38deg)' },
+{ transform: B + 'perspective(420px) rotateY(38deg)', offset: .55 },
+{ transform: B + 'rotate(0deg)' }
+], 240, 'ease-out');
+if (actSkip) throw 'skip';
 phase('windup');
 if (kind === 'melee') {
 await dollAnim(A.spr, [
@@ -2946,7 +2973,7 @@ const img = $('sfx-sprite');
 img.src = SPRITES[caster.cid] || caster.img || ''; img.style.visibility = (SPRITES[caster.cid] || caster.img)? 'visible': 'hidden';
 const dir = target && target.x < caster.x? -1: 1;
 box.style.setProperty('--sfx-c', fx.c);
-img.style.setProperty('--sfx-lunge', (dir * 14) + 'px');
+img.style.setProperty('--sfx-lunge', (dir * 14) + 'px'); img.style.setProperty('--sfx-face', dir); caster.facing = dir < 0 ? 'left' : 'right'; /* v71 施法者轉朝向目標 */
 $('sfx-name').textContent = caster.name + '「' + sk.name + '」';
 const bn = $('skill-banner');
 const bigCast = fxEnabled() && (caster.side === 'hero' || caster.boss);
