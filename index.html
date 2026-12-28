@@ -904,7 +904,11 @@ skill:{ name:'番天印', type:'dmg', power:1.6, rmin:1, rmax:2, cost:12, desc:'
 chijingzi: { name:'赤精子', cls:'十二金仙（客串）', hp:44, mp:22, atk:16, def:11, mov:5, rmin:1, rmax:1, mtype:'foot', growth:{hp:6,atk:2,def:2,mp:2},
 skill:{ name:'陰陽鏡', type:'dmg', power:1.5, rmin:1, rmax:3, cost:11, desc:'陰陽鏡・照生定死・威力150%・射程1~3'}},
 rikua: { name:'陸壓道人', cls:'散仙（客串）', hp:46, mp:24, atk:17, def:11, mov:5, rmin:1, rmax:1, mtype:'foot', growth:{hp:6,atk:2,def:2,mp:2},
-skill:{ name:'斬仙飛刀', type:'dmg', power:1.7, rmin:1, rmax:3, cost:12, desc:'斬仙飛刀・請宝貝轉身・威力170%・射程1~3'}}
+skill:{ name:'斬仙飛刀', type:'dmg', power:1.7, rmin:1, rmax:3, cost:12, desc:'斬仙飛刀・請宝貝轉身・威力170%・射程1~3'}},
+yuanshi: { name:'元始天尊', cls:'崑崙教主・聖人（客串）', hp:58, mp:30, atk:20, def:14, mov:5, rmin:1, rmax:2, mtype:'foot', growth:{hp:6,atk:2,def:2,mp:3},
+skill:{ name:'三寶玉如意', type:'dmg', power:1.8, rmin:1, rmax:3, cost:13, desc:'玉如意擊頂・威力180%・射程1~3'}},
+taishang: { name:'太上老君', cls:'八景宮・聖人（客串）', hp:56, mp:30, atk:19, def:13, mov:5, rmin:1, rmax:2, mtype:'foot', growth:{hp:6,atk:2,def:2,mp:3},
+skill:{ name:'太極圖', type:'aoe', power:1.4, rmin:1, rmax:3, cost:13, desc:'太極圖鎮壓・範圍威力140%・射程1~3'}}
 };
 
 const FOES = {
@@ -986,7 +990,17 @@ skill:{ name:'追魂飛劍', type:'dmg', power:1.35, rmin:1, rmax:3, cost:7}},
 yaoshaosi: { name:'姚少司', cls:'趙公明弟子', boss:true, hp:40, mp:16, atk:12, def:9, mov:5, rmin:1, rmax:1, mtype:'foot',
 skill:{ name:'攝魂鈴', type:'dmg', power:1.3, rmin:1, rmax:3, cost:7}},
 choukoumei2: { name:'趙公明', cls:'黑虎玄壇真君・金蛟剪', boss:true, hp:60, mp:18, atk:18, def:10, mov:5, rmin:1, rmax:2, mtype:'foot',
-skill:{ name:'金蛟剪', type:'aoe', power:1.25, rmin:1, rmax:2, cost:10}}
+skill:{ name:'金蛟剪', type:'aoe', power:1.25, rmin:1, rmax:2, cost:10}},
+yunxiao: { name:'雲霄娘娘', cls:'三霄之首・截教', boss:true, hp:64, mp:22, atk:19, def:12, mov:5, rmin:1, rmax:2, mtype:'foot',
+skill:{ name:'混元金斗', type:'aoe', power:1.3, rmin:1, rmax:3, cost:11}},
+qiongxiao: { name:'瓊霄娘娘', cls:'三霄・截教', boss:true, hp:56, mp:20, atk:19, def:10, mov:5, rmin:1, rmax:2, mtype:'foot',
+skill:{ name:'縛龍索', type:'bind', power:1.15, rmin:1, rmax:3, cost:9}},
+bixiao: { name:'碧霄娘娘', cls:'三霄・截教', boss:true, hp:58, mp:22, atk:20, def:11, mov:5, rmin:1, rmax:2, mtype:'foot',
+skill:{ name:'九曲黃河陣', type:'aoe', power:1.35, rmin:1, rmax:3, cost:12}},
+hanzhixian: { name:'菡芝仙', cls:'截教仙子', boss:true, hp:48, mp:18, atk:17, def:9, mov:5, rmin:1, rmax:2, mtype:'foot',
+skill:{ name:'風袋', type:'aoe', power:1.2, rmin:1, rmax:3, cost:9}},
+caiyun: { name:'彩雲仙子', cls:'截教仙子', boss:true, hp:46, mp:18, atk:17, def:9, mov:5, rmin:1, rmax:2, mtype:'foot',
+skill:{ name:'戳目珠', type:'dmg', power:1.45, rmin:1, rmax:3, cost:8}}
 };
 
 
@@ -1183,6 +1197,40 @@ intro:[ ['choukoumei','咳……頭痛欲裂……是釘頭七箭書！？陸壓
 ['rikua','二十一日已滿。公明道友，劫數難逃——封神榜上有名，莫要再掙扎了。'],
 ['taikobo','趙公明已是強弩之末，但困獸猶鬥。諸位，這是最後一戰——三霄娘娘還在峨嵋山等他回去，我們送他上路！'],
 ['tenka','莫邪宝劍在此！公明，受死！']]}
+]},
+{ id:'ch6', name:'第六章・三霄娘娘', sub:'漫畫版第六章・九曲黃河陣', lvStart:12, stages: [
+{ name:'第六章之一・三霄下山', sub:'九曲黄河陣',
+map: ['....TT..W...', '.TT.....W.T.', '....MM..B...', '........W...', '..TT....W.C.', '........W...', '....MM..B...', '.TT.....W.T.', '....TT..W...'],
+heroes:[ ['taikobo',1,4],['supushan',0,3],['youzen',2,5],['nataku',2,2],['tenka',1,6],['huangfeihu',0,5],['lijing',0,1],['raishinshi',2,7]],
+foes:[ ['yunxiao',10,2,21],['qiongxiao',10,6,20],['bixiao',9,4,21],['hanzhixian',11,1,19],['caiyun',11,7,19],['caster',11,4,18],['archer',10,0,18]],
+intro:[ ['bixiao','趙公明是我兄長！陸壓的釘頭七箭害他上榜——崑崙的人，一個也別想走！'],
+['yunxiao','碧霄，冷靜些。九曲黃河陣已布下，混元金斗在此，今日便與崑崙清算這筆帳。'],
+['taikobo','三霄娘娘親至……諸位小心，黃河陣中削人三花、閉人天門，萬不可輕入！'],
+['youzen','哼，陣法再玄，也要有人守得住。全軍，迎敵！']]},
+{ name:'第六章之二・黃河陣中', sub:'削三花・閉天門',
+map: ['..TT....TT..', '.T..MMMM..T.', '....M..M....', '.TT.M..M.TT.', '....M..M....', '.TT.M..M.TT.', '....MMMM....', '.T........T.', '..TT....TT..'],
+heroes:[ ['youzen',1,4],['nataku',2,3],['jinzha',1,2],['muzha',1,6],['taikobo',0,4],['supushan',0,5],['guangchengzi',2,7],['chijingzi',0,7]],
+foes:[ ['yunxiao',9,4,22],['qiongxiao',10,2,21],['bixiao',10,6,22],['hanzhixian',9,1,20],['caiyun',9,7,20],['caster',11,4,19],['brute',8,4,19]],
+intro:[ ['qiongxiao','入了黃河陣，頂上三花也要被削去！崑崙十二金仙，也不過如此！'],
+['guangchengzi','糟了……法力在流失！子牙，快想辦法！'],
+['youzen','我有八九玄功護體，尚能走脫——我去崑崙求援，諸位撐住！'],
+['taikobo','楊戩速去！其餘人等，結陣自守，莫要分散！']]},
+{ name:'第六章之三・聖人下山', sub:'元始天尊・太上老君',
+map: ['.....TT..X..', '.TT......C..', '....WW......', '..T.WW..TT..', '....BB......', '..T.WW..TT..', '....WW......', '.TT......C..', '.....TT..X..'],
+heroes:[ ['yuanshi',1,4],['taishang',1,3],['taikobo',0,4],['youzen',2,5],['nataku',2,2],['supushan',0,6]],
+foes:[ ['yunxiao',10,4,23],['qiongxiao',9,2,22],['bixiao',9,6,23],['hanzhixian',11,3,21],['caiyun',11,5,21],['caster',10,1,20],['caster',10,7,20]],
+intro:[ ['yuanshi','三霄，你們擺此惡陣、削我門人三花——今日老夫親自下山，破你黃河陣！'],
+['taishang','呵呵，師弟莫要動怒。太極圖在此，黃河之水，也該平了。'],
+['yunxiao','元始天尊、太上老君……聖人親臨，雲霄也不退讓！'],
+['taikobo','兩位師長駕到，崑崙有救了！諸位，隨聖人破陣！']]},
+{ name:'第六章之四・陣破', sub:'碧霄決戰',
+map: ['..M...TT..M.', '.MMM..TT....', '..M....WW...', '....TT.WW.C.', '.TT....BB...', '....TT.WW.C.', '..M....WW...', '.MMM..TT....', '..M...TT..M.'],
+heroes:[ ['taikobo',1,4],['supushan',0,3],['youzen',2,5],['nataku',2,2],['tenka',1,6],['huangfeihu',0,5],['lijing',0,1],['igo',2,7]],
+foes:[ ['bixiao',10,4,25],['yunxiao',9,2,23],['qiongxiao',9,6,23],['hanzhixian',11,2,21],['caiyun',11,6,21],['brute',8,4,20],['archer',11,0,20]],
+intro:[ ['bixiao','黃河陣破了又如何！兄長的仇，碧霄今日親手報——金蛟剪，來！'],
+['yunxiao','碧霄……劫數如此，姐姐陪你戰到最後。'],
+['taikobo','三霄娘娘，封神榜上有名，莫要再逆天而行。諸位，這是最後一戰！'],
+['tenka','莫邪宝劍在此！陣破之日，便是西岐進軍之時！']]}
 ]}
 ];
 
@@ -1393,7 +1441,8 @@ const STAGE_ART = [
 ['capital','pass','greenpass','greenpass'],
 ['river','storm','banners','banners'],
 ['camps','array','array','camps'],
-['sea','altar','altar','tower']
+['sea','altar','altar','tower'],
+['river','array','altar','storm']
 ];
 const MAP_ART = {};
 function applyStageArt() {
@@ -1785,7 +1834,7 @@ $('battle-overlay').classList.add('hidden');
 }
 document.addEventListener('DOMContentLoaded', () => { const ov = $('battle-overlay'); if (ov) ov.addEventListener('click', () => { sfSkip = true; }); });
 
-const SKILL_FX = { '太極符印':{e:'🟣',c:'#A855F7',s:'taichi'}, '命之吐息':{e:'💚',c:'#4ADE80',s:'heal'}, '火尖槍・乾坤圈':{e:'🔥',c:'#F97316',s:'fire'}, '哮天犬襲擊':{e:'💨',c:'#93C5FD',s:'dog'}, '莫邪宝劍':{e:'⚔️',c:'#FACC15',s:'sword'}, '風雷轟擊':{e:'⚡',c:'#FDE047',s:'thunder'}, '捆仙繩':{e:'🪢',c:'#D6A05A',s:'bind'}, '降魔杵':{e:'💥',c:'#FB923C',s:'crush'}, '開天珠':{e:'🔮',c:'#C084FC',s:'orb'}, '雌雄双鞭・雷撃':{e:'⚡',c:'#FDE047',s:'thunder'}, '定海珠連撃':{e:'🔵',c:'#60A5FA',s:'orb'}, '魅惑妖香':{e:'🌸',c:'#F9A8D4',s:'charm'}, '通天神火柱':{e:'🔥',c:'#F97316',s:'fire'}, '九龍神火罩':{e:'🐉',c:'#EF4444',s:'fire'}, '玲瓏寶塔':{e:'🗼',c:'#FACC15',s:'tower'}, '畫戟寒波':{e:'🌊',c:'#38BDF8',s:'wave'}, '琵琶魔音':{e:'🎵',c:'#E879F9',s:'music'}, '讒言惑眾':{e:'💬',c:'#A8A29E',s:'speech'}, '佞臣令箭':{e:'🏹',c:'#F87171',s:'arrow'}, '神牛衝鋒':{e:'🐂',c:'#FFB74D',s:'crush'}, '連環雙刀':{e:'⚔️',c:'#A5D6A7',s:'sword'}, '開山大斧':{e:'🪓',c:'#FFCC80',s:'crush'}, '鎮關鐵戟':{e:'🔱',c:'#90CAF9',s:'sword'}, '火龍標':{e:'🐉',c:'#FF7043',s:'fire'}, '烈火計':{e:'🧨',c:'#FF5722',s:'fire'}, '呼名落馬術':{e:'💫',c:'#B388FF',s:'bind'}, '風林丸':{e:'⚫',c:'#90A4AE',s:'orb'}, '化血神刀':{e:'🩸',c:'#EF5350',s:'sword'}, '柴刀破軍':{e:'⚔️',c:'#BCAAA4',s:'sword'}, '南宮破陣槍':{e:'🔱',c:'#FFE082',s:'sword'}, '辛甲快劍':{e:'🗡️',c:'#B0BEC5',s:'sword'}, '遁龍樁':{e:'✨',c:'#FFAB40',s:'bind'}, '吳鉤雙劍':{e:'⚔️',c:'#81D4FA',s:'sword'}, '探子雙刀':{e:'🗡️',c:'#90A4AE',s:'sword'}, '雷音戟':{e:'⚡',c:'#4FC3F7',s:'thunder'}, '青雲劍・黑風':{e:'🌪️',c:'#4DB6AC',s:'sword'}, '混元傘・遮天':{e:'☂️',c:'#BA68C8',s:'bind'}, '碧玉琵琶・烈風':{e:'🎵',c:'#64B5F6',s:'music'}, '花狐貂襲擊':{e:'🦊',c:'#FFB74D',s:'dog'}, '飛石連打':{e:'🪨',c:'#BCAAA4',s:'crush'}, '毒龍絞':{e:'🐉',c:'#7CB342',s:'sword'}, '惡虎撲':{e:'🐯',c:'#FFB74D',s:'crush'}, '番天印':{e:'🔶',c:'#FFD54F',s:'crush'}, '陰陽鏡':{e:'🪞',c:'#F48FB1',s:'orb'}, '雌雄雙鞭・雷擊':{e:'⚡',c:'#FFEE58',s:'thunder'}, '破軍槍':{e:'🔱',c:'#B0BEC5',s:'sword'}, '斷浪刀':{e:'⚔️',c:'#80CBC4',s:'sword'}, '天絕陣':{e:'☠️',c:'#B0BEC5',s:'crush'}, '地烈陣':{e:'🌋',c:'#FF7043',s:'fire'}, '風吼陣':{e:'🌪️',c:'#4DB6AC',s:'bind'}, '寒冰陣':{e:'❄️',c:'#81D4FA',s:'orb'}, '金光陣':{e:'✨',c:'#FFD54F',s:'orb'}, '化血陣':{e:'🩸',c:'#EF5350',s:'sword'}, '烈焰陣':{e:'🔥',c:'#FF5722',s:'fire'}, '落魂陣':{e:'👻',c:'#9575CD',s:'bind'}, '紅水陣':{e:'🌊',c:'#E53935',s:'wave'}, '紅沙陣':{e:'🏜️',c:'#FFAB40',s:'crush'}, '追魂飛劍':{e:'🗡️',c:'#FCA5A5',s:'sword'}, '攝魂鈴':{e:'🔔',c:'#C4B5FD',s:'music'}, '金蛟剪':{e:'🐉',c:'#FDE68A',s:'shear'}, '斬仙飛刀':{e:'🌟',c:'#FEF9C3',s:'orb'} };
+const SKILL_FX = { '太極符印':{e:'🟣',c:'#A855F7',s:'taichi'}, '命之吐息':{e:'💚',c:'#4ADE80',s:'heal'}, '火尖槍・乾坤圈':{e:'🔥',c:'#F97316',s:'fire'}, '哮天犬襲擊':{e:'💨',c:'#93C5FD',s:'dog'}, '莫邪宝劍':{e:'⚔️',c:'#FACC15',s:'sword'}, '風雷轟擊':{e:'⚡',c:'#FDE047',s:'thunder'}, '捆仙繩':{e:'🪢',c:'#D6A05A',s:'bind'}, '降魔杵':{e:'💥',c:'#FB923C',s:'crush'}, '開天珠':{e:'🔮',c:'#C084FC',s:'orb'}, '雌雄双鞭・雷撃':{e:'⚡',c:'#FDE047',s:'thunder'}, '定海珠連撃':{e:'🔵',c:'#60A5FA',s:'orb'}, '魅惑妖香':{e:'🌸',c:'#F9A8D4',s:'charm'}, '通天神火柱':{e:'🔥',c:'#F97316',s:'fire'}, '九龍神火罩':{e:'🐉',c:'#EF4444',s:'fire'}, '玲瓏寶塔':{e:'🗼',c:'#FACC15',s:'tower'}, '畫戟寒波':{e:'🌊',c:'#38BDF8',s:'wave'}, '琵琶魔音':{e:'🎵',c:'#E879F9',s:'music'}, '讒言惑眾':{e:'💬',c:'#A8A29E',s:'speech'}, '佞臣令箭':{e:'🏹',c:'#F87171',s:'arrow'}, '神牛衝鋒':{e:'🐂',c:'#FFB74D',s:'crush'}, '連環雙刀':{e:'⚔️',c:'#A5D6A7',s:'sword'}, '開山大斧':{e:'🪓',c:'#FFCC80',s:'crush'}, '鎮關鐵戟':{e:'🔱',c:'#90CAF9',s:'sword'}, '火龍標':{e:'🐉',c:'#FF7043',s:'fire'}, '烈火計':{e:'🧨',c:'#FF5722',s:'fire'}, '呼名落馬術':{e:'💫',c:'#B388FF',s:'bind'}, '風林丸':{e:'⚫',c:'#90A4AE',s:'orb'}, '化血神刀':{e:'🩸',c:'#EF5350',s:'sword'}, '柴刀破軍':{e:'⚔️',c:'#BCAAA4',s:'sword'}, '南宮破陣槍':{e:'🔱',c:'#FFE082',s:'sword'}, '辛甲快劍':{e:'🗡️',c:'#B0BEC5',s:'sword'}, '遁龍樁':{e:'✨',c:'#FFAB40',s:'bind'}, '吳鉤雙劍':{e:'⚔️',c:'#81D4FA',s:'sword'}, '探子雙刀':{e:'🗡️',c:'#90A4AE',s:'sword'}, '雷音戟':{e:'⚡',c:'#4FC3F7',s:'thunder'}, '青雲劍・黑風':{e:'🌪️',c:'#4DB6AC',s:'sword'}, '混元傘・遮天':{e:'☂️',c:'#BA68C8',s:'bind'}, '碧玉琵琶・烈風':{e:'🎵',c:'#64B5F6',s:'music'}, '花狐貂襲擊':{e:'🦊',c:'#FFB74D',s:'dog'}, '飛石連打':{e:'🪨',c:'#BCAAA4',s:'crush'}, '毒龍絞':{e:'🐉',c:'#7CB342',s:'sword'}, '惡虎撲':{e:'🐯',c:'#FFB74D',s:'crush'}, '番天印':{e:'🔶',c:'#FFD54F',s:'crush'}, '陰陽鏡':{e:'🪞',c:'#F48FB1',s:'orb'}, '雌雄雙鞭・雷擊':{e:'⚡',c:'#FFEE58',s:'thunder'}, '破軍槍':{e:'🔱',c:'#B0BEC5',s:'sword'}, '斷浪刀':{e:'⚔️',c:'#80CBC4',s:'sword'}, '天絕陣':{e:'☠️',c:'#B0BEC5',s:'crush'}, '地烈陣':{e:'🌋',c:'#FF7043',s:'fire'}, '風吼陣':{e:'🌪️',c:'#4DB6AC',s:'bind'}, '寒冰陣':{e:'❄️',c:'#81D4FA',s:'orb'}, '金光陣':{e:'✨',c:'#FFD54F',s:'orb'}, '化血陣':{e:'🩸',c:'#EF5350',s:'sword'}, '烈焰陣':{e:'🔥',c:'#FF5722',s:'fire'}, '落魂陣':{e:'👻',c:'#9575CD',s:'bind'}, '紅水陣':{e:'🌊',c:'#E53935',s:'wave'}, '紅沙陣':{e:'🏜️',c:'#FFAB40',s:'crush'}, '追魂飛劍':{e:'🗡️',c:'#FCA5A5',s:'sword'}, '攝魂鈴':{e:'🔔',c:'#C4B5FD',s:'music'}, '金蛟剪':{e:'🐉',c:'#FDE68A',s:'shear'}, '斬仙飛刀':{e:'🌟',c:'#FEF9C3',s:'orb'}, '混元金斗':{e:'🌀',c:'#F59E0B',s:'orb'}, '縛龍索':{e:'🐉',c:'#EF4444',s:'bind'}, '九曲黃河陣':{e:'🌊',c:'#FACC15',s:'wave'}, '風袋':{e:'🌪️',c:'#A7F3D0',s:'bind'}, '戳目珠':{e:'🔴',c:'#F87171',s:'orb'}, '三寶玉如意':{e:'☯️',c:'#FDE68A',s:'crush'}, '太極圖':{e:'☯️',c:'#E7E5E4',s:'taichi'} };
 const SIGILS = {
 ring: fx => '<svg viewBox="0 0 200 200" width="190" height="190"><circle class="sig-ring" cx="100" cy="100" r="42" fill="none" stroke="' + fx.c + '" stroke-width="5"/><circle class="sig-ring d2" cx="100" cy="100" r="42" fill="none" stroke="' + fx.c + '" stroke-width="3"/></svg>',
 taichi: fx => { let tri = ''; const T = ['☰','☱','☲','☳','☴','☵','☶','☷']; for (let i = 0; i < 8; i++) { const a = i * 45 * Math.PI / 180; const x = 100 + 79 * Math.sin(a), y = 100 - 79 * Math.cos(a); tri += '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="17" fill="#F5D67B" text-anchor="middle" dominant-baseline="central" transform="rotate(' + (i * 45) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')">' + T[i] + '</text>'; } return '<svg viewBox="0 0 200 200" width="248" height="248"><circle cx="100" cy="100" r="97" fill="rgba(88,28,135,.30)"/><circle cx="100" cy="100" r="95" fill="none" stroke="#C9962E" stroke-width="2.5"/><g class="sig-spin-slow">' + tri + '</g><circle cx="100" cy="100" r="57" fill="none" stroke="#C9962E" stroke-width="1.6" opacity=".85"/><g class="sig-spin-rev"><path d="M100,58 A42,42 0 0 1 100,142 A21,21 0 0 1 100,100 A21,21 0 0 0 100,58 Z" fill="#F5D67B"/><path d="M100,58 A42,42 0 0 0 100,142 A21,21 0 0 0 100,100 A21,21 0 0 1 100,58 Z" fill="#241E3E"/><circle cx="100" cy="79" r="6.5" fill="#241E3E"/><circle cx="100" cy="121" r="6.5" fill="#F5D67B"/><circle cx="100" cy="100" r="42" fill="none" stroke="#FFE9A8" stroke-width="2"/></g></svg>'; },
@@ -2618,6 +2667,15 @@ brute: '被妖氛侵染的蠻兵，力大無窮、悍不畏死。皮糙肉厚擅
 archer: '殷商軍的弓兵，於後方以箭雨掩護前軍。射程固定為兩格，近身則無還手之力，優先以飛行或遠程單位清除。',
 caster: '修習左道妖術的術士，能於兩格外施放妖法傷人。身軀脆弱卻火力不俗，放任不管會持續消耗我軍血量。',
 wraith: '妖霧凝聚而成的幻靈，身形飄忽、來去無蹤。能於兩格外以妖氛侵蝕敵人，是陳塘關一帶出沒的詭異存在。'
+});
+Object.assign(CODEX_BIO, {
+yunxiao: '三霄娘娘之首，趙公明的妹妹。性情沉穩、道行最深，掌混元金斗，九曲黃河陣的主陣者。為兄報仇下山，連削崑崙眾仙三花。',
+qiongxiao: '三霄之一，性情剛烈。使縛龍索擒人，黃河陣中與姐妹同進退，對崑崙恨之入骨。',
+bixiao: '三霄中最小的妹妹，活潑好勝、愛憎分明。兄長趙公明殞命後誓報此仇，黃河陣破後仍奮戰到底。',
+hanzhixian: '截教仙子，三霄的同門好友。掌風袋，袋口一開黑風卷地、飛沙走石，隨三霄下山助陣。',
+caiyun: '截教仙子，彩雲繚繞、衣袂如虹。戳目珠專打人雙目，與菡芝仙同為三霄的助拳好友。',
+yuanshi: '崑崙教主，封神計画的幕後推手。門人被削三花後親自下山，三寶玉如意一出，聖人之威無人能擋。（客串出戰）',
+taishang: '八景宮聖人，元始天尊的師兄。看似隨和，太極圖卻能定地水火風；黃河陣前與師弟聯手破陣。（客串出戰）'
 });
 // ===== 棋盤單指拖曳平移／雙指縮放（拉近拉遠） =====
 const BZ = { s: 1.5, x: 0, y: 0 };
