@@ -670,9 +670,13 @@ button { font-family:inherit; cursor:pointer;}
 .map-weapon{position:absolute;left:-58%;top:16%;width:150%;z-index:9;pointer-events:none;transform-origin:50% 50%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 .map-weapon svg{width:100%;height:auto;display:block;overflow:visible}
 .unit.hurt img.sprite{filter:brightness(2.2) sepia(.7) hue-rotate(-35deg) saturate(2.4)!important}
-/* v71 地圖公仔朝向：face-left 鏡像朝左、face-right 朝右，攻擊/受擊後保持面向對方 */
-.unit.face-left img.sprite{transform:scaleX(-1)}
-.unit.face-right img.sprite{transform:scaleX(1)}
+/* v72 地圖敵我面朝對方：正面公仔以鏡像＋3/4 側身轉向，朝向一眼可辨；我方朝右、敵方朝左 */
+.unit img.sprite{transition:transform .25s ease;transform-origin:50% 100%}
+.unit.face-left img.sprite{transform:perspective(320px) rotateY(48deg) scaleX(-1)}
+.unit.face-right img.sprite{transform:perspective(320px) rotateY(-48deg)}
+.unit.face-left .base::after,.unit.face-right .base::after{content:'';position:absolute;top:50%;width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;filter:drop-shadow(0 1px 1px rgba(0,0,0,.7))}
+.unit.face-right .base::after{right:-12px;transform:translateY(-50%);border-left:12px solid #7DD3FC}
+.unit.face-left .base::after{left:-12px;transform:translateY(-50%);border-right:12px solid #FCA5A5}
 @media(max-width:380px){.sf-info{width:178px}.sf-info .si-head{font-size:13px}#bo-log{font-size:11px}}
 </style>
 
@@ -1960,7 +1964,7 @@ if (u.hp <= 0) return;
 const el = document.createElement('div');
 el.className = 'unit ' + u.side + (u.boss? ' boss': '') + (u.acted? ' acted': '') + (G.selected === u? ' selected': '');
 el.dataset.uid = u.uid;
-if (!u.facing) u.facing = u.side === 'hero' ? 'right' : 'left'; /* v71 預設面向敵方，攻擊時再依對手位置轉向 */
+if (!u.facing) { const foes = G.units.filter(v => v.side !== u.side && v.hp > 0); const cx = foes.length ? foes.reduce((a,v)=>a+v.x,0)/foes.length : (u.side==='hero'?11:0); u.facing = cx >= u.x ? 'right' : 'left'; } /* v72 預設面朝敵方陣營 */
 el.classList.add('face-' + u.facing); el.dataset.facing = u.facing;
 if (u.x === 0) { el.style.left = '4%'; el.style.right = '-32%'; } else if (u.x === 11) { el.style.right = '4%'; el.style.left = '-32%'; } /* v68 邊欄公仔向內收不裁切 */
 el.addEventListener('click', e => { e.stopPropagation(); routeBoardClick(u.x, u.y, e); });
@@ -2151,7 +2155,7 @@ showPanel(u); renderAll();
 }
 function doMove(u, x, y) {
 if (u.rooted) { toast('🪢 被束縛無法移動'); return; }
-u.x = x; u.y = y; u._moved=true;
+if (x !== u.x) u.facing = x > u.x ? 'right' : 'left'; u.x = x; u.y = y; u._moved=true; /* v72 移動後依方向轉向 */
 openActionMenu(u);
 }
 function openActionMenu(u) {
@@ -2172,7 +2176,7 @@ showPanel(u); renderAll();
 }
 function cancelMove() {
 const u = G.selected; if (!u || G.busy || autoOn) return; u._moved=false;
-u.x = u._px; u.y = u._py;
+u.x = u._px; u.y = u._py; u.facing = 'right'; /* v72 取消移動恢復面朝敵方 */
 $('action-menu').classList.add('hidden');
 selectUnit(u);
 }
@@ -2711,7 +2715,7 @@ try {
 if (opts.delay) { phase('charge'); await sleep(opts.delay); if (actSkip) throw 'skip'; }
 phase('turn'); /* v71 先轉身面向對方再出手：原本朝右轉朝左、原本朝左轉朝右 */
 await dollAnim(A.spr, [
-{ transform: 'scaleX(' + (-dir) + ') perspective(420px) rotateY(-38deg)' },
+{ transform: 'scaleX(' + (-dir) + ') perspective(420px) rotateY(-48deg)' },
 { transform: B + 'perspective(420px) rotateY(38deg)', offset: .55 },
 { transform: B + 'rotate(0deg)' }
 ], 240, 'ease-out');
@@ -2842,7 +2846,7 @@ const t = bestFrom(x, y); if (t) score += 90 + aiTargetScore(u,t,1)*0.4;
 if (score > bestScore) { bestScore = score; bestKey = [x, y]; }
 }
 if (bestKey && (bestKey[0]!== u.x || bestKey[1]!== u.y)) {
-G.busy = true; u.x = bestKey[0]; u.y = bestKey[1]; renderAll(); await sleep(260); G.busy = false;
+G.busy = true; if (bestKey[0] !== u.x) u.facing = bestKey[0] > u.x ? 'right' : 'left'; u.x = bestKey[0]; u.y = bestKey[1]; renderAll(); /* v72 敵方移動轉向 */ await sleep(260); G.busy = false;
 }
 target = bestFrom(u.x, u.y);
 }
@@ -3265,7 +3269,7 @@ if (!target && !wasRooted) {
    /* 移動後能放宝貝的位置加分 */
    if(e.skill&&e.mp>=e.skill.cost&&e.skill.type!=='heal'){ const inR=G.units.some(v=>v.side==='hero'&&v.hp>0&&Math.abs(v.x-x)+Math.abs(v.y-y)>=e.skill.rmin&&Math.abs(v.x-x)+Math.abs(v.y-y)<=e.skill.rmax); if(inR) score+=55; }
    if(score>bestScore){bestScore=score;bestKey=[x,y];} }
-  if(bestKey&&(bestKey[0]!==e.x||bestKey[1]!==e.y)){ e.x=bestKey[0];e.y=bestKey[1];renderAll();await sleep(260); }
+  if(bestKey&&(bestKey[0]!==e.x||bestKey[1]!==e.y)){ if(bestKey[0]!==e.x) e.facing=bestKey[0]>e.x?'right':'left'; e.x=bestKey[0];e.y=bestKey[1];renderAll();await sleep(260); } /* v72 自動移動轉向 */
   if (await trySkill()) return;
   target=bestAttackFrom(e,e.x,e.y);
  }
