@@ -12,7 +12,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
-<script id="music-js" src="music.js" async></script>
 <style id="critical-css">
 * { margin:0; padding:0; box-sizing:border-box;}
 html, body {
@@ -114,7 +113,7 @@ function newGame(){__stubNote()} function continueGame(){__stubNote()} function 
 <button class="btn-sub" onclick="openCodex()">🗂️ 角色名鑑</button>
 <button class="btn-sub" onclick="openChapters()">📚 章節選擇</button>
 <button class="btn-sub" onclick="openSlots()">💾 存檔／讀取</button>
-<button class="btn-sub" id="btn-bgm-title" onclick="toggleBgm()">🎵 配樂：開</button>
+<button class="btn-sub" id="btn-sfx-title" onclick="toggleSfx()">🔊 音效：開</button>
 <p class="title-note">點選我方角色 → 藍格移動 → 紅格攻擊敵人<br>善用宝貝（技能）與地形防禦，別讓太公望倒下！<br>選單直向・進入關卡請轉橫向</p>
 </div>
 </div>
@@ -667,8 +666,7 @@ button { font-family:inherit; cursor:pointer;}
 <span class="phase-pill phase-hero" id="phase-label">我方回合</span>
 <button class="top-btn" onclick="restartStage()">↩ 重開</button>
 <button class="top-btn" onclick="backToTitle()">標題</button>
-<button class="top-btn" id="btn-bgm" onclick="toggleBgm()" title="配樂開關">🎵</button>
-<button class="top-btn" id="btn-voice" onclick="toggleVoice()" title="語音開關">🔊</button>
+<button class="top-btn" id="btn-sfx" onclick="toggleSfx()" title="戰鬥音效開關">🔊</button>
 <button class="top-btn" onclick="openSlots()" title="存檔">💾</button>
 </div>
 <div id="map-wrap"><div id="map"></div><div id="skill-fx" class="hidden"><div class="sfx-glow"></div><div id="sfx-sigil"></div><img id="sfx-sprite" alt=""><div id="sfx-parts"></div><div id="sfx-name"></div></div><div id="skill-banner" class="hidden"><div class="sb-plate"><div class="sb-user"></div><div class="sb-name"></div><div class="sb-shine"></div></div></div><div id="fx-layer"></div><div id="fx-tint"></div><div id="skill-card" class="hidden"><div class="sc-user"></div><div class="sc-name"></div></div><div id="battle-hud"><div id="stats-board">⚔️ 累計傷害 <b id="stat-dmg">0</b>・💥 擊破 <b id="stat-kills">0</b></div><div id="hud-btns"><button id="btn-fx" onclick="toggleFx()">✨ 特效開</button><button id="btn-speed" onclick="toggleSpeed()">⏩ 1x</button><button id="btn-auto" onclick="toggleAuto()">🤖 手動</button></div></div><div id="terr-info" class="hidden"></div><div id="sel-info" class="hidden"></div></div>
@@ -726,19 +724,6 @@ button { font-family:inherit; cursor:pointer;}
 </div>
 </div>
 
-<audio id="bgm-opening" loop preload="auto"></audio>
-<audio id="bgm-map" loop preload="none"></audio>
-<audio id="bgm-battle" loop preload="none"></audio>
-<audio id="bgm-victory" loop preload="none"></audio>
-<div id="bgm-gate" class="hidden" style="position:fixed;inset:0;z-index:90;background:rgba(10,8,20,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;text-align:center;padding:20px">
-<div style="width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE9A8,#C9962E 70%);display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;color:#5A3A08;box-shadow:0 0 0 6px rgba(201,150,46,.25)">封</div>
-<div style="font-size:24px;font-weight:900;color:#F5D67B;letter-spacing:.1em">封神演義・封神戰棋</div>
-<div style="font-size:15px;color:#D9D2F5">開頭／戰鬥地圖／戰鬥畫面／勝利 四軌配樂</div>
-<div style="margin-top:10px;font-size:18px;font-weight:900;color:#FFE9A8;animation:bgmGatePulse 1.2s ease-in-out infinite">👆 點擊畫面・開啟配樂進入</div>
-<button id="bgm-gate-mute" style="margin-top:6px;background:rgba(40,34,66,.95);color:#CFC9B8;border:1.5px solid #57507A;border-radius:999px;padding:9px 20px;font-size:14px;font-weight:800">🔕 靜音進入</button>
-</div>
-<button id="bgm-enable" class="hidden" style="position:fixed;right:12px;bottom:12px;z-index:95;background:rgba(201,150,46,.95);color:#241703;border:2px solid #FFE9A8;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:900;box-shadow:0 4px 16px rgba(0,0,0,.5)">🎵 點擊開啟配樂</button>
-<style>@keyframes bgmGatePulse{0%,100%{opacity:1}50%{opacity:.45}}</style>
 <div id="stage-banner" class="hidden"><div class="b-main" id="banner-main"></div><div class="b-sub" id="banner-sub"></div></div>
 <div id="toast" class="hidden"></div>
 <style>
@@ -1296,7 +1281,6 @@ if (G && !G.over && (G.phase !== 'player' || G.busy)) { toast('敵方回合結�
 G = null;
 ['dialogue-overlay','result-overlay','slots-overlay','battle-overlay','chapter-overlay','codex-overlay','help-overlay'].forEach(id=>{const el=$(id); if(el) el.classList.add('hidden');});
 dlgQueue=[]; dlgDone=null;
-setBgmZone('opening');
 $('game-screen').classList.add('hidden');
 $('title-screen').classList.remove('hidden');
 loadSave();
@@ -1315,7 +1299,6 @@ st.foes.forEach(f => G.units.push(makeFoe(f[0], f[1], f[2], f[3])));
 if (saveData) { saveData.chapter = ch; saveData.stage = idx; persistSave();}
 $('title-screen').classList.add('hidden');
 $('game-screen').classList.remove('hidden');
-setBgmZone('map');
 $('result-overlay').classList.add('hidden');
 $('battle-overlay').classList.add('hidden');
 $('dialogue-overlay').classList.add('hidden'); dlgQueue = []; dlgDone = null;
@@ -1737,10 +1720,9 @@ async function stageBattle(att, def, opts) {
 opts = opts || {};
 const log = { kind: opts.kind || 'melee', att: att.cid, def: def? def.cid: null, phases: [] };
 if (typeof G !== 'undefined' && G) { if (!G._actLog) G._actLog = []; G._actLog.push(log); }
-const applyHit = () => { if (!log.phases.includes('hit')) log.phases.push('hit'); if (opts.applyHit) opts.applyHit(); };
+const applyHit = () => { if (!log.phases.includes('hit')) { log.phases.push('hit'); const hpB = def ? def.hp : 0; if (opts.applyHit) opts.applyHit(); const kind0 = opts.kind || 'melee'; if (kind0 === 'heal') playBattleSfx('heal'); else if (def && def.hp <= 0 && hpB > 0) playBattleSfx('death'); else playBattleSfx(kind0 === 'cast' ? 'hit' : kind0); } };
 if (FAST() || !fxEnabled()) { if (opts.charge) log.phases.push('charge'); log.phases.push('windup','strike'); applyHit(); log.phases.push('recover'); return; }
 sfSkip = false;
-setBgmZone('battle');
 sfSetup(att, def, opts.label || '');
 $('battle-overlay').classList.remove('hidden');
 const attEl = $('sf-doll-att'), defEl = $('sf-doll-def'), scene = $('sf-scene');
@@ -1783,7 +1765,6 @@ log.phases.push('recover');
 await sleep(opts.hold || 340);
 } catch (e) { if (e !== 'skip') throw e; applyHit(); $('sf-def-info').innerHTML = sfInfoHTML(def); if (opts.logAfter) $('bo-log').textContent = typeof opts.logAfter === 'function'? opts.logAfter(): opts.logAfter; }
 $('battle-overlay').classList.add('hidden');
-if (!(typeof G !== 'undefined' && G && G.over)) setBgmZone('map');
 }
 document.addEventListener('DOMContentLoaded', () => { const ov = $('battle-overlay'); if (ov) ov.addEventListener('click', () => { sfSkip = true; }); });
 
@@ -1807,57 +1788,63 @@ speech: fx => '<svg viewBox="0 0 200 200" width="190" height="190"><g class="sig
 arrow: fx => '<svg viewBox="0 0 200 200" width="190" height="190"><g stroke="#F87171" stroke-width="5" stroke-linecap="round"><g class="sig-fall"><line x1="52" y1="30" x2="76" y2="86"/><path d="M64,84 L76,90 L78,74" fill="none"/></g><g class="sig-fall d1"><line x1="98" y1="18" x2="122" y2="74"/><path d="M110,72 L122,78 L124,62" fill="none"/></g><g class="sig-fall d2"><line x1="142" y1="34" x2="166" y2="90"/><path d="M154,88 L166,94 L168,78" fill="none"/></g></g></svg>',
 shear: fx => '<svg viewBox="0 0 200 200" width="200" height="200"><g class="sig-slash"><path d="M50,26 Q118,78 150,174 Q108,98 50,56 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2"/></g><g class="sig-slash d2"><path d="M150,26 Q82,78 50,174 Q92,98 150,56 Z" fill="#FACC15" stroke="#D97706" stroke-width="2"/></g><circle class="sig-ring" cx="100" cy="100" r="30" fill="none" stroke="#FDE68A" stroke-width="3"/></svg>'
 };
-let voiceOn = true;
-try { voiceOn = localStorage.getItem('hoshin_voice_on')!== '0'; } catch (e) {}
-function refreshVoiceBtn() { const b = $('btn-voice'); if (b) b.textContent = voiceOn? '🔊': '🔇'; }
-function toggleVoice() { voiceOn = !voiceOn; try { localStorage.setItem('hoshin_voice_on', voiceOn? '1': '0'); } catch (e) {} if (!voiceOn && window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} } refreshVoiceBtn(); }
-/* 技能語音依角色特性：冷靜/熱血/嘶吼威嚴/冷酷嫵媚/陰險/溫和/狂野/仙人，音高語速音量與喊法各異，抑揚頓挫 */
-const VOICE_PROFILES = {
-calm:   { label:'冷靜沉著', pitch:0.85, rate:0.92, volume:0.95, say:n=>'看好了。'+n+'！' },
-hot:    { label:'熱血少年', pitch:1.35, rate:1.18, volume:1.0,  say:n=>'喝啊！'+n+'！！' },
-roar:   { label:'威嚴嘶吼', pitch:0.60, rate:0.95, volume:1.0,  say:n=>'喝！！'+n+'！！！' },
-cold:   { label:'冷酷嫵媚', pitch:1.15, rate:0.82, volume:0.90, say:n=>'呵呵……'+n+'。' },
-sly:    { label:'陰險狡詐', pitch:0.95, rate:0.88, volume:0.92, say:n=>'嘿嘿……'+n+'！' },
-gentle: { label:'溫和守護', pitch:1.20, rate:0.95, volume:0.95, say:n=>'守護大家——'+n+'！' },
-wild:   { label:'狂野粗獷', pitch:0.75, rate:1.12, volume:1.0,  say:n=>'喔喔喔！'+n+'！！' },
-elder:  { label:'仙人威嚴', pitch:0.70, rate:0.85, volume:1.0,  say:n=>'宝貝啊，'+n+'！' }
-};
-const VOICE_BY_CID = {
-taikobo:'calm', youzen:'calm', lijing:'calm', xinjia:'calm', jili:'calm', yuqing:'calm',
-supushan:'gentle',
-nataku:'hot', tenka:'hot', raishinshi:'hot', jinzha:'hot', muzha:'hot', wuji:'hot', xueehu:'hot', handulong:'hot', aobing:'hot', chenkugong:'hot', yaoshaosi:'hot',
-huangfeihu:'roar', huangming:'roar', zhouji:'roar', xugai:'roar', nangongshi:'roar', igo:'roar', bunchuu:'roar', choukoumei:'roar', choukoumei2:'roar',
-chentong:'roar', chenwu:'roar', zhangguifang:'roar', chaotian:'roar', chaolei:'roar', molihong:'roar', molishou:'roar', soldier:'roar', archer:'roar',
-dakki:'cold', dakki_fox:'cold', wangguiren:'cold', jinguang:'cold',
-shinkouhyou:'sly', feizhong:'sly', youhun:'sly', caster:'sly', wraith:'sly',
-dokouson:'wild', longxuhu:'wild', brute:'wild', fenglin:'wild', yuhua:'wild', molihai:'wild',
-yunzhongzi:'elder', taiitsu:'elder', guangchengzi:'elder', chijingzi:'elder', rikua:'elder',
-moliqing:'elder', qinwan:'elder', zhaojiang:'elder', dongquan:'elder', yuanjiao:'elder', sunliang:'elder', baili:'elder', yaobin:'elder', wangyi:'elder', zhangshao:'elder'
-};
-function voiceProfileOf(caster) {
-const key = (caster && VOICE_BY_CID[caster.cid]) || (caster && caster.side === 'enemy' ? 'roar' : 'hot');
-return Object.assign({ key }, VOICE_PROFILES[key]);
+/* ===== 戰鬥音效（v59：音樂全移除、技能不加語音，只保留戰鬥畫面音效） =====
+   Web Audio 即時合成，無外部音檔；開頭／地圖／結算無聲，僅戰鬥演出出聲。 */
+let sfxOn = true;
+try { sfxOn = localStorage.getItem('hoshin_sfx_on') !== '0'; } catch (e) {}
+let __sfxCtx = null;
+window.__sfxLog = [];
+function refreshSfxBtns() {
+  const b = $('btn-sfx'); if (b) b.textContent = sfxOn ? '🔊' : '🔇';
+  const t = $('btn-sfx-title'); if (t) t.textContent = sfxOn ? '🔊 音效：開' : '🔇 音效：關';
 }
-window.__voiceProfile = voiceProfileOf;
-function speakSkill(caster, sk) {
-if (!voiceOn || !sk) return;
-try {
-const synth = window.speechSynthesis; if (!synth) return;
-synth.cancel();
-const prof = voiceProfileOf(caster);
-const text = prof.say(String(sk.name).replace(/・/g, '、'));
-const u = new SpeechSynthesisUtterance(text);
-u.lang = 'zh-TW'; u.rate = prof.rate; u.pitch = prof.pitch; u.volume = prof.volume;
-const vs = synth.getVoices().filter(v => /zh/i.test(v.lang));
-if (vs.length) {
-const fem = vs.find(v => /female|woman|girl|mei|ting|yao|hui|sin-ji|li-mu/i.test(v.name));
-u.voice = (prof.key === 'cold' || prof.key === 'gentle') && fem ? fem : vs[0];
+function toggleSfx() {
+  sfxOn = !sfxOn;
+  try { localStorage.setItem('hoshin_sfx_on', sfxOn ? '1' : '0'); } catch (e) {}
+  refreshSfxBtns();
+  if (sfxOn) playBattleSfx('hit');
 }
-window.__lastVoice = { cid: caster && caster.cid, name: caster && caster.name, profile: prof.key, label: prof.label, pitch: prof.pitch, rate: prof.rate, volume: prof.volume, text };
-synth.speak(u);
-} catch (e) {}
+function sfxCtx() {
+  if (!__sfxCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; __sfxCtx = new AC(); }
+  if (__sfxCtx.state === 'suspended') { try { __sfxCtx.resume(); } catch (e) {} }
+  return __sfxCtx;
 }
-refreshVoiceBtn();
+document.addEventListener('pointerdown', function () { if (sfxOn) sfxCtx(); }, true);
+function playBattleSfx(kind) {
+  window.__sfxLog.push(kind); window.__lastSfx = kind;
+  if (!sfxOn) return;
+  try {
+    const ctx = sfxCtx(); if (!ctx) return;
+    const t0 = ctx.currentTime;
+    const tone = (type, f0, f1, dur, vol, delay) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f0, t0 + (delay || 0));
+      o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t0 + (delay || 0) + dur);
+      g.gain.setValueAtTime(vol, t0 + (delay || 0));
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + (delay || 0) + dur);
+      o.connect(g); g.connect(ctx.destination); o.start(t0 + (delay || 0)); o.stop(t0 + (delay || 0) + dur + 0.02);
+    };
+    const noise = (dur, vol, freq, delay) => {
+      const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.8;
+      const g = ctx.createGain(); g.gain.setValueAtTime(vol, t0 + (delay || 0));
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + (delay || 0) + dur);
+      src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(t0 + (delay || 0));
+    };
+    if (kind === 'melee') { noise(0.16, 0.22, 1800); tone('triangle', 320, 90, 0.16, 0.18); }
+    else if (kind === 'ranged') { tone('sawtooth', 900, 240, 0.22, 0.07); noise(0.18, 0.10, 2600); }
+    else if (kind === 'cast' || kind === 'skill') { tone('sine', 520, 1180, 0.34, 0.16); tone('triangle', 780, 1560, 0.30, 0.10, 0.07); noise(0.30, 0.06, 3400, 0.04); }
+    else if (kind === 'heal') { tone('sine', 660, 990, 0.36, 0.14); tone('sine', 990, 1320, 0.34, 0.10, 0.12); }
+    else if (kind === 'hit') { noise(0.14, 0.28, 900); tone('square', 180, 60, 0.15, 0.16); }
+    else if (kind === 'crit') { noise(0.22, 0.34, 1400); tone('square', 260, 55, 0.24, 0.22); tone('sawtooth', 1200, 300, 0.18, 0.10); }
+    else if (kind === 'death') { tone('sawtooth', 420, 55, 0.55, 0.20); noise(0.45, 0.18, 500); }
+    else { noise(0.14, 0.20, 1100); tone('triangle', 280, 90, 0.15, 0.15); }
+  } catch (e) {}
+}
+refreshSfxBtns();
 
 /* ================= 戰鬥特效包（v34） ================= */
 let fxOn = true;
@@ -2257,7 +2244,7 @@ if (fxEnabled() && (bigCast || sk.type === 'aoe')) showTint(fx.c);
 const dollKind = actKind(caster, target, sk);
 const dollDelay = dollKind === 'melee' ? 430 : (dollKind === 'ranged' ? 185 : 0);
 const dollP = dollAction(caster, target, dollKind, fx, onHit, { delay: dollDelay, castHold: 215, noHurt: sk.type === 'aoe' });
-speakSkill(caster, sk);
+playBattleSfx('skill');
 const parts = $('sfx-parts'); parts.innerHTML = '';
 const sg = $('sfx-sigil'); if (sg) sg.innerHTML = (SIGILS[fx.s] || SIGILS.ring)(fx);
 [[-70,-46],[0,-64],[70,-46],[-88,6],[88,6],[0,44]].forEach(([dx, dy], i) => { const sp = document.createElement('span'); sp.textContent = fx.e; sp.style.setProperty('--dx', dx + 'px'); sp.style.setProperty('--dy', dy + 'px'); sp.style.animationDelay = (i * 0.05) + 's'; parts.appendChild(sp);});
@@ -2297,7 +2284,7 @@ if (fxEnabled() && def.hp <= 0) setTimeout(() => floatText(def, '💥擊破！',
 addStats(att, def, dmg);
 };
 const tdLog = terrainDef(def);
-if (sk) { if (!G._fxLog) G._fxLog = []; G._fxLog.push(sk.name); speakSkill(att, sk); }
+if (sk) { if (!G._fxLog) G._fxLog = []; G._fxLog.push(sk.name); playBattleSfx('skill'); }
 await stageBattle(att, def, { charge: !!sk, kind: actKind(att, def, sk), fx, label: att.name + ' 的' + label + '！', applyHit,
 logAfter: () => att.name + ' 的' + label + '！\n' + def.name + ' 受到 ' + dmg + ' 點傷害' + (tdLog !== 0? '（' + terrainAt(def.x, def.y).name + terrainDefLabel(tdLog) + '）': '') + (def.hp <= 0? '\n💥 ' + def.name + ' 被擊倒了！': '') });
 applyHit();
@@ -2357,7 +2344,7 @@ if (sk.type === 'heal') {
 const amt = sk.power + u.lv;
 let healApplied = false;
 const applyHeal = () => { if (healApplied) return; healApplied = true; target.hp = Math.min(target.maxhp, target.hp + amt); floatText(target, '+' + amt, 'heal'); };
-if (!G._fxLog) G._fxLog = []; G._fxLog.push(sk.name); speakSkill(u, sk);
+if (!G._fxLog) G._fxLog = []; G._fxLog.push(sk.name); playBattleSfx('skill');
 await stageBattle(u, target, { kind: 'heal', fx: SKILL_FX[sk.name] || { e: '💚', c: '#4ADE80' }, label: u.name + ' 施展「' + sk.name + '」！', applyHit: applyHeal, logAfter: u.name + ' 施展「' + sk.name + '」！\n' + target.name + ' 回復 ' + amt + ' 點 HP' });
 applyHeal();
 if (u!== target) gainExp(u, 10);
@@ -2365,7 +2352,7 @@ if (u!== target) gainExp(u, 10);
 const victims = G.units.filter(v => v.hp > 0 && v.side!== u.side && Math.abs(v.x - target.x) + Math.abs(v.y - target.y) <= 1);
 let aoeApplied = false;
 const applyAoe = () => { if (aoeApplied) return; aoeApplied = true; const fxA = SKILL_FX[sk.name] || { c: '#F5D67B' }; for (const v of victims) { const dmg = calcDamage(u, v, sk.power); v.hp = Math.max(0, v.hp - dmg); floatText(v, '-' + dmg, (fxEnabled() && lastCrit) ? 'crit' : ''); if (fxEnabled() && v.hp <= 0) floatText(v, '💥擊破！', 'ko'); addStats(u, v, dmg); hurtAnim(v, fxA, v.x - u.x, v.y - u.y); } };
-if (!G._fxLog) G._fxLog = []; G._fxLog.push(sk.name); speakSkill(u, sk);
+if (!G._fxLog) G._fxLog = []; G._fxLog.push(sk.name); playBattleSfx('skill');
 await stageBattle(u, target, { kind: 'cast', fx: SKILL_FX[sk.name] || { e: '⚡', c: '#FDE047' }, label: u.name + ' 施展「' + sk.name + '」！', applyHit: applyAoe, hold: 850,
 logAfter: () => victims.map(v => v.name + ' 受到重創' + (terrainDef(v) !== 0? '（' + terrainAt(v.x, v.y).name + terrainDefLabel(terrainDef(v)) + '）': '') + (v.hp <= 0? '，被擊倒！': '')).join('\n') });
 applyAoe();
@@ -2398,7 +2385,6 @@ return false;
 }
 function onStageClear() {
 G.over = true;
-setBgmZone('victory', true);
 const stages = stagesOf(G.chapter);
 const last = G.stageIdx >= stages.length - 1;
 const hasNextChapter = G.chapter + 1 < CHAPTERS.length;
@@ -2427,7 +2413,6 @@ $('result-overlay').classList.remove('hidden');
 }
 function onStageFail() {
 G.over = true;
-setBgmZone('opening');
 $('result-title').textContent = '💀 敗北……';
 $('result-body').textContent = '封神之路暫時受挫。\n調整站位、善用地形与宝貝，再戰一次吧！\n（等級經驗會保留）';
 $('result-btn').textContent = '↩ 重新挑戰本關';
@@ -2500,7 +2485,7 @@ const trySkill = async () => {
  e.mp -= e.skill.cost; G.busy = true;
  if (e.skill.type==='aoe') {
    let applied=false; const applyAoe=()=>{ if(applied)return; applied=true; victims.forEach(v=>{ const dmg=calcDamage(e,v,e.skill.power); v.hp=Math.max(0,v.hp-dmg); floatText(v,'-'+dmg,(fxEnabled()&&lastCrit)?'crit':''); if(fxEnabled()&&v.hp<=0)floatText(v,'💥擊破！','ko'); addStats(e,v,dmg); }); };
-   if(!G._fxLog)G._fxLog=[]; G._fxLog.push(e.skill.name); speakSkill(e,e.skill);
+   if(!G._fxLog)G._fxLog=[]; G._fxLog.push(e.skill.name); playBattleSfx('skill');
    await stageBattle(e,t,{kind:'cast',fx:SKILL_FX[e.skill.name]||{e:'⚡',c:'#FDE047'},label:e.name+' 施展「'+e.skill.name+'」！',applyHit:applyAoe,hold:850,logAfter:()=>victims.map(v=>v.name+' 受到重創'+(v.hp<=0?'，被擊倒！':'')).join('\n')});
    applyAoe(); if(isFireSkill(e.skill)){ victims.forEach(v=>igniteTile(v.x,v.y)); igniteTile(t.x,t.y); }
  } else {
@@ -2811,9 +2796,8 @@ $('cx-pv-name').textContent = d.name + '「' + d.skill.name + '」';
 const parts = $('cx-pv-parts'); parts.innerHTML = '';
 [[-80,-52],[0,-72],[80,-52],[-98,8],[98,8],[0,52]].forEach(([dx, dy], i) => { const sp = document.createElement('span'); sp.textContent = fx.e; sp.style.setProperty('--dx', dx + 'px'); sp.style.setProperty('--dy', dy + 'px'); sp.style.animationDelay = (i * 0.05) + 's'; parts.appendChild(sp);});
 box.classList.remove('hidden');
-speakSkill(Object.assign({cid:key,side:HEROES[key]?'hero':'enemy'},d), d.skill);
 }
-function closeSkillPreview() { $('cx-preview').classList.add('hidden'); if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} } }
+function closeSkillPreview() { $('cx-preview').classList.add('hidden'); }
 function setCodexFilter(f) { codexFilter = f; renderCodex(); }
 function renderCodex() {
 ['all', 'hero', 'foe'].forEach(f => { const b = $('cx-tab-' + f); if (b) b.classList.toggle('on', codexFilter === f); });
@@ -2937,73 +2921,6 @@ function applyAssets() {
   document.head.appendChild(sc);
 })();
 
-
-/* ===== 原創配樂狀態機：opening(開頭標題)/map(關卡地圖)/battle(戰鬥)/victory(勝利) 四軌獨立 =====
-   music.js 背景載入（96kbps 內嵌），未到齊遊戲照常可玩。
-   戰鬥時切斷背景樂切戰鬥曲，戰鬥結束恢復背景樂並保留播放位置（pause 不歸零）。
-   v56緊張感重製：關卡地圖138bpm太鼓低弦琵琶戰國緊迫風、戰鬥164bpm更激烈，音量開頭0.75/地圖0.8/戰鬥0.85/勝利0.8。 */
-let bgmOn = true; try { bgmOn = localStorage.getItem('hoshin_bgm_on') !== '0'; } catch (e) {}
-let bgmZone = 'opening', bgmUnlocked = false, bgmReady = false;
-const BGM_IDS = { opening: 'bgm-opening', map: 'bgm-map', battle: 'bgm-battle', victory: 'bgm-victory' };
-const BGM_VOL = { 'bgm-opening': 0.75, 'bgm-map': 0.8, 'bgm-battle': 0.85, 'bgm-victory': 0.8 };
-function bgmEl(zone) { return document.getElementById(BGM_IDS[zone]); }
-function refreshBgmBtns() {
-  const b = $('btn-bgm'); if (b) b.textContent = bgmOn ? '🎵' : '🔕';
-  const t = $('btn-bgm-title'); if (t) t.textContent = bgmOn ? '🎵 配樂：開' : '🔕 配樂：關';
-}
-function bgmApply(restart) {
-  refreshBgmBtns();
-  const activeId = BGM_IDS[bgmZone];
-  [...new Set(Object.values(BGM_IDS))].forEach(id => {
-    const a = document.getElementById(id); if (!a) return;
-    a.volume = BGM_VOL[id] || 0.38; a.loop = true;
-    if (bgmOn && bgmUnlocked && bgmReady && id === activeId) {
-      if (restart) { try { a.currentTime = 0; } catch (e) {} }
-      const pr = a.play(); if (pr && pr.then) pr.then(() => { const eb = $('bgm-enable'); if (eb) eb.classList.add('hidden'); }).catch(() => { const eb = $('bgm-enable'); if (eb && bgmOn) eb.classList.remove('hidden'); });
-    } else if (!a.paused) a.pause(); /* pause 保留 currentTime，恢復時接續播放 */
-  });
-  window.__bgmState = { zone: bgmZone, on: bgmOn, unlocked: bgmUnlocked, ready: bgmReady };
-}
-function setBgmZone(zone, restart) { if (!BGM_IDS[zone]) return; bgmZone = zone; bgmApply(!!restart); }
-function toggleBgm() {
-  bgmOn = !bgmOn; bgmUnlocked = true;
-  try { localStorage.setItem('hoshin_bgm_on', bgmOn ? '1' : '0'); } catch (e) {}
-  dismissBgmGate(); bgmApply();
-}
-function dismissBgmGate() { const g = $('bgm-gate'); if (g) g.classList.add('hidden'); }
-function unlockBgm() { bgmUnlocked = true; if (!bgmOn) { bgmOn = true; try { localStorage.setItem('hoshin_bgm_on', '1'); } catch (e) {} } dismissBgmGate(); bgmApply(); }
-(function initBgmGate() {
-  const g = $('bgm-gate'); if (!g) return;
-  g.classList.remove('hidden');
-  if (!bgmOn) { const t = g.querySelectorAll('div')[2]; if (t) t.textContent = '配樂目前關閉・點擊開啟配樂進入'; }
-  g.addEventListener('pointerdown', e => { if (e.target && e.target.id === 'bgm-gate-mute') return; unlockBgm(); });
-  const mute = $('bgm-gate-mute');
-  if (mute) mute.addEventListener('pointerdown', e => { e.stopPropagation(); if (bgmOn) toggleBgm(); else { bgmUnlocked = true; dismissBgmGate(); bgmApply(); } });
-  document.addEventListener('pointerdown', function kick() {
-    if (bgmOn) { bgmUnlocked = true; bgmApply(); }
-  }, true);
-  const eb = $('bgm-enable');
-  if (eb) eb.addEventListener('pointerdown', e => { e.stopPropagation(); unlockBgm(); });
-  refreshBgmBtns(); bgmApply();
-})();
-(function loadMusic() {
-  const applyMusic = function () {
-    try {
-      const M = window.__HOSHIN_MUSIC__ || {};
-      ['opening', 'map', 'battle', 'victory'].forEach(z => { const a = bgmEl(z); if (a && M[z]) { a.src = M[z]; a.preload = 'auto'; a.muted = false; try { a.load(); } catch (e) {} a.addEventListener('canplay', () => bgmApply()); } });
-      bgmReady = true; bgmApply();
-      if (bgmOn && !bgmUnlocked) {
-        const a = bgmEl(bgmZone);
-        if (a) { a.volume = BGM_VOL[a.id] || 0.7; const pr = a.play(); if (pr && pr.then) pr.then(() => { bgmUnlocked = true; dismissBgmGate(); bgmApply(); }).catch(() => { /* 等使用者下一次點擊時由 pointerdown 重試 */ }); }
-      } else bgmApply();
-    } catch (e) {}
-  };
-  if (window.__HOSHIN_MUSIC__) { applyMusic(); return; }
-  const sc = document.getElementById('music-js') || document.createElement('script');
-  if (!sc.src) { sc.src = 'music.js'; sc.async = true; document.head.appendChild(sc); }
-  sc.addEventListener('load', applyMusic);
-  sc.addEventListener('error', function () { dismissBgmGate(); });
-})();
 
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {});}
 </script>
