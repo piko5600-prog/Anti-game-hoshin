@@ -640,8 +640,8 @@ button { font-family:inherit; cursor:pointer;}
 .sf-fighter{position:absolute;bottom:9%;height:76%;width:34%;z-index:3;transform-origin:50% 94%}
 .sf-fighter.def{left:5%}.sf-fighter.att{right:5%}
 .sf-doll-img{height:100%;max-width:100%;object-fit:contain;display:block;margin:0 auto;filter:drop-shadow(0 5px 5px rgba(0,0,0,.55));transform-origin:50% 94%}
-.sf-fighter.def .sf-doll-img{transform:perspective(520px) rotateY(44deg)}
-.sf-fighter.att .sf-doll-img{transform:scaleX(-1) perspective(520px) rotateY(44deg)}
+.sf-fighter.def .sf-doll-img{transform:none}
+.sf-fighter.att .sf-doll-img{transform:scaleX(-1)}
 .sf-token{position:absolute;bottom:14%;font-size:72px;z-index:3}.sf-token.def{left:12%}.sf-token.att{right:12%}
 .sf-portrait{position:absolute;left:6px;top:6px;width:23%;aspect-ratio:1/1.08;z-index:5;border:3px solid #D9A441;outline:1px solid #5B3A12;background:#E8D9A8;overflow:hidden}
 .sf-portrait img{width:100%;height:100%;object-fit:cover}
@@ -672,8 +672,8 @@ button { font-family:inherit; cursor:pointer;}
 .unit.hurt img.sprite{filter:brightness(2.2) sepia(.7) hue-rotate(-35deg) saturate(2.4)!important}
 /* v72 地圖敵我面朝對方：我方朝右、敵方朝左，鏡像＋3/4側身＋底座朝向箭頭 */
 .unit img.sprite{transition:transform .25s ease;transform-origin:50% 100%}
-.unit.face-right img.sprite{transform:perspective(420px) rotateY(48deg)}
-.unit.face-left img.sprite{transform:scaleX(-1) perspective(420px) rotateY(48deg)}
+.unit.face-right img.sprite{transform:none}
+.unit.face-left img.sprite{transform:scaleX(-1)}
 .unit.face-left .base::after,.unit.face-right .base::after{content:'';position:absolute;top:50%;width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent}
 .unit.face-right .base::after{right:-13px;transform:translateY(-50%);border-left:11px solid #38BDF8}
 .unit.face-left .base::after{left:-13px;transform:translateY(-50%);border-right:11px solid #F87171}
@@ -898,6 +898,9 @@ window.dismissRotateHint=function(){document.body.classList.add('rotate-dismisse
 const PORTRAITS = {}; /* 圖片由 assets.js 背景載入後填入（漸進載入） */
 
 const SPRITES = {}; /* 圖片由 assets.js 背景載入後填入（漸進載入） */
+const FRAMES = {}; /* v75 Q版8格幀：[側面,蓄勢,揮擊,收招,結印,受擊] frames1/2.js 背景載入 */
+function frameOf(cid,i){ const f=FRAMES[cid]; return f&&f[i]?f[i]:null; }
+function setFrame(u,i){ const el=unitEl(u); if(!el) return; const im=el.querySelector('img.sprite'); const src=frameOf(u.cid,i); if(im&&src) im.src=src; }
 
 const TERRAIN = {
 '.': { name:'平原', emoji:'', cost:{foot:1, fly:1}, def:0},
@@ -1968,7 +1971,7 @@ if (!u.facing) { const foes = G.units.filter(v => v.side !== u.side && v.hp > 0)
 el.classList.add('face-' + u.facing); el.dataset.facing = u.facing;
 if (u.x === 0) { el.style.left = '4%'; el.style.right = '-32%'; } else if (u.x === 11) { el.style.right = '4%'; el.style.left = '-32%'; } /* v68 邊欄公仔向內收不裁切 */
 el.addEventListener('click', e => { e.stopPropagation(); routeBoardClick(u.x, u.y, e); });
-const spr = SPRITES[u.cid];
+const spr = frameOf(u.cid,0) || SPRITES[u.cid];
     if (spr) { el.classList.add('fig'); const bs = document.createElement('div'); bs.className = 'base'; el.appendChild(bs); const im = document.createElement('img'); im.className = 'sprite'; im.src = spr; im.alt = u.name; el.appendChild(im); }
     else if (u.img) { const im = document.createElement('img'); im.src = u.img; im.alt = u.name; el.appendChild(im);}
 else { const sp = document.createElement('span'); sp.className = 'token'; sp.textContent = u.token || (u.name? u.name[0]: '🙂'); if (!u.token) { sp.style.color = '#24304D'; sp.style.fontWeight = '900'; } el.appendChild(sp);}
@@ -2643,7 +2646,7 @@ return a.finished.catch(() => {}).then(() => { if (!keep) { try { a.cancel(); } 
 }
 function hurtAnim(def, fx, ox, oy) {
 const D = poseEl(def); if (!D.el) return;
-D.el.classList.add('hurt');
+D.el.classList.add('hurt'); setFrame(def,5);
 const len = Math.hypot(ox, oy) || 1, kx = ox / len * 7, ky = oy / len * 7;
 /* v71 受擊者轉朝向攻擊者：攻擊者在左→朝左、在右→朝右（ox 為受擊者減攻擊者） */
 const faceDir = ox > 0 ? -1 : ox < 0 ? 1 : (oy > 0 ? -1 : 1);
@@ -2671,7 +2674,7 @@ dollAnim(D.el, [ /* 擊退 */
 { transform: 'translate(0,0)' }
 ], 520, 'ease-out');
 }
-setTimeout(() => { if (D.el) D.el.classList.remove('hurt'); }, FAST() ? 60 : 700 / (window.__speedMul || 1));
+setTimeout(() => { if (D.el) D.el.classList.remove('hurt'); if (def.hp>0) setFrame(def,0); }, FAST() ? 60 : 700 / (window.__speedMul || 1));
 }
 function healAnim(target) {
 const D = poseEl(target); if (!D.el) return;
@@ -2689,7 +2692,7 @@ if (typeof G !== 'undefined' && G) { if (!G._actLog) G._actLog = []; G._actLog.p
 const phase = n => log.phases.push(n);
 let hitDone = false;
 const hit = () => { if (!hitDone) { hitDone = true; phase('hit'); if (onHit) onHit(); } };
-if (FAST() || !fxEnabled()) { phase('windup'); phase('strike'); hit(); phase('recover'); return; }
+if (FAST() || !fxEnabled()) { phase('windup'); phase('strike'); hit(); phase('recover'); setFrame(att,3); return; }
 actSkip = false;
 const A = poseEl(att);
 if (!A.el) { hit(); return; }
@@ -2706,21 +2709,14 @@ A.el.classList.add('acting');
 const wtype = kind === 'heal' ? 'heal' : weaponOf(att, opts.sk || null);
 logMove(att, wtype, opts.sk || null);
 A.el.querySelectorAll('.map-weapon').forEach(e => e.remove());
-const mwpn = document.createElement('div'); mwpn.className = 'map-weapon';
-mwpn.innerHTML = weaponSVG(wtype === 'heal' ? 'cast' : wtype, fx && fx.c);
-if (dir > 0) mwpn.style.transform = 'scaleX(-1)'; /* 槍尖朝向目標 */
-A.el.appendChild(mwpn);
-const MW = (frames, dur) => dollAnim(mwpn, frames.map(f => Object.assign({}, f, { transform: (dir > 0 ? 'scaleX(-1) ' : '') + (f.transform || '') })), dur, 'ease-out', true);
+const MW = () => Promise.resolve(); /* v75 武器已在Q版幀圖中握手，不再疊武器圖示 */
 try {
 if (opts.delay) { phase('charge'); await sleep(opts.delay); if (actSkip) throw 'skip'; }
 phase('turn'); /* v71 先轉身面向對方再出手：原本朝右轉朝左、原本朝左轉朝右 */
-await dollAnim(A.spr, [
-{ transform: 'scaleX(' + (-dir) + ') perspective(420px) rotateY(-48deg)' },
-{ transform: B + 'perspective(420px) rotateY(38deg)', offset: .55 },
-{ transform: B + 'rotate(0deg)' }
-], 240, 'ease-out');
+setFrame(att,0);
+await dollAnim(A.spr, [{ transform: B + 'translateY(0)' }, { transform: B + 'translateY(-4px)', offset:.5 }, { transform: B + 'translateY(0)' }], 180, 'ease-out');
 if (actSkip) throw 'skip';
-phase('windup');
+phase('windup'); setFrame(att, kind==='cast'||kind==='heal' ? 4 : 1);
 if (kind === 'melee') {
 await dollAnim(A.spr, [
 { transform: B + 'rotate(0deg)' },
@@ -2728,7 +2724,7 @@ await dollAnim(A.spr, [
 { transform: B + 'translateY(4px) scale(1.07,.87) rotate(-13deg)', filter: glow }
 ], 200, 'ease-out');
 if (actSkip) throw 'skip';
-phase('strike');
+phase('strike'); setFrame(att,2);
 const lx = ox * .74, ly = oy * .74;
 await Promise.all([
 dollAnim(A.el, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + lx + 'px,' + ly + 'px)' }], 195, 'cubic-bezier(.3,1.5,.5,1)'),
@@ -2747,7 +2743,7 @@ else MW([{ transform: 'translateX(5px) rotate(8deg)' }, { transform: 'translateX
 hit();
 if (def) { spawnImpact(def, fx || { s: 'sword', c: '#FACC15' }); hurtAnim(def, fx, ox, oy); }
 await sleep(155);
-phase('recover');
+phase('recover'); setFrame(att,3);
 A.el.style.transition = 'transform ' + Math.round(230 / (window.__speedMul || 1)) + 'ms ease-out';
 A.el.style.transform = '';
 await dollAnim(A.spr, [
@@ -2762,7 +2758,7 @@ await dollAnim(A.spr, [
 { transform: B + 'translateY(2px) scale(1.05,.91) rotate(-13deg)', filter: glow }
 ], 205, 'ease-out');
 if (actSkip) throw 'skip';
-phase('strike');
+phase('strike'); setFrame(att,2);
 const throwP = dollAnim(A.spr, [
 { transform: B + 'translateY(2px) rotate(-13deg)' },
 { transform: B + 'translateY(-12px) scale(.96,1.09) rotate(9deg)', filter: glow, offset: .5 },
@@ -2772,7 +2768,7 @@ if (def) launchProjectile(att, def, fx);
 await Promise.all([throwP, sleep(445)]);
 hit();
 if (def) { spawnImpact(def, fx || { s: 'ring', c: '#FACC15' }); hurtAnim(def, fx, ox, oy); }
-phase('recover');
+phase('recover'); setFrame(att,3);
 await dollAnim(A.spr, [
 { transform: B + 'rotate(18deg)' },
 { transform: B + 'translateY(-4px) rotate(-4deg)', offset: .55 },
@@ -2785,7 +2781,7 @@ await dollAnim(A.spr, [
 { transform: B + 'translateY(-14px) scale(1.08) rotate(-11deg)', filter: glow }
 ], 430, 'ease-in-out');
 if (actSkip) throw 'skip';
-phase('strike');
+phase('strike'); setFrame(att,4);
 await dollAnim(A.spr, [
 { transform: B + 'translateY(-14px) scale(1.08) rotate(-11deg)' },
 { transform: B + 'translateY(-5px) scale(.97,1.05) rotate(8deg)', offset: .5 },
@@ -2797,7 +2793,7 @@ await sleep(opts.castHold || 215);
 hit();
 if (kind === 'heal') healAnim(def);
 else if (def && !opts.noHurt) hurtAnim(def, fx, ox, oy);
-phase('recover');
+phase('recover'); setFrame(att,3);
 await dollAnim(A.spr, [
 { transform: B + 'translateY(3px) rotate(17deg)' },
 { transform: B + 'translateY(-4px) rotate(-4deg)', offset: .55 },
@@ -2808,7 +2804,7 @@ await dollAnim(A.spr, [
 if (e !== 'skip') throw e;
 hit();
 } finally {
-A.el.querySelectorAll('.map-weapon').forEach(e => e.remove());
+A.el.querySelectorAll('.map-weapon').forEach(e => e.remove()); setFrame(att,0);
 A.el.classList.remove('acting');
 A.el.style.transition = '';
 A.el.style.transform = '';
@@ -2974,7 +2970,7 @@ G._fxLog.push(sk.name);
 const fx = SKILL_FX[sk.name] || { e:'✨', c:'#F5D67B'};
 const box = $('skill-fx'); if (!box) return;
 const img = $('sfx-sprite');
-img.src = SPRITES[caster.cid] || caster.img || ''; img.style.visibility = (SPRITES[caster.cid] || caster.img)? 'visible': 'hidden';
+img.src = frameOf(caster.cid,4) || SPRITES[caster.cid] || caster.img || ''; img.style.visibility = img.src? 'visible': 'hidden';
 const dir = target && target.x < caster.x? -1: 1;
 box.style.setProperty('--sfx-c', fx.c);
 img.style.setProperty('--sfx-lunge', (dir * 14) + 'px'); img.style.setProperty('--sfx-face', dir); caster.facing = dir < 0 ? 'left' : 'right'; /* v71 施法者轉朝向目標 */
@@ -3704,6 +3700,7 @@ function applyAssets() {
   sc.onerror = function () { /* 資產載入失敗：維持佔位圖，遊戲照常可玩 */ };
   document.head.appendChild(sc);
 })();
+(function loadFrames() { [1,2].forEach(function(n){ const sc=document.createElement('script'); sc.src='frames'+n+'.js'; sc.async=true; sc.onload=function(){ try{ Object.assign(FRAMES, window['__HOSHIN_FRAMES'+n]||{}); window.__framesReady=Object.keys(FRAMES).length; if(typeof G!=='undefined'&&G&&!G.busy) renderAll(); }catch(e){} }; document.head.appendChild(sc); }); })();
 (function loadMaps() {
   const sc = document.createElement('script');
   sc.src = 'maps.js';
