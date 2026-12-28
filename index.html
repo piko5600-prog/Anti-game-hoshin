@@ -927,7 +927,9 @@ skill:{ name:'鼻哼白光', type:'bind', power:1.25, rmin:1, rmax:3, cost:9, de
 chongheihu: { name:'崇黑虎', cls:'曹州侯・歸周', hp:44, mp:14, atk:18, def:11, mov:5, rmin:1, rmax:1, mtype:'foot', growth:{hp:6,atk:2,def:2,mp:1},
 skill:{ name:'鐵嘴神鷹', type:'dmg', power:1.55, rmin:1, rmax:3, cost:9, desc:'紅葫蘆放鐵嘴神鷹・威力155%・射程1~3'}},
 chenqi: { name:'陳奇', cls:'哼哈二將・哈將', hp:40, mp:16, atk:16, def:10, mov:5, rmin:1, rmax:2, mtype:'foot', growth:{hp:5,atk:2,def:1,mp:2},
-skill:{ name:'口哈黃氣', type:'aoe', power:1.25, rmin:1, rmax:3, cost:10, desc:'口哈黃氣散魂・範圍威力125%・射程1~3'}}
+skill:{ name:'口哈黃氣', type:'aoe', power:1.25, rmin:1, rmax:3, cost:10, desc:'口哈黃氣散魂・範圍威力125%・射程1~3'}},
+taikobo_fuxi: { name:'太公望・伏羲', cls:'最初的仙人・伏羲甦醒', hp:62, mp:34, atk:23, def:15, mov:5, rmin:1, rmax:2, mtype:'foot', growth:{hp:6,atk:2,def:2,mp:3},
+skill:{ name:'伏羲八卦陣', type:'aoe', power:1.5, rmin:1, rmax:3, cost:13, desc:'八卦定乾坤・範圍威力150%・射程1~3'}}
 };
 
 const FOES = {
@@ -1053,7 +1055,11 @@ skill:{ name:'太陽神針', type:'dmg', power:1.55, rmin:1, rmax:3, cost:10}},
 huximei: { name:'胡喜媚', cls:'軒轅墳三妖・九頭雉雞精', boss:true, hp:70, mp:22, atk:20, def:11, mov:5, rmin:1, rmax:2, mtype:'foot',
 skill:{ name:'九頭雉鳴', type:'aoe', power:1.3, rmin:1, rmax:3, cost:11}},
 shinkouhyou2: { name:'申公豹', cls:'叛道妖仙・決戰型態', boss:true, hp:86, mp:26, atk:22, def:13, mov:6, rmin:1, rmax:2, mtype:'foot',
-skill:{ name:'黑點虎・開天珠', type:'aoe', power:1.4, rmin:1, rmax:3, cost:12}}
+skill:{ name:'黑點虎・開天珠', type:'aoe', power:1.4, rmin:1, rmax:3, cost:12}},
+nuwa: { name:'女媧', cls:'歴史の案内人・前哨', boss:true, hp:96, mp:30, atk:23, def:14, mov:5, rmin:1, rmax:3, mtype:'fly',
+skill:{ name:'歴史改寫', type:'dmg', power:1.6, rmin:1, rmax:3, cost:12}},
+nuwa2: { name:'女媧', cls:'歴史の案内人・決戰型態', boss:true, hp:110, mp:34, atk:24, def:15, mov:5, rmin:1, rmax:3, mtype:'fly',
+skill:{ name:'歴史改寫・終焉', type:'aoe', power:1.45, rmin:1, rmax:3, cost:14}}
 };
 
 
@@ -1404,6 +1410,43 @@ intro:[ ['shinkouhyou','呵呵呵……太公望，摘星樓燒了，妲己敗�
 ['taikobo','申公豹，你蛊惑多少仙人下山送死——今日騎著黑點虎來，是要與我了結這段宿怨嗎？'],
 ['shinkouhyou','道友請留步——這句話，我對無數人說過。今日，我對你說：太公望，留步！開天珠！'],
 ['nataku','少廢話！火尖槍伺候——宿敵決戰，開始！']]}
+]},
+{ id:'ch10', name:'第十章・女媧', sub:'漫畫版最終章・歴史の案内人與封神大典', lvStart:20, stages: [
+{ name:'第十章之一・歴史の案内人', sub:'女媧現身・歴史導正實驗',
+map: ['.....CX.....', '.TT..CC..TT.', '.TT......TT.', '....T..T....', '.M........M.', '.M..T..T..M.', '............', '.TT......TT.', '.....TT.....'],
+heroes:[ ['taikobo',5,8],['supushan',4,8],['nataku',6,8],['youzen',3,7],['tenka',7,7],['huangfeihu',2,8],['dengchanyu',8,8],['dokouson',8,7]],
+foes:[ ['nuwa',5,2,40],['wraith',3,1,37],['wraith',7,1,37],['caster',2,3,36],['caster',8,3,36],['brute',4,4,36],['brute',6,4,36]],
+intro:[ ['nuwa','終於走到這一步了，太公望。我是女媧——歴史の案内人。封神計画從一開始，就是我「歴史導正」的實驗。'],
+['taikobo','女媧……！妲己說的是真的。我們打的每一仗、送上榜的每一位仙人，全在你的算計之中？'],
+['nuwa','殷商當滅、周室當興，仙人當歸榜——歴史只能沿著我寫好的軌道前進。偏離軌道者，我親手改寫。'],
+['youzen','天眼所見，她周身的氣……不是妖氣，是遠比聖人更古老的存在。太公望，小心！'],
+['taikobo','不管是不是實驗，眾仙的性命不是棋子！全員——迎戰女媧！']]},
+{ name:'第十章之二・伏羲揭曉', sub:'太公望真身・最初的仙人甦醒',
+map: ['..M...TT..M.', '.MMM..TT....', '..M....TT.C.', '....TT......', '.TT......X..', '....TT......', '..M....TT.C.', '.MMM..TT....', '..M...TT..M.'],
+heroes:[ ['taikobo_fuxi',1,4],['supushan',0,3],['yuanshi',0,5],['taishang',1,6],['zhunti',0,2],['youzen',2,5],['nataku',2,2],['tenka',1,7]],
+foes:[ ['nuwa',10,4,42],['wraith',8,2,38],['wraith',8,6,38],['caster',11,1,37],['caster',11,7,37],['brute',8,4,37],['archer',11,4,36]],
+intro:[ ['nuwa','太公望，你還沒想起來嗎？你根本不是崑崙的普通道士——你的魂魄，比我還要古老。'],
+['taikobo_fuxi','頭……好痛。八卦、河圖、最初的仙人……我想起來了。我是伏羲——與你一同看著這個世界誕生的，伏羲！'],
+['yuanshi','伏羲大人甦醒了。封神計画真正的執行者，從來都是您自己。'],
+['nuwa','呵呵，終於醒了，老朋友。那就讓我看看，你要如何守護這段被我改寫的歴史！'],
+['taikobo_fuxi','歴史不是任何人的實驗品。女媧——伏羲八卦陣，定乾坤！']]},
+{ name:'第十章之三・最終決戰', sub:'眾仙總動員・歴史改寫之力',
+map: ['....TT......', '.T..TT...M..', '.....CC.....', '..TT.CC..X..', '............', '..TT......C.', '.........T..', '.M....TT....', '....TT......'],
+heroes:[ ['taikobo_fuxi',1,4],['supushan',0,3],['youzen',2,3],['nataku',2,5],['tenka',1,2],['huangfeihu',1,6],['dengchanyu',0,6],['dokouson',2,6],['yuanshi',0,4],['zhunti',0,2]],
+foes:[ ['nuwa2',10,4,44],['wraith',8,1,39],['wraith',8,7,39],['caster',11,2,38],['caster',11,6,38],['brute',8,3,38],['brute',9,5,38],['archer',11,4,37]],
+intro:[ ['nuwa2','歴史改寫・終焉——我要把這段歴史，連同你們所有人，一起抹去重寫！'],
+['nataku','少廢話！小爺的火尖槍，可不管什麼歴史不歴史！'],
+['huangfeihu','飛虎軍、全軍——不，崑崙眾仙，總動員！這一戰，為所有上榜的英靈而打！'],
+['yuanshi','崑崙、西方、天庭——眾仙聽令，隨伏羲大人，決戰女媧！'],
+['taikobo_fuxi','大家……謝謝。走吧，最終決戰——我們的歴史，由我們自己寫！']]},
+{ name:'第十章之四・封神大典', sub:'封神榜完成・守護封神台儀式',
+map: ['.....CC.....', '.TT..CC..TT.', '.TT......TT.', '............', '.M........M.', '............', '.TT......TT.', '.TT......TT.', '............'],
+heroes:[ ['taikobo_fuxi',5,7],['supushan',6,7],['youzen',4,7],['nataku',3,8],['tenka',7,8],['huangfeihu',2,7],['dengchanyu',8,7],['dokouson',9,8],['raishinshi',1,8],['igo',10,7],['lijing',4,8],['yunzhongzi',6,8]],
+foes:[ ['wraith',2,1,28],['wraith',9,1,28],['wraith',1,3,28],['wraith',10,3,28]],
+intro:[ ['taikobo_fuxi','封神台築成，封神榜即將完成。只剩女媧留下的歴史殘影，還在妄圖改寫最後一筆。'],
+['youzen','全員閱兵列陣——守護封神台，擊退殘影，讓封神大典圓滿完成！'],
+['nataku','哼，最後一戰了！打完這一仗，小爺要好好睡一覺！'],
+['taikobo_fuxi','眾仙英靈，歸榜封神；人間歴史，回到正軌。來吧——封神大典，開始！']]}
 ]}
 ];
 
@@ -1438,16 +1481,19 @@ if (!isPlainObj(d)) return null;
 if (!validProgress(d)) return null; /* v60: 章節/幕次損壞的主存檔視為無存檔，不再消毒成序章可繼續 */
 const cleared = sanitizeCleared(d.cleared);
 const lastCh = CHAPTERS[CHAPTERS.length - 1];
-const finished = d.finished === true && d.chapter === CHAPTERS.length - 1
-  && d.stage === lastCh.stages.length - 1 && cleared.includes(lastCh.id);
-return { chapter: d.chapter, stage: d.stage,
+/* v65: 舊版最終章通關存檔（finished）自動接續新章第一幕，不卡在已完結 */
+let chapter = d.chapter, stage = d.stage;
+if (d.finished === true && chapter < CHAPTERS.length - 1 && cleared.includes(CHAPTERS[chapter].id)) { chapter += 1; stage = 0; }
+const finished = d.finished === true && chapter === CHAPTERS.length - 1
+  && stage === lastCh.stages.length - 1 && cleared.includes(lastCh.id);
+return { chapter, stage,
 units: sanitizeUnits(d.units), cleared, finished, branch: sanitizeBranch(d.branch),
 ts: (typeof d.ts === 'number' && isFinite(d.ts) && d.ts > 0)? d.ts: 0 };
 }
 function loadSave() { try { saveData = sanitizeProgress(JSON.parse(localStorage.getItem(SAVE_KEY)), false);} catch(e) { saveData = null;} refreshContinueBtn();}
 function persistSave() { try { if(saveData) saveData.ts=Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));} catch(e) { try{toast('⚠️ 存檔寫入失敗（瀏覽器儲存空間不足），進度可能未保存');}catch(_){} } refreshContinueBtn(); }
 function refreshContinueBtn() { const b=$('btn-continue'); if(!b) return;
-if (saveData && saveData.finished) { b.disabled=true; b.textContent='📜 下一章製作中，敬請期待'; return; }
+if (saveData && saveData.finished) { b.disabled=true; b.textContent='📜 全劇終・封神榜完成（已完結）'; return; }
 b.disabled=!saveData;
 if(saveData && CHAPTERS[saveData.chapter]){ const st=CHAPTERS[saveData.chapter].stages[saveData.stage]; b.textContent='📜 繼續作戰・'+CHAPTERS[saveData.chapter].name+(st?'・'+st.name:''); }
 else b.textContent='📜 繼續作戰'; }
@@ -1511,7 +1557,7 @@ return !!d && Number.isInteger(d.chapter) && !!CHAPTERS[d.chapter]
 }
 function continueGame() {
 if (!saveData) return;
-if (saveData.finished) { toast('下一章製作中，敬請期待'); return; }
+if (saveData.finished) { toast('全劇終・封神榜完成（已完結）'); return; }
 const ch = saveData.chapter || 0;
 if (!CHAPTERS[ch]) { toast('存檔資料損壞，無法繼續；請開始新遊戲'); return; }
 startStage(ch, Math.min(Math.max(saveData.stage || 0, 0), stagesOf(ch).length - 1), true);
@@ -1653,7 +1699,8 @@ const STAGE_ART = [
 ['river','array','altar','storm'],
 ['greenpass','camps','pass','storm'],
 ['camps','storm','array','banners'],
-['pass','camps','tower','storm']
+['pass','camps','tower','storm'],
+['storm','altar','storm','banners']
 ];
 const MAP_ART = {};
 function applyStageArt() {
@@ -2045,7 +2092,7 @@ $('battle-overlay').classList.add('hidden');
 }
 document.addEventListener('DOMContentLoaded', () => { const ov = $('battle-overlay'); if (ov) ov.addEventListener('click', () => { sfSkip = true; }); });
 
-const SKILL_FX = { '太極符印':{e:'🟣',c:'#A855F7',s:'taichi'}, '命之吐息':{e:'💚',c:'#4ADE80',s:'heal'}, '火尖槍・乾坤圈':{e:'🔥',c:'#F97316',s:'fire'}, '哮天犬襲擊':{e:'💨',c:'#93C5FD',s:'dog'}, '莫邪宝劍':{e:'⚔️',c:'#FACC15',s:'sword'}, '風雷轟擊':{e:'⚡',c:'#FDE047',s:'thunder'}, '捆仙繩':{e:'🪢',c:'#D6A05A',s:'bind'}, '降魔杵':{e:'💥',c:'#FB923C',s:'crush'}, '開天珠':{e:'🔮',c:'#C084FC',s:'orb'}, '雌雄双鞭・雷撃':{e:'⚡',c:'#FDE047',s:'thunder'}, '定海珠連撃':{e:'🔵',c:'#60A5FA',s:'orb'}, '魅惑妖香':{e:'🌸',c:'#F9A8D4',s:'charm'}, '通天神火柱':{e:'🔥',c:'#F97316',s:'fire'}, '九龍神火罩':{e:'🐉',c:'#EF4444',s:'fire'}, '玲瓏寶塔':{e:'🗼',c:'#FACC15',s:'tower'}, '畫戟寒波':{e:'🌊',c:'#38BDF8',s:'wave'}, '琵琶魔音':{e:'🎵',c:'#E879F9',s:'music'}, '讒言惑眾':{e:'💬',c:'#A8A29E',s:'speech'}, '佞臣令箭':{e:'🏹',c:'#F87171',s:'arrow'}, '神牛衝鋒':{e:'🐂',c:'#FFB74D',s:'crush'}, '連環雙刀':{e:'⚔️',c:'#A5D6A7',s:'sword'}, '開山大斧':{e:'🪓',c:'#FFCC80',s:'crush'}, '鎮關鐵戟':{e:'🔱',c:'#90CAF9',s:'sword'}, '火龍標':{e:'🐉',c:'#FF7043',s:'fire'}, '烈火計':{e:'🧨',c:'#FF5722',s:'fire'}, '呼名落馬術':{e:'💫',c:'#B388FF',s:'bind'}, '風林丸':{e:'⚫',c:'#90A4AE',s:'orb'}, '化血神刀':{e:'🩸',c:'#EF5350',s:'sword'}, '柴刀破軍':{e:'⚔️',c:'#BCAAA4',s:'sword'}, '南宮破陣槍':{e:'🔱',c:'#FFE082',s:'sword'}, '辛甲快劍':{e:'🗡️',c:'#B0BEC5',s:'sword'}, '遁龍樁':{e:'✨',c:'#FFAB40',s:'bind'}, '吳鉤雙劍':{e:'⚔️',c:'#81D4FA',s:'sword'}, '探子雙刀':{e:'🗡️',c:'#90A4AE',s:'sword'}, '雷音戟':{e:'⚡',c:'#4FC3F7',s:'thunder'}, '青雲劍・黑風':{e:'🌪️',c:'#4DB6AC',s:'sword'}, '混元傘・遮天':{e:'☂️',c:'#BA68C8',s:'bind'}, '碧玉琵琶・烈風':{e:'🎵',c:'#64B5F6',s:'music'}, '花狐貂襲擊':{e:'🦊',c:'#FFB74D',s:'dog'}, '飛石連打':{e:'🪨',c:'#BCAAA4',s:'crush'}, '毒龍絞':{e:'🐉',c:'#7CB342',s:'sword'}, '惡虎撲':{e:'🐯',c:'#FFB74D',s:'crush'}, '番天印':{e:'🔶',c:'#FFD54F',s:'crush'}, '陰陽鏡':{e:'🪞',c:'#F48FB1',s:'orb'}, '雌雄雙鞭・雷擊':{e:'⚡',c:'#FFEE58',s:'thunder'}, '破軍槍':{e:'🔱',c:'#B0BEC5',s:'sword'}, '斷浪刀':{e:'⚔️',c:'#80CBC4',s:'sword'}, '天絕陣':{e:'☠️',c:'#B0BEC5',s:'crush'}, '地烈陣':{e:'🌋',c:'#FF7043',s:'fire'}, '風吼陣':{e:'🌪️',c:'#4DB6AC',s:'bind'}, '寒冰陣':{e:'❄️',c:'#81D4FA',s:'orb'}, '金光陣':{e:'✨',c:'#FFD54F',s:'orb'}, '化血陣':{e:'🩸',c:'#EF5350',s:'sword'}, '烈焰陣':{e:'🔥',c:'#FF5722',s:'fire'}, '落魂陣':{e:'👻',c:'#9575CD',s:'bind'}, '紅水陣':{e:'🌊',c:'#E53935',s:'wave'}, '紅沙陣':{e:'🏜️',c:'#FFAB40',s:'crush'}, '追魂飛劍':{e:'🗡️',c:'#FCA5A5',s:'sword'}, '攝魂鈴':{e:'🔔',c:'#C4B5FD',s:'music'}, '金蛟剪':{e:'🐉',c:'#FDE68A',s:'shear'}, '斬仙飛刀':{e:'🌟',c:'#FEF9C3',s:'orb'}, '混元金斗':{e:'🌀',c:'#F59E0B',s:'orb'}, '縛龍索':{e:'🐉',c:'#EF4444',s:'bind'}, '九曲黃河陣':{e:'🌊',c:'#FACC15',s:'wave'}, '風袋':{e:'🌪️',c:'#A7F3D0',s:'bind'}, '戳目珠':{e:'🔴',c:'#F87171',s:'orb'}, '三寶玉如意':{e:'☯️',c:'#FDE68A',s:'crush'}, '太極圖':{e:'☯️',c:'#E7E5E4',s:'taichi'}, '五光石':{e:'💎',c:'#F472B6',s:'orb'}, '蜈蜂袋':{e:'🐛',c:'#84CC16',s:'bind'}, '雌雄双鞭・絶龍雷撃':{e:'⚡',c:'#FDE047',s:'thunder'}, '五火七禽扇':{e:'🔥',c:'#F97316',s:'fire'}, '定海神珠':{e:'🔵',c:'#60A5FA',s:'orb'}, '霧露乾坤網':{e:'🕸️',c:'#F9A8D4',s:'bind'}, '旗門遁':{e:'🚩',c:'#EF4444',s:'bind'}, '水火鋒':{e:'🌊',c:'#38BDF8',s:'wave'}, '白玉環':{e:'⭕',c:'#A7F3D0',s:'orb'}, '三頭六臂・番天印':{e:'🔶',c:'#FFD54F',s:'crush'}, '誅仙劍陣':{e:'⚔️',c:'#C084FC',s:'sword'}, '多寶塔':{e:'🗼',c:'#FACC15',s:'tower'}, '龍虎玉如意':{e:'🐉',c:'#FDE68A',s:'crush'}, '日月珠':{e:'☀️',c:'#2DD4BF',s:'orb'}, '無當劍訣':{e:'🗡️',c:'#93C5FD',s:'sword'}, '六魂幡':{e:'🏴',c:'#A855F7',s:'bind'}, '七寶妙樹':{e:'🌳',c:'#F59E0B',s:'bind'}, '鼻哼白光':{e:'💨',c:'#E7E5E4',s:'bind'}, '鐵嘴神鷹':{e:'🦅',c:'#F87171',s:'dog'}, '口哈黃氣':{e:'🟡',c:'#FACC15',s:'bind'}, '五色神光':{e:'🦚',c:'#2DD4BF',s:'orb'}, '地行突襲':{e:'🕳️',c:'#A16207',s:'crush'}, '太陽神針':{e:'☀️',c:'#FDE047',s:'arrow'}, '九頭雉鳴':{e:'🐔',c:'#E879F9',s:'music'}, '黑點虎・開天珠':{e:'🐯',c:'#C084FC',s:'orb'} };
+const SKILL_FX = { '太極符印':{e:'🟣',c:'#A855F7',s:'taichi'}, '命之吐息':{e:'💚',c:'#4ADE80',s:'heal'}, '火尖槍・乾坤圈':{e:'🔥',c:'#F97316',s:'fire'}, '哮天犬襲擊':{e:'💨',c:'#93C5FD',s:'dog'}, '莫邪宝劍':{e:'⚔️',c:'#FACC15',s:'sword'}, '風雷轟擊':{e:'⚡',c:'#FDE047',s:'thunder'}, '捆仙繩':{e:'🪢',c:'#D6A05A',s:'bind'}, '降魔杵':{e:'💥',c:'#FB923C',s:'crush'}, '開天珠':{e:'🔮',c:'#C084FC',s:'orb'}, '雌雄双鞭・雷撃':{e:'⚡',c:'#FDE047',s:'thunder'}, '定海珠連撃':{e:'🔵',c:'#60A5FA',s:'orb'}, '魅惑妖香':{e:'🌸',c:'#F9A8D4',s:'charm'}, '通天神火柱':{e:'🔥',c:'#F97316',s:'fire'}, '九龍神火罩':{e:'🐉',c:'#EF4444',s:'fire'}, '玲瓏寶塔':{e:'🗼',c:'#FACC15',s:'tower'}, '畫戟寒波':{e:'🌊',c:'#38BDF8',s:'wave'}, '琵琶魔音':{e:'🎵',c:'#E879F9',s:'music'}, '讒言惑眾':{e:'💬',c:'#A8A29E',s:'speech'}, '佞臣令箭':{e:'🏹',c:'#F87171',s:'arrow'}, '神牛衝鋒':{e:'🐂',c:'#FFB74D',s:'crush'}, '連環雙刀':{e:'⚔️',c:'#A5D6A7',s:'sword'}, '開山大斧':{e:'🪓',c:'#FFCC80',s:'crush'}, '鎮關鐵戟':{e:'🔱',c:'#90CAF9',s:'sword'}, '火龍標':{e:'🐉',c:'#FF7043',s:'fire'}, '烈火計':{e:'🧨',c:'#FF5722',s:'fire'}, '呼名落馬術':{e:'💫',c:'#B388FF',s:'bind'}, '風林丸':{e:'⚫',c:'#90A4AE',s:'orb'}, '化血神刀':{e:'🩸',c:'#EF5350',s:'sword'}, '柴刀破軍':{e:'⚔️',c:'#BCAAA4',s:'sword'}, '南宮破陣槍':{e:'🔱',c:'#FFE082',s:'sword'}, '辛甲快劍':{e:'🗡️',c:'#B0BEC5',s:'sword'}, '遁龍樁':{e:'✨',c:'#FFAB40',s:'bind'}, '吳鉤雙劍':{e:'⚔️',c:'#81D4FA',s:'sword'}, '探子雙刀':{e:'🗡️',c:'#90A4AE',s:'sword'}, '雷音戟':{e:'⚡',c:'#4FC3F7',s:'thunder'}, '青雲劍・黑風':{e:'🌪️',c:'#4DB6AC',s:'sword'}, '混元傘・遮天':{e:'☂️',c:'#BA68C8',s:'bind'}, '碧玉琵琶・烈風':{e:'🎵',c:'#64B5F6',s:'music'}, '花狐貂襲擊':{e:'🦊',c:'#FFB74D',s:'dog'}, '飛石連打':{e:'🪨',c:'#BCAAA4',s:'crush'}, '毒龍絞':{e:'🐉',c:'#7CB342',s:'sword'}, '惡虎撲':{e:'🐯',c:'#FFB74D',s:'crush'}, '番天印':{e:'🔶',c:'#FFD54F',s:'crush'}, '陰陽鏡':{e:'🪞',c:'#F48FB1',s:'orb'}, '雌雄雙鞭・雷擊':{e:'⚡',c:'#FFEE58',s:'thunder'}, '破軍槍':{e:'🔱',c:'#B0BEC5',s:'sword'}, '斷浪刀':{e:'⚔️',c:'#80CBC4',s:'sword'}, '天絕陣':{e:'☠️',c:'#B0BEC5',s:'crush'}, '地烈陣':{e:'🌋',c:'#FF7043',s:'fire'}, '風吼陣':{e:'🌪️',c:'#4DB6AC',s:'bind'}, '寒冰陣':{e:'❄️',c:'#81D4FA',s:'orb'}, '金光陣':{e:'✨',c:'#FFD54F',s:'orb'}, '化血陣':{e:'🩸',c:'#EF5350',s:'sword'}, '烈焰陣':{e:'🔥',c:'#FF5722',s:'fire'}, '落魂陣':{e:'👻',c:'#9575CD',s:'bind'}, '紅水陣':{e:'🌊',c:'#E53935',s:'wave'}, '紅沙陣':{e:'🏜️',c:'#FFAB40',s:'crush'}, '追魂飛劍':{e:'🗡️',c:'#FCA5A5',s:'sword'}, '攝魂鈴':{e:'🔔',c:'#C4B5FD',s:'music'}, '金蛟剪':{e:'🐉',c:'#FDE68A',s:'shear'}, '斬仙飛刀':{e:'🌟',c:'#FEF9C3',s:'orb'}, '混元金斗':{e:'🌀',c:'#F59E0B',s:'orb'}, '縛龍索':{e:'🐉',c:'#EF4444',s:'bind'}, '九曲黃河陣':{e:'🌊',c:'#FACC15',s:'wave'}, '風袋':{e:'🌪️',c:'#A7F3D0',s:'bind'}, '戳目珠':{e:'🔴',c:'#F87171',s:'orb'}, '三寶玉如意':{e:'☯️',c:'#FDE68A',s:'crush'}, '太極圖':{e:'☯️',c:'#E7E5E4',s:'taichi'}, '五光石':{e:'💎',c:'#F472B6',s:'orb'}, '蜈蜂袋':{e:'🐛',c:'#84CC16',s:'bind'}, '雌雄双鞭・絶龍雷撃':{e:'⚡',c:'#FDE047',s:'thunder'}, '五火七禽扇':{e:'🔥',c:'#F97316',s:'fire'}, '定海神珠':{e:'🔵',c:'#60A5FA',s:'orb'}, '霧露乾坤網':{e:'🕸️',c:'#F9A8D4',s:'bind'}, '旗門遁':{e:'🚩',c:'#EF4444',s:'bind'}, '水火鋒':{e:'🌊',c:'#38BDF8',s:'wave'}, '白玉環':{e:'⭕',c:'#A7F3D0',s:'orb'}, '三頭六臂・番天印':{e:'🔶',c:'#FFD54F',s:'crush'}, '誅仙劍陣':{e:'⚔️',c:'#C084FC',s:'sword'}, '多寶塔':{e:'🗼',c:'#FACC15',s:'tower'}, '龍虎玉如意':{e:'🐉',c:'#FDE68A',s:'crush'}, '日月珠':{e:'☀️',c:'#2DD4BF',s:'orb'}, '無當劍訣':{e:'🗡️',c:'#93C5FD',s:'sword'}, '六魂幡':{e:'🏴',c:'#A855F7',s:'bind'}, '七寶妙樹':{e:'🌳',c:'#F59E0B',s:'bind'}, '鼻哼白光':{e:'💨',c:'#E7E5E4',s:'bind'}, '鐵嘴神鷹':{e:'🦅',c:'#F87171',s:'dog'}, '口哈黃氣':{e:'🟡',c:'#FACC15',s:'bind'}, '五色神光':{e:'🦚',c:'#2DD4BF',s:'orb'}, '地行突襲':{e:'🕳️',c:'#A16207',s:'crush'}, '太陽神針':{e:'☀️',c:'#FDE047',s:'arrow'}, '九頭雉鳴':{e:'🐔',c:'#E879F9',s:'music'}, '黑點虎・開天珠':{e:'🐯',c:'#C084FC',s:'orb'}, '歴史改寫':{e:'📜',c:'#F9A8D4',s:'orb'}, '歴史改寫・終焉':{e:'🌌',c:'#E879F9',s:'orb'}, '伏羲八卦陣':{e:'☯️',c:'#FDE68A',s:'taichi'} };
 const SIGILS = {
 ring: fx => '<svg viewBox="0 0 200 200" width="190" height="190"><circle class="sig-ring" cx="100" cy="100" r="42" fill="none" stroke="' + fx.c + '" stroke-width="5"/><circle class="sig-ring d2" cx="100" cy="100" r="42" fill="none" stroke="' + fx.c + '" stroke-width="3"/></svg>',
 taichi: fx => { let tri = ''; const T = ['☰','☱','☲','☳','☴','☵','☶','☷']; for (let i = 0; i < 8; i++) { const a = i * 45 * Math.PI / 180; const x = 100 + 79 * Math.sin(a), y = 100 - 79 * Math.cos(a); tri += '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="17" fill="#F5D67B" text-anchor="middle" dominant-baseline="central" transform="rotate(' + (i * 45) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')">' + T[i] + '</text>'; } return '<svg viewBox="0 0 200 200" width="248" height="248"><circle cx="100" cy="100" r="97" fill="rgba(88,28,135,.30)"/><circle cx="100" cy="100" r="95" fill="none" stroke="#C9962E" stroke-width="2.5"/><g class="sig-spin-slow">' + tri + '</g><circle cx="100" cy="100" r="57" fill="none" stroke="#C9962E" stroke-width="1.6" opacity=".85"/><g class="sig-spin-rev"><path d="M100,58 A42,42 0 0 1 100,142 A21,21 0 0 1 100,100 A21,21 0 0 0 100,58 Z" fill="#F5D67B"/><path d="M100,58 A42,42 0 0 0 100,142 A21,21 0 0 0 100,100 A21,21 0 0 1 100,58 Z" fill="#241E3E"/><circle cx="100" cy="79" r="6.5" fill="#241E3E"/><circle cx="100" cy="121" r="6.5" fill="#F5D67B"/><circle cx="100" cy="100" r="42" fill="none" stroke="#FFE9A8" stroke-width="2"/></g></svg>'; },
@@ -2654,8 +2701,8 @@ function checkEnd() {
 if (G.over) return true;
 const heroesAlive = G.units.some(u => u.side === 'hero' && u.hp > 0);
 const foesAlive = G.units.some(u => u.side === 'enemy' && u.hp > 0);
-const leaderInStage = G.units.some(u => u.cid === 'taikobo');
-const leaderAlive = !leaderInStage || G.units.some(u => u.cid === 'taikobo' && u.hp > 0);
+const leaderInStage = G.units.some(u => u.cid === 'taikobo' || u.cid === 'taikobo_fuxi');
+const leaderAlive = !leaderInStage || G.units.some(u => (u.cid === 'taikobo' || u.cid === 'taikobo_fuxi') && u.hp > 0);
 if (!foesAlive) { onStageClear(); return true;}
 if (!heroesAlive ||!leaderAlive) { onStageFail(); return true;}
 return false;
@@ -2673,9 +2720,12 @@ saveData.stage = last? G.stageIdx: G.stageIdx + 1;
 saveData.finished = !!(last && !hasNextChapter); /* v60: 最終章通關後繼續作戰不誤指回最終幕 */
 persistSave();
 }
-if (last) { /* v60: 序章通關接第一章，不再全劇終 */
+if (last && !hasNextChapter) { /* v65: 最終章通關・封神大典結局 */
+$('result-title').textContent = '📜 封神大典・全劇終';
+$('result-body').textContent = '封神榜完成！眾仙英靈各歸其位，歴史回到正軌。\n太公望——不，伏羲微微一笑，飄然遠去。\n「我們的歴史，由我們自己寫。」\n\n🏆 序章＋十章・全 44 幕通關，感謝遊玩！\n眾仙的等級與經驗已保存，可從章節選擇重溫任一章。';
+} else if (last) { /* v60: 序章通關接第一章，不再全劇終 */
 $('result-title').textContent = '📜 ' + CHAPTERS[G.chapter].name + '・完！';
-$('result-body').textContent = CHAPTERS[G.chapter].name + ' 平定！\n眾仙的等級與經驗已保存。' + (hasNextChapter? '\n下一章：' + CHAPTERS[G.chapter + 1].name: '\n（下一章製作中，敬請期待）');
+$('result-body').textContent = CHAPTERS[G.chapter].name + ' 平定！\n眾仙的等級與經驗已保存。\n下一章：' + CHAPTERS[G.chapter + 1].name;
 } else {
 $('result-title').textContent = '🏆 勝利！';
 $('result-body').textContent = G.stage.name + ' 平定！\n眾仙的等級與經驗已保存。\n休整完畢，前往下一幕。';
@@ -2730,7 +2780,7 @@ const burned=await burnTick(); if (G!==gen) return; if (burned) { G.busy=false; 
 renderAll();
 await banner('我方回合', '第 ' + G.turn + ' 回合'); if (G!==gen) return; G.busy=false; renderAll();
 }
-function aiTargetScore(att,def,mult){ const d=predictDamage(att,def,mult||1); let sc=d*3 - effHp(def)*0.6; if(d>=def.hp) sc+=220; if(def.cid==='taikobo') sc+=70; if(def.skill&&def.skill.type==='heal') sc+=45; if(def.mp>= (def.skill?def.skill.cost:99)) sc+=12; return sc; }
+function aiTargetScore(att,def,mult){ const d=predictDamage(att,def,mult||1); let sc=d*3 - effHp(def)*0.6; if(d>=def.hp) sc+=220; if(def.cid==='taikobo'||def.cid==='taikobo_fuxi') sc+=70; if(def.skill&&def.skill.type==='heal') sc+=45; if(def.mp>= (def.skill?def.skill.cost:99)) sc+=12; return sc; }
 function aiDangerAt(u,x,y){ let danger=0; G.units.forEach(v=>{ if(v.hp>0&&v.side!==u.side){ const dist=Math.abs(v.x-x)+Math.abs(v.y-y); if(dist<=v.mov+v.rmax) danger+=Math.max(0,v.atk-u.def)*0.55; }}); return danger; }
 function aoeVictims(u,t){ return G.units.filter(v=>v.hp>0&&v.side!==u.side&&Math.abs(v.x-t.x)+Math.abs(v.y-t.y)<=1); }
 function bestAoeTarget(u,ts){ let best=null,bs=-1e9; ts.forEach(t=>{ const vs=aoeVictims(u,t); let sc=vs.length*60; vs.forEach(v=>{ sc+=aiTargetScore(u,v,u.skill.power); }); if(sc>bs){bs=sc;best=t;} }); return best; }
@@ -2919,6 +2969,11 @@ zhangkui: '澠池守將，精通地行術，日行千里、神出鬼沒。與妻
 gaolanying: '張奎之妻，太陽神針四十九根，針出如日、傷人眼目。夫妻同心，死守澠池不退一步。',
 huximei: '軒轅墳三妖之一，九頭雉雞精。妲己的義妹，摘星樓上與崑崙眾仙決一死戰。',
 shinkouhyou2: '申公豹的決戰型態，騎黑點虎、祭開天珠。與太公望的宿怨，在朝歌城外一次了結。'
+});
+Object.assign(CODEX_BIO, {
+taikobo_fuxi: '太公望的真身——最初的仙人伏羲。與女媧同為世界誕生之初的存在，封神計画真正的執行者。八卦定乾坤，歴史由眾人自己書寫。',
+nuwa: '歴史の案内人，封神計画的幕後黑手。所謂封神，不過是她「歴史導正」的實驗——殷商當滅、仙人歸榜，全在她寫好的軌道之中。',
+nuwa2: '女媧的決戰型態。歴史改寫・終焉之力全開，妄圖把整段歴史連同眾仙一起抹去重寫，是封神之戰最後的敵人。'
 });
 // ===== 棋盤單指拖曳平移／雙指縮放（拉近拉遠） =====
 const BZ = { s: 1.5, x: 0, y: 0 };
@@ -3183,6 +3238,7 @@ function applyAssets() {
     if (PORTRAITS.bunchuu && !PORTRAITS.bunchuu2) { PORTRAITS.bunchuu2 = PORTRAITS.bunchuu; SPRITES.bunchuu2 = SPRITES.bunchuu; }
     if (PORTRAITS.yinjiao && !PORTRAITS.yinjiao2) { PORTRAITS.yinjiao2 = PORTRAITS.yinjiao; SPRITES.yinjiao2 = SPRITES.yinjiao; }
     if (PORTRAITS.shinkouhyou && !PORTRAITS.shinkouhyou2) { PORTRAITS.shinkouhyou2 = PORTRAITS.shinkouhyou; SPRITES.shinkouhyou2 = SPRITES.shinkouhyou; }
+    if (PORTRAITS.nuwa && !PORTRAITS.nuwa2) { PORTRAITS.nuwa2 = PORTRAITS.nuwa; SPRITES.nuwa2 = SPRITES.nuwa; }
     if (A.terrain && !document.getElementById('terrain-assets')) {
       const st = document.createElement('style');
       st.id = 'terrain-assets';
