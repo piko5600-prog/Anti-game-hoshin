@@ -670,18 +670,13 @@ button { font-family:inherit; cursor:pointer;}
 .map-weapon{position:absolute;left:-58%;top:16%;width:150%;z-index:9;pointer-events:none;transform-origin:50% 50%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 .map-weapon svg{width:100%;height:auto;display:block;overflow:visible}
 .unit.hurt img.sprite{filter:brightness(2.2) sepia(.7) hue-rotate(-35deg) saturate(2.4)!important}
-/* v73 地圖敵我真側面朝向：正面公仔強壓窄成側身輪廓＋身體前傾朝敵＋武器橫指向前＋背後拖影，明顯可見；我方朝右、敵方朝左 */
+/* v72 地圖敵我面朝對方：我方朝右、敵方朝左，鏡像＋3/4側身＋底座朝向箭頭 */
 .unit img.sprite{transition:transform .25s ease;transform-origin:50% 100%}
-.unit.face-right img.sprite{transform:translateX(16%) rotate(5deg) scaleX(.56) skewY(-5deg);filter:drop-shadow(-9px 3px 2px rgba(20,16,60,.55))}
-.unit.face-left img.sprite{transform:translateX(-16%) rotate(-5deg) scaleX(-.56) skewY(5deg);filter:drop-shadow(9px 3px 2px rgba(60,10,10,.55))}
-.unit .face-weapon{position:absolute;top:44%;width:108%;z-index:8;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.65))}
-.unit .face-weapon svg{width:100%;height:auto;display:block;overflow:visible}
-.unit.face-right .face-weapon{left:-4%;transform:scaleX(-1) rotate(-6deg)}
-.unit.face-left .face-weapon{left:-24%;transform:rotate(6deg)}
-.unit.acting .face-weapon{display:none}
-.unit.face-left .base::after,.unit.face-right .base::after{content:'';position:absolute;top:50%;width:0;height:0;border-top:10px solid transparent;border-bottom:10px solid transparent;filter:drop-shadow(0 0 4px rgba(255,255,255,.9))}
-.unit.face-right .base::after{right:-20px;transform:translateY(-50%);border-left:18px solid #38BDF8}
-.unit.face-left .base::after{left:-20px;transform:translateY(-50%);border-right:18px solid #F87171}
+.unit.face-right img.sprite{transform:perspective(420px) rotateY(48deg)}
+.unit.face-left img.sprite{transform:scaleX(-1) perspective(420px) rotateY(48deg)}
+.unit.face-left .base::after,.unit.face-right .base::after{content:'';position:absolute;top:50%;width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.unit.face-right .base::after{right:-13px;transform:translateY(-50%);border-left:11px solid #38BDF8}
+.unit.face-left .base::after{left:-13px;transform:translateY(-50%);border-right:11px solid #F87171}
 @media(max-width:380px){.sf-info{width:178px}.sf-info .si-head{font-size:13px}#bo-log{font-size:11px}}
 </style>
 
@@ -1974,7 +1969,7 @@ el.classList.add('face-' + u.facing); el.dataset.facing = u.facing;
 if (u.x === 0) { el.style.left = '4%'; el.style.right = '-32%'; } else if (u.x === 11) { el.style.right = '4%'; el.style.left = '-32%'; } /* v68 邊欄公仔向內收不裁切 */
 el.addEventListener('click', e => { e.stopPropagation(); routeBoardClick(u.x, u.y, e); });
 const spr = SPRITES[u.cid];
-    if (spr) { el.classList.add('fig'); const bs = document.createElement('div'); bs.className = 'base'; el.appendChild(bs); const im = document.createElement('img'); im.className = 'sprite'; im.src = spr; im.alt = u.name; el.appendChild(im); try { const fw = document.createElement('div'); fw.className = 'face-weapon'; fw.innerHTML = weaponSVG(['cast','orb','fist'].includes(weaponOf(u)) ? 'sword' : weaponOf(u), u.side === 'hero' ? '#7DD3FC' : '#FCA5A5'); el.appendChild(fw); } catch (e) {} }
+    if (spr) { el.classList.add('fig'); const bs = document.createElement('div'); bs.className = 'base'; el.appendChild(bs); const im = document.createElement('img'); im.className = 'sprite'; im.src = spr; im.alt = u.name; el.appendChild(im); }
     else if (u.img) { const im = document.createElement('img'); im.src = u.img; im.alt = u.name; el.appendChild(im);}
 else { const sp = document.createElement('span'); sp.className = 'token'; sp.textContent = u.token || (u.name? u.name[0]: '🙂'); if (!u.token) { sp.style.color = '#24304D'; sp.style.fontWeight = '900'; } el.appendChild(sp);}
 /* v47: 公仔下方不顯示血條，HP/MP 改選角浮動資訊框呈現 */
