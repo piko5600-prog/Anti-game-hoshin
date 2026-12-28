@@ -88,6 +88,30 @@ button { font-family:inherit; cursor:pointer;}
 @keyframes pvIn { 0% { opacity:0; transform:scale(.65);} 100% { opacity:1; transform:scale(1);} }
 @keyframes sfxShakeLg { 0%, 100% { transform:translate(0, 0); } 20% { transform:translate(-7px, 3px); } 40% { transform:translate(6px, -4px); } 60% { transform:translate(-5px, -2px); } 80% { transform:translate(4px, 2px); } }
 
+
+/* ===== v76 技能全屏特寫：暗背景＋法陣＋卷軸橫幅＋結印幀 ===== */
+#skill-closeup{position:fixed;inset:0;z-index:90;overflow:hidden;background:radial-gradient(ellipse at 50% 62%,color-mix(in srgb,var(--sfx-c,#F5D67B) 34%,transparent) 0%,rgba(5,4,18,.94) 48%,rgba(2,2,10,.985) 100%);color:#fff;text-align:center}
+#skill-closeup.hidden{display:none}
+#skill-closeup .scu-rays{position:absolute;left:50%;top:56%;width:120vmax;height:120vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.10) 0 4deg,transparent 4deg 14deg);border-radius:50%;animation:scuSpin 7s linear infinite;mask-image:radial-gradient(circle,#000 0 42%,transparent 68%)}
+#skill-closeup .scu-banner{position:absolute;left:50%;top:3%;transform:translateX(-50%);z-index:4;min-width:min(560px,86vw);padding:7px 54px 9px;background:linear-gradient(90deg,#3b1608,#7c2d12 18%,#451a03 50%,#7c2d12 82%,#3b1608);border:2px solid var(--sfx-c,#F5D67B);box-shadow:0 10px 34px rgba(0,0,0,.65),inset 0 0 24px rgba(0,0,0,.55);animation:scuBanner .42s cubic-bezier(.2,1.45,.4,1) both}
+#skill-closeup .scu-banner:before,#skill-closeup .scu-banner:after{content:'';position:absolute;top:-8px;bottom:-8px;width:14px;background:linear-gradient(90deg,#78350f,#f5d67b,#78350f);border-radius:7px}
+#skill-closeup .scu-banner:before{left:8px}#skill-closeup .scu-banner:after{right:8px}
+#skill-closeup .scu-user{font-size:13px;letter-spacing:.42em;color:#fde68a;font-weight:800}
+#skill-closeup .scu-name{font-family:'Kaiti TC','STKaiti','KaiTi','DFKai-SB',serif;font-size:min(58px,10vw);line-height:1.12;font-weight:900;letter-spacing:.1em;color:#fff7d6;white-space:nowrap;text-shadow:0 0 18px var(--sfx-c,#F5D67B),0 3px 5px #000}
+#skill-closeup .scu-sigil{position:absolute;left:50%;bottom:-16%;width:min(760px,96vw);aspect-ratio:1;transform:translateX(-50%) rotateX(64deg);z-index:1;filter:drop-shadow(0 0 18px var(--sfx-c,#F5D67B));animation:scuSigil .8s ease-out both}
+#skill-closeup .scu-sigil svg{width:100%;height:100%}
+#skill-closeup .scu-sprite{position:absolute;left:50%;bottom:1%;height:min(74vh,560px);max-width:72vw;object-fit:contain;z-index:3;transform:translateX(-50%);filter:drop-shadow(0 16px 20px rgba(0,0,0,.7)) drop-shadow(0 0 18px var(--sfx-c,#F5D67B));animation:scuSprite .8s cubic-bezier(.2,1.25,.4,1) both}
+#skill-closeup .scu-parts{position:absolute;inset:0;z-index:2;pointer-events:none}
+#skill-closeup .scu-parts span{position:absolute;left:50%;top:58%;font-size:34px;animation:sfxPart .85s ease-out forwards}
+#skill-closeup .scu-hint{position:absolute;right:14px;bottom:10px;z-index:5;font-size:11px;color:rgba(255,255,255,.62);letter-spacing:.16em}
+@keyframes scuSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes scuBanner{from{opacity:0;transform:translateX(-50%) scaleX(.25)}to{opacity:1;transform:translateX(-50%) scaleX(1)}}
+@keyframes scuSigil{from{opacity:0;transform:translateX(-50%) rotateX(64deg) scale(.35) rotate(-28deg)}to{opacity:.96;transform:translateX(-50%) rotateX(64deg) scale(1) rotate(0)}}
+@keyframes scuSprite{0%{opacity:0;transform:translateX(-50%) translateY(34px) scale(.72)}55%{opacity:1;transform:translateX(-50%) translateY(-8px) scale(1.05)}100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+.sf-hitfx{position:absolute;left:17%;top:52%;width:150px;height:150px;margin:-75px;z-index:7;pointer-events:none;filter:drop-shadow(0 0 12px var(--c,#FDE047))}
+.sf-hitfx svg{width:100%;height:100%;overflow:visible}
+.sf-status{position:absolute;left:26%;top:34%;transform:translateX(-50%);z-index:8;font-size:22px;font-weight:900;color:#FDE68A;text-shadow:2px 2px 0 #000,0 0 12px currentColor;pointer-events:none;white-space:nowrap}
+.sf-dmg.crit{font-size:42px;color:#FF5252;text-shadow:2px 2px 0 #000,0 0 16px rgba(255,60,40,.95)}
 </style>
 </head>
 <body>
@@ -658,7 +682,7 @@ button { font-family:inherit; cursor:pointer;}
 .sf-info .si-num{min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
 #bo-log{position:absolute;right:6px;bottom:6px;z-index:5;width:44%;margin:0;min-height:0;background:rgba(8,10,28,.88);border:1.5px solid #8A7433;border-radius:6px;padding:6px 8px;font-size:12.5px;line-height:1.5;text-align:left}
 .sf-fx{position:absolute;z-index:6;font-size:44px;pointer-events:none;filter:drop-shadow(0 0 10px currentColor)}
-.sf-dmg{position:absolute;left:16%;top:30%;z-index:7;font-size:30px;font-weight:900;color:#FFE066;text-shadow:2px 2px 0 #000;pointer-events:none}
+.sf-dmg{position:absolute;left:25%;top:42%;z-index:7;font-size:30px;font-weight:900;color:#FFE066;text-shadow:2px 2px 0 #000;pointer-events:none}
 .sf-dmg.heal{color:#7CFC9A}
 /* v69 武器動作：出槍/刀砍/劍突刺/法寶出招/受擊反應 */
 /* v70 武器握在角色手上：位於角色容器內、隨身體一起跨步揮擊，永不脫離角色飛出 */
@@ -727,7 +751,7 @@ button { font-family:inherit; cursor:pointer;}
 <span class="phase-pill phase-hero" id="phase-label">我方回合</span>
 <button class="top-btn" onclick="restartStage()">↩ 重開</button>
 <button class="top-btn" onclick="backToTitle()">標題</button>
-<button class="top-btn" id="btn-sfx" onclick="toggleSfx()" title="戰鬥音效開關">🔊</button>
+<button class="top-btn" id="btn-sfx" onclick="toggleSfx()" title="戰鬥音效開關">🔊</button><button class="top-btn" id="btn-voice" onclick="toggleVoice()" title="技能語音開關">🗣️</button>
 <button class="top-btn" onclick="openSlots()" title="存檔">💾</button>
 </div>
 <div id="map-wrap"><div id="map"></div><div id="skill-fx" class="hidden"><div class="sfx-glow"></div><div id="sfx-sigil"></div><img id="sfx-sprite" alt=""><div id="sfx-parts"></div><div id="sfx-name"></div></div><div id="skill-banner" class="hidden"><div class="sb-plate"><div class="sb-user"></div><div class="sb-name"></div><div class="sb-shine"></div></div></div><div id="fx-layer"></div><div id="fx-tint"></div><div id="skill-card" class="hidden"><div class="sc-user"></div><div class="sc-name"></div></div><div id="battle-hud"><div id="stats-board">⚔️ 累計傷害 <b id="stat-dmg">0</b>・💥 擊破 <b id="stat-kills">0</b></div><div id="hud-btns"><button id="btn-fx" onclick="toggleFx()">✨ 特效開</button><button id="btn-speed" onclick="toggleSpeed()">⏩ 1x</button><button id="btn-auto" onclick="toggleAuto()">🤖 手動</button></div></div><div id="terr-info" class="hidden"></div><div id="sel-info" class="hidden"></div></div>
@@ -741,6 +765,7 @@ button { font-family:inherit; cursor:pointer;}
 <button class="btn-endturn" id="btn-end-turn" onclick="endPlayerPhase()">結束回合 ➡</button>
 </div>
 
+<div id="skill-closeup" class="hidden" aria-hidden="true"><div class="scu-rays"></div><div class="scu-banner"><div class="scu-user"></div><div class="scu-name"></div></div><div class="scu-sigil"></div><img class="scu-sprite" alt=""><div class="scu-parts"></div><div class="scu-hint">點任意處跳過</div></div>
 <!-- ===== 戰鬥演出 ===== -->
 <div id="battle-overlay" class="overlay hidden">
 <div class="sf-stage" id="sf-stage">
@@ -2319,8 +2344,12 @@ opts = opts || {};
 const log = { kind: opts.kind || 'melee', att: att.cid, def: def? def.cid: null, phases: [] };
 if (typeof G !== 'undefined' && G) { if (!G._actLog) G._actLog = []; G._actLog.push(log); }
 const applyHit = () => { if (!log.phases.includes('hit')) { log.phases.push('hit'); const hpB = def ? def.hp : 0; if (opts.applyHit) opts.applyHit(); const kind0 = opts.kind || 'melee'; if (kind0 === 'heal') playBattleSfx('heal'); else if (def && def.hp <= 0 && hpB > 0) playBattleSfx('death'); else playBattleSfx(kind0 === 'cast' ? 'hit' : kind0); } };
-if (FAST() || !fxEnabled()) { if (opts.charge) log.phases.push('charge'); log.phases.push('windup','step','strike'); applyHit(); log.phases.push('recover','return'); return; }
+const earlySk = opts.sk || (((opts.label || '').indexOf('宝貝') >= 0 || opts.kind === 'cast' || opts.kind === 'heal') ? att.skill : null);
+if (earlySk) log.phases.push('closeup');
+if (FAST() || !fxEnabled()) { if (earlySk) speakSkill(att, earlySk); if (opts.charge) log.phases.push('charge'); log.phases.push('windup','step','strike'); applyHit(); log.phases.push('recover','return'); return; }
 sfSkip = false;
+if (earlySk) await showSkillCloseup(att, earlySk, opts.fx || (typeof SKILL_FX!=='undefined'?SKILL_FX[earlySk.name]:null) || {});
+if (sfSkip) { applyHit(); log.phases.push('recover','return'); return; }
 sfSetup(att, def, opts.label || '');
 $('battle-overlay').classList.remove('hidden');
 const attEl = $('sf-doll-att'), defEl = $('sf-doll-def'), scene = $('sf-scene');
@@ -2447,12 +2476,15 @@ if (kind === 'melee' && !sk) {
 }
 if (sfSkip) throw 'skip';
 applyHit();
+spawnStageHitFx(scene, fx, kind);
 $('sf-def-info').innerHTML = sfInfoHTML(def);
 $('sf-att-info').innerHTML = sfInfoHTML(att);
 const delta = def.hp - hpBefore;
-const dmgEl = document.createElement('div'); dmgEl.className = 'sf-dmg' + (delta > 0? ' heal': '');
+const dmgEl = document.createElement('div'); dmgEl.className = 'sf-dmg' + (delta > 0? ' heal': '') + (delta < 0 && typeof lastCrit!=='undefined' && lastCrit ? ' crit' : '');
 dmgEl.textContent = delta > 0? '+' + delta: (delta < 0? String(delta): '');
 scene.appendChild(dmgEl);
+const statusTxt = sk && sk.type==='bind' && def.hp>0 ? '🪢 束縛' : (kind==='heal' ? '💚 回復' : (delta<0 && typeof lastCrit!=='undefined' && lastCrit ? '💥 暴擊' : (def.hp<=0 ? '💥 擊破！' : '')));
+if(statusTxt){ const stEl=document.createElement('div'); stEl.className='sf-status'; stEl.textContent=statusTxt; scene.appendChild(stEl); anim(stEl,[{transform:'translateX(-50%) translateY(8px) scale(.7)',opacity:0},{transform:'translateX(-50%) translateY(-10px) scale(1.08)',opacity:1,offset:.45},{transform:'translateX(-50%) translateY(-18px) scale(1)',opacity:0}],760); setTimeout(()=>stEl.remove(),820/(window.__speedMul||1)); }
 anim(dmgEl, [{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'translateY(-18px)', opacity: 1 }], 650);
 if (opts.logAfter) $('bo-log').textContent = typeof opts.logAfter === 'function'? opts.logAfter(): opts.logAfter;
 log.phases.push('recover');
@@ -2485,7 +2517,7 @@ scene.querySelectorAll('.sf-move,.sf-spark').forEach(x => x.remove());
 if (attEl) attEl.querySelectorAll('.sf-weapon,.sf-cast-ring').forEach(x => x.remove());
 $('battle-overlay').classList.add('hidden');
 }
-document.addEventListener('DOMContentLoaded', () => { const ov = $('battle-overlay'); if (ov) ov.addEventListener('click', () => { sfSkip = true; }); });
+document.addEventListener('DOMContentLoaded', () => { const ov = $('battle-overlay'); if (ov) ov.addEventListener('click', () => { sfSkip = true; }); const cu=$('skill-closeup'); if(cu) cu.addEventListener('click',()=>{sfSkip=true;}); });
 
 const SKILL_FX = { '太極符印':{e:'🟣',c:'#A855F7',s:'taichi'}, '命之吐息':{e:'💚',c:'#4ADE80',s:'heal'}, '火尖槍・乾坤圈':{e:'🔥',c:'#F97316',s:'fire'}, '哮天犬襲擊':{e:'💨',c:'#93C5FD',s:'dog'}, '莫邪宝劍':{e:'⚔️',c:'#FACC15',s:'sword'}, '風雷轟擊':{e:'⚡',c:'#FDE047',s:'thunder'}, '捆仙繩':{e:'🪢',c:'#D6A05A',s:'bind'}, '降魔杵':{e:'💥',c:'#FB923C',s:'crush'}, '開天珠':{e:'🔮',c:'#C084FC',s:'orb'}, '雌雄双鞭・雷撃':{e:'⚡',c:'#FDE047',s:'thunder'}, '定海珠連撃':{e:'🔵',c:'#60A5FA',s:'orb'}, '魅惑妖香':{e:'🌸',c:'#F9A8D4',s:'charm'}, '通天神火柱':{e:'🔥',c:'#F97316',s:'fire'}, '九龍神火罩':{e:'🐉',c:'#EF4444',s:'fire'}, '玲瓏寶塔':{e:'🗼',c:'#FACC15',s:'tower'}, '畫戟寒波':{e:'🌊',c:'#38BDF8',s:'wave'}, '琵琶魔音':{e:'🎵',c:'#E879F9',s:'music'}, '讒言惑眾':{e:'💬',c:'#A8A29E',s:'speech'}, '佞臣令箭':{e:'🏹',c:'#F87171',s:'arrow'}, '神牛衝鋒':{e:'🐂',c:'#FFB74D',s:'crush'}, '連環雙刀':{e:'⚔️',c:'#A5D6A7',s:'sword'}, '開山大斧':{e:'🪓',c:'#FFCC80',s:'crush'}, '鎮關鐵戟':{e:'🔱',c:'#90CAF9',s:'sword'}, '火龍標':{e:'🐉',c:'#FF7043',s:'fire'}, '烈火計':{e:'🧨',c:'#FF5722',s:'fire'}, '呼名落馬術':{e:'💫',c:'#B388FF',s:'bind'}, '風林丸':{e:'⚫',c:'#90A4AE',s:'orb'}, '化血神刀':{e:'🩸',c:'#EF5350',s:'sword'}, '柴刀破軍':{e:'⚔️',c:'#BCAAA4',s:'sword'}, '南宮破陣槍':{e:'🔱',c:'#FFE082',s:'sword'}, '辛甲快劍':{e:'🗡️',c:'#B0BEC5',s:'sword'}, '遁龍樁':{e:'✨',c:'#FFAB40',s:'bind'}, '吳鉤雙劍':{e:'⚔️',c:'#81D4FA',s:'sword'}, '探子雙刀':{e:'🗡️',c:'#90A4AE',s:'sword'}, '雷音戟':{e:'⚡',c:'#4FC3F7',s:'thunder'}, '青雲劍・黑風':{e:'🌪️',c:'#4DB6AC',s:'sword'}, '混元傘・遮天':{e:'☂️',c:'#BA68C8',s:'bind'}, '碧玉琵琶・烈風':{e:'🎵',c:'#64B5F6',s:'music'}, '花狐貂襲擊':{e:'🦊',c:'#FFB74D',s:'dog'}, '飛石連打':{e:'🪨',c:'#BCAAA4',s:'crush'}, '毒龍絞':{e:'🐉',c:'#7CB342',s:'sword'}, '惡虎撲':{e:'🐯',c:'#FFB74D',s:'crush'}, '番天印':{e:'🔶',c:'#FFD54F',s:'crush'}, '陰陽鏡':{e:'🪞',c:'#F48FB1',s:'orb'}, '雌雄雙鞭・雷擊':{e:'⚡',c:'#FFEE58',s:'thunder'}, '破軍槍':{e:'🔱',c:'#B0BEC5',s:'sword'}, '斷浪刀':{e:'⚔️',c:'#80CBC4',s:'sword'}, '天絕陣':{e:'☠️',c:'#B0BEC5',s:'crush'}, '地烈陣':{e:'🌋',c:'#FF7043',s:'fire'}, '風吼陣':{e:'🌪️',c:'#4DB6AC',s:'bind'}, '寒冰陣':{e:'❄️',c:'#81D4FA',s:'orb'}, '金光陣':{e:'✨',c:'#FFD54F',s:'orb'}, '化血陣':{e:'🩸',c:'#EF5350',s:'sword'}, '烈焰陣':{e:'🔥',c:'#FF5722',s:'fire'}, '落魂陣':{e:'👻',c:'#9575CD',s:'bind'}, '紅水陣':{e:'🌊',c:'#E53935',s:'wave'}, '紅沙陣':{e:'🏜️',c:'#FFAB40',s:'crush'}, '追魂飛劍':{e:'🗡️',c:'#FCA5A5',s:'sword'}, '攝魂鈴':{e:'🔔',c:'#C4B5FD',s:'music'}, '金蛟剪':{e:'🐉',c:'#FDE68A',s:'shear'}, '斬仙飛刀':{e:'🌟',c:'#FEF9C3',s:'orb'}, '混元金斗':{e:'🌀',c:'#F59E0B',s:'orb'}, '縛龍索':{e:'🐉',c:'#EF4444',s:'bind'}, '九曲黃河陣':{e:'🌊',c:'#FACC15',s:'wave'}, '風袋':{e:'🌪️',c:'#A7F3D0',s:'bind'}, '戳目珠':{e:'🔴',c:'#F87171',s:'orb'}, '三寶玉如意':{e:'☯️',c:'#FDE68A',s:'crush'}, '太極圖':{e:'☯️',c:'#E7E5E4',s:'taichi'}, '五光石':{e:'💎',c:'#F472B6',s:'orb'}, '蜈蜂袋':{e:'🐛',c:'#84CC16',s:'bind'}, '雌雄双鞭・絶龍雷撃':{e:'⚡',c:'#FDE047',s:'thunder'}, '五火七禽扇':{e:'🔥',c:'#F97316',s:'fire'}, '定海神珠':{e:'🔵',c:'#60A5FA',s:'orb'}, '霧露乾坤網':{e:'🕸️',c:'#F9A8D4',s:'bind'}, '旗門遁':{e:'🚩',c:'#EF4444',s:'bind'}, '水火鋒':{e:'🌊',c:'#38BDF8',s:'wave'}, '白玉環':{e:'⭕',c:'#A7F3D0',s:'orb'}, '三頭六臂・番天印':{e:'🔶',c:'#FFD54F',s:'crush'}, '誅仙劍陣':{e:'⚔️',c:'#C084FC',s:'sword'}, '多寶塔':{e:'🗼',c:'#FACC15',s:'tower'}, '龍虎玉如意':{e:'🐉',c:'#FDE68A',s:'crush'}, '日月珠':{e:'☀️',c:'#2DD4BF',s:'orb'}, '無當劍訣':{e:'🗡️',c:'#93C5FD',s:'sword'}, '六魂幡':{e:'🏴',c:'#A855F7',s:'bind'}, '七寶妙樹':{e:'🌳',c:'#F59E0B',s:'bind'}, '鼻哼白光':{e:'💨',c:'#E7E5E4',s:'bind'}, '鐵嘴神鷹':{e:'🦅',c:'#F87171',s:'dog'}, '口哈黃氣':{e:'🟡',c:'#FACC15',s:'bind'}, '五色神光':{e:'🦚',c:'#2DD4BF',s:'orb'}, '地行突襲':{e:'🕳️',c:'#A16207',s:'crush'}, '太陽神針':{e:'☀️',c:'#FDE047',s:'arrow'}, '九頭雉鳴':{e:'🐔',c:'#E879F9',s:'music'}, '黑點虎・開天珠':{e:'🐯',c:'#C084FC',s:'orb'}, '歴史改寫':{e:'📜',c:'#F9A8D4',s:'orb'}, '歴史改寫・終焉':{e:'🌌',c:'#E879F9',s:'orb'}, '伏羲八卦陣':{e:'☯️',c:'#FDE68A',s:'taichi'}, '結陣矛擊':{e:'🔱',c:'#FCA5A5',s:'sword'}, '蠻力重劈':{e:'🪓',c:'#FB923C',s:'crush'}, '穿雲箭':{e:'🏹',c:'#FDE68A',s:'arrow'}, '妖火符':{e:'🧨',c:'#A855F7',s:'fire'}, '妖氛侵蝕':{e:'🌫️',c:'#C4B5FD',s:'bind'} };
 const SIGILS = {
@@ -2564,6 +2596,94 @@ function playBattleSfx(kind) {
   } catch (e) {}
 }
 refreshSfxBtns();
+
+/* ===== v76 技能語音：8 聲線依角色特性喊技能名（Web Speech 合成，無外部音檔） ===== */
+const VOICE_PROFILES = {
+  youth:{label:'少年熱血',pitch:1.35,rate:1.08,volume:1,female:false},
+  girl:{label:'少女清亮',pitch:1.55,rate:1.05,volume:1,female:true},
+  calm:{label:'青年沉穩',pitch:.92,rate:.96,volume:1,female:false},
+  elder:{label:'老者威嚴',pitch:.62,rate:.88,volume:1,female:false},
+  fairy:{label:'女仙柔美',pitch:1.22,rate:.94,volume:.95,female:true},
+  demon:{label:'妖魅低語',pitch:.78,rate:.9,volume:.95,female:true},
+  brute:{label:'猛將粗獷',pitch:.55,rate:1.02,volume:1,female:false},
+  sage:{label:'聖人空靈',pitch:.82,rate:.82,volume:.92,female:false}
+};
+const VOICE_BY_CID = {
+  nataku:'youth',tenka:'youth',raishinshi:'youth',dokouson:'youth',wuji:'youth',jinzha:'youth',muzha:'youth',handulong:'youth',xueehu:'youth',aobing:'youth',yinhong:'youth',yinjiao:'youth',yinjiao2:'youth',chenkugong:'youth',yaoshaosi:'youth',
+  dengchanyu:'girl',longji:'girl',gaolanying:'girl',
+  taikobo:'calm',youzen:'calm',igo:'calm',yunzhongzi:'calm',huangming:'calm',zhouji:'calm',lijing:'calm',nangongshi:'calm',xinjia:'calm',hongjin:'calm',zhenglun:'calm',chenqi:'calm',chentong:'calm',chenwu:'calm',zhangguifang:'calm',fenglin:'calm',yuhua:'calm',chaotian:'calm',chaolei:'calm',jili:'calm',yuqing:'calm',gaojineng:'calm',wenliang:'calm',kongxuan:'calm',zhangkui:'calm',soldier:'calm',archer:'calm',
+  taiitsu:'elder',xugai:'elder',guangchengzi:'elder',chijingzi:'elder',rikua:'elder',randeng:'elder',bunchuu:'elder',bunchuu2:'elder',choukoumei:'elder',choukoumei2:'elder',feizhong:'elder',youhun:'elder',qinwan:'elder',zhaojiang:'elder',dongquan:'elder',yuanjiao:'elder',sunliang:'elder',baili:'elder',yaobin:'elder',wangyi:'elder',zhangshao:'elder',duobao:'elder',dingguang:'elder',
+  yunxiao:'fairy',qiongxiao:'fairy',bixiao:'fairy',hanzhixian:'fairy',caiyun:'fairy',jinling:'fairy',guiling:'fairy',wudang:'fairy',jinguang:'fairy',nuwa:'fairy',nuwa2:'fairy',
+  supushan:'demon',longxuhu:'demon',shinkouhyou:'demon',shinkouhyou2:'demon',dakki:'demon',dakki_fox:'demon',wraith:'demon',wangguiren:'demon',huximei:'demon',caster:'demon',
+  huangfeihu:'brute',yangren:'brute',chongheihu:'brute',brute:'brute',moliqing:'brute',molihong:'brute',molihai:'brute',molishou:'brute',
+  yuanshi:'sage',taishang:'sage',zhunti:'sage',tongtian:'sage',taikobo_fuxi:'sage'
+};
+let voiceOn = true;
+try { voiceOn = localStorage.getItem('hoshin_voice_on') !== '0'; } catch (e) {}
+window.__voiceLog = [];
+function refreshVoiceBtn(){ const b=$('btn-voice'); if(b){ b.textContent=voiceOn?'🗣️':'🤐'; b.title=voiceOn?'技能語音：開':'技能語音：關'; b.style.opacity=voiceOn?'1':'.55'; } }
+function toggleVoice(){ voiceOn=!voiceOn; try{localStorage.setItem('hoshin_voice_on',voiceOn?'1':'0');}catch(e){} if(!voiceOn && window.speechSynthesis) speechSynthesis.cancel(); refreshVoiceBtn(); }
+function voiceProfileOf(u){ return VOICE_BY_CID[u && u.cid] || 'calm'; }
+function speakSkill(u, sk){
+  if(!u || !sk) return null;
+  const profile=voiceProfileOf(u), cfg=VOICE_PROFILES[profile], text=sk.name+'！';
+  const rec={cid:u.cid,name:u.name,profile,label:cfg.label,text,pitch:cfg.pitch,rate:cfg.rate,spoken:false};
+  window.__voiceLog.push(rec); window.__lastVoice=rec;
+  if(!voiceOn || !sfxOn || FAST() || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return rec;
+  try{
+    speechSynthesis.cancel();
+    const utter=new SpeechSynthesisUtterance(text);
+    utter.lang='zh-TW'; utter.pitch=cfg.pitch; utter.rate=cfg.rate; utter.volume=cfg.volume;
+    const voices=speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
+    const zh=voices.filter(v=>/^zh/i.test(v.lang||''));
+    const femaleNames=/female|woman|mei|ting|yaoyao|huihui|xiaoxiao|xiaoyi|yunjian|云希|曉|晓|婷|瑤|瑶/i;
+    utter.voice=(cfg.female ? zh.find(v=>femaleNames.test(v.name||'')) : zh.find(v=>!femaleNames.test(v.name||''))) || zh[0] || voices[0] || null;
+    speechSynthesis.speak(utter); rec.spoken=true;
+  }catch(e){}
+  return rec;
+}
+if(window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged',()=>{});
+refreshVoiceBtn();
+
+/* v76 技能全屏特寫：先特寫蓄力，再回戰鬥舞台命中；2倍速或特效關跳過特寫，語音仍喊名 */
+async function showSkillCloseup(att, sk, fx){
+  if(!att || !sk) return;
+  speakSkill(att, sk);
+  if(FAST() || !fxEnabled() || (window.__speedMul||1)>=2) return;
+  const box=$('skill-closeup'); if(!box) return;
+  fx=fx||{};
+  box.style.setProperty('--sfx-c',fx.c||'#F5D67B');
+  box.querySelector('.scu-user').textContent=att.name+' 的 宝 貝';
+  box.querySelector('.scu-name').textContent=sk.name;
+  const img=box.querySelector('.scu-sprite');
+  img.src=frameOf(att.cid,4)||SPRITES[att.cid]||att.img||'';
+  img.alt=att.name; img.style.visibility=img.src?'visible':'hidden';
+  const sg=box.querySelector('.scu-sigil');
+  sg.innerHTML=(typeof SIGILS!=='undefined' && (SIGILS[fx.s]||SIGILS.ring)) ? (SIGILS[fx.s]||SIGILS.ring)(fx) : '';
+  const parts=box.querySelector('.scu-parts'); parts.innerHTML='';
+  [[-190,-90],[-110,-150],[0,-175],[110,-150],[190,-90],[-230,30],[230,30]].forEach(([dx,dy],i)=>{
+    const sp=document.createElement('span'); sp.textContent=fx.e||'✨';
+    sp.style.setProperty('--dx',dx+'px'); sp.style.setProperty('--dy',dy+'px');
+    sp.style.animationDelay=(i*.05)+'s'; parts.appendChild(sp);
+  });
+  box.classList.remove('hidden'); box.setAttribute('aria-hidden','false');
+  if(typeof G!=='undefined'&&G){ if(!G._closeupLog)G._closeupLog=[]; G._closeupLog.push({cid:att.cid,skill:sk.name}); }
+  const started=Date.now();
+  while(Date.now()-started<820 && !sfSkip) await sleep(40);
+  box.classList.add('hidden'); box.setAttribute('aria-hidden','true');
+}
+function spawnStageHitFx(scene, fx, kind){
+  if(!scene) return;
+  fx=fx||{}; const type=fx.s||'ring';
+  const el=document.createElement('div'); el.className='sf-hitfx'; el.style.setProperty('--c',fx.c||'#FDE047');
+  const arc='<path d="M18,118 A82,82 0 0 1 132,24" fill="none" stroke="#FFF7CC" stroke-width="10" stroke-linecap="round"/><path d="M30,132 A88,88 0 0 1 142,42" fill="none" stroke="'+(fx.c||'#FDE047')+'" stroke-width="6" stroke-linecap="round" opacity=".9"/>';
+  const burst='<path d="M75,8 L88,52 L132,34 L98,68 L142,82 L98,92 L124,130 L84,102 L68,146 L58,102 L18,128 L48,90 L6,76 L50,64 L28,26 L64,52 Z" fill="'+(fx.c||'#FDE047')+'" opacity=".92"/>';
+  const ring='<circle cx="75" cy="75" r="34" fill="none" stroke="'+(fx.c||'#FDE047')+'" stroke-width="7"/><circle cx="75" cy="75" r="54" fill="none" stroke="#FFF7CC" stroke-width="3" opacity=".85"/>';
+  el.innerHTML='<svg viewBox="0 0 150 150">'+(kind==='heal'?ring:(type==='sword'||type==='shear'?arc+burst:burst+ring))+'</svg>';
+  scene.appendChild(el);
+  if(el.animate) el.animate([{transform:'scale(.45) rotate(-14deg)',opacity:1},{transform:'scale(1.35) rotate(10deg)',opacity:0}],{duration:520/(window.__speedMul||1),easing:'ease-out',fill:'forwards'});
+  setTimeout(()=>el.remove(),FAST()?60:620/(window.__speedMul||1));
+}
 
 /* ================= 戰鬥特效包（v34） ================= */
 let fxOn = true;
@@ -3103,7 +3223,7 @@ if (u!== target) gainExp(u, 10);
 } else if (sk.type === 'aoe') {
 const victims = G.units.filter(v => v.hp > 0 && v.side!== u.side && Math.abs(v.x - target.x) + Math.abs(v.y - target.y) <= 1);
 let aoeApplied = false;
-const applyAoe = () => { if (aoeApplied) return; aoeApplied = true; const fxA = SKILL_FX[sk.name] || { c: '#F5D67B' }; for (const v of victims) { const dmg = calcDamage(u, v, sk.power); v.hp = Math.max(0, v.hp - dmg); floatText(v, '-' + dmg, (fxEnabled() && lastCrit) ? 'crit' : ''); if (fxEnabled() && v.hp <= 0) floatText(v, '💥擊破！', 'ko'); addStats(u, v, dmg); hurtAnim(v, fxA, v.x - u.x, v.y - u.y); } };
+const applyAoe = () => { if (aoeApplied) return; aoeApplied = true; const fxA = SKILL_FX[sk.name] || { c: '#F5D67B' }; for (const v of victims) { const dmg = calcDamage(u, v, sk.power); v.hp = Math.max(0, v.hp - dmg); floatText(v, '-' + dmg, (fxEnabled() && lastCrit) ? 'crit' : ''); if (fxEnabled() && v.hp <= 0) floatText(v, '💥擊破！', 'ko'); addStats(u, v, dmg); hurtAnim(v, fxA, v.x - u.x, v.y - u.y); if(fxEnabled()) spawnImpact(v, fxA); } };
 if (!G._fxLog) G._fxLog = []; G._fxLog.push(sk.name); playBattleSfx('skill');
 await stageBattle(u, target, { kind: 'cast', sk, fx: SKILL_FX[sk.name] || { e: '⚡', c: '#FDE047' }, label: u.name + ' 施展「' + sk.name + '」！', applyHit: applyAoe, hold: 850,
 logAfter: () => victims.map(v => v.name + ' 受到重創' + (terrainDef(v) !== 0? '（' + terrainAt(v.x, v.y).name + terrainDefLabel(terrainDef(v)) + '）': '') + (v.hp <= 0? '，被擊倒！': '')).join('\n') });
