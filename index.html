@@ -393,6 +393,36 @@ button { font-family:inherit; cursor:pointer;}
   .ch-sub { font-size:12px; color:#B8AEE0; margin-top:2px; }
   .ch-btn { flex-shrink:0; padding:9px 13px; border-radius:11px; border:1.5px solid #C9962E; background:linear-gradient(180deg,#8A6D1F,#6E5514); color:#FFE9A8; font-weight:900; font-size:13px; cursor:pointer; font-family:inherit; }
 
+  /* ===== v67 出征選人 ===== */
+  #deploy-overlay{z-index:95;padding:8px}
+  #deploy-overlay .ov-card{max-width:824px;width:100%;height:min(94dvh,560px);display:flex;flex-direction:column;padding:12px 14px}
+  .dp-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .dp-title{font-size:19px;font-weight:900;color:#FFF3C4}
+  .dp-sub{font-size:12px;color:#B8AEE0;line-height:1.5}
+  .dp-body{flex:1;min-height:0;display:grid;grid-template-columns:302px 1fr;gap:12px;margin-top:9px}
+  .dp-col{min-height:0;display:flex;flex-direction:column}
+  .dp-col h3{font-size:13px;color:#F5D67B;margin-bottom:6px;letter-spacing:.06em}
+  .dp-list{flex:1;min-height:0;overflow-y:auto;padding-right:3px;display:flex;flex-direction:column;gap:6px}
+  .dp-slot{display:flex;align-items:center;gap:8px;text-align:left;background:#241F3D;border:1.5px solid #57507A;border-radius:11px;padding:5px 8px;color:#F3EFE4;font-family:inherit}
+  .dp-slot.sel{border-color:#F5D67B;box-shadow:0 0 0 2px rgba(245,214,123,.35)}
+  .dp-slot.locked{opacity:.82}
+  .dp-slot img,.dp-hero img{width:40px;height:40px;border-radius:9px;object-fit:cover;border:1.5px solid #8A7433;background:#17132A;flex-shrink:0}
+  .dp-main{flex:1;min-width:0}
+  .dp-name{font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dp-meta{font-size:11px;color:#B8AEE0;line-height:1.45}
+  .dp-tag{font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px;white-space:nowrap}
+  .dp-tag.lock{background:#6E2A2A;color:#FFC9C9}.dp-tag.free{background:#2E4A7A;color:#BCD7FF}.dp-tag.changed{background:#8A6D1F;color:#FFE9A8}
+  #deploy-pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));align-content:start;gap:6px}
+  .dp-hero{display:flex;align-items:center;gap:7px;text-align:left;background:#1D1930;border:1.5px solid #453E68;border-radius:11px;padding:5px 7px;color:#F3EFE4;font-family:inherit;min-width:0}
+  .dp-hero.on{border-color:#F5D67B;background:#332A14}
+  .dp-hero:disabled{opacity:.42;cursor:default}
+  .dp-hero .dp-name{font-size:13px}
+  .dp-foot{display:flex;gap:8px;margin-top:10px}
+  .dp-foot button{min-height:44px;border-radius:12px;font-weight:900;font-size:14px;font-family:inherit;padding:8px 14px}
+  #deploy-confirm{flex:1;border:none;color:#FFF7E0;background:linear-gradient(135deg,#B45309,#92400E);box-shadow:0 3px 0 #5F2A05}
+  .dp-subbtn{border:1.5px solid #57507A;background:rgba(87,80,122,.3);color:#E7E2F7}
+  @media(max-width:640px){.dp-body{grid-template-columns:1fr;grid-template-rows:minmax(120px,42%) 1fr}.dp-title{font-size:17px}}
+
   /* ===== 地形立體化 ===== */
   @keyframes waterShimmer { from { background-position:0% 50%; } to { background-position:100% 50%; } }
   .t-forest .terr { font-size:19px; transform:translateY(-2px); filter:drop-shadow(0 3px 2px rgba(0,0,0,.4)); }
@@ -637,6 +667,16 @@ button { font-family:inherit; cursor:pointer;}
 <button class="dlg-next" onclick="closeChapters()">關閉</button>
 </div>
 </div>
+<div id="deploy-overlay" class="overlay hidden">
+<div class="ov-card">
+<div class="dp-head"><div class="dp-title">⚔️ 出征將領選擇</div><div class="dp-sub" id="deploy-sub"></div></div>
+<div class="dp-body">
+<div class="dp-col"><h3>本關出戰名單（點可更換欄位）</h3><div class="dp-list" id="deploy-slots"></div></div>
+<div class="dp-col"><h3>已登場將領（點選上陣・直接繼承原出征角色等級）</h3><div class="dp-list" id="deploy-pool"></div></div>
+</div>
+<div class="dp-foot"><button class="dp-subbtn" onclick="cancelDeploy()">返回標題</button><button class="dp-subbtn" onclick="resetDeploy()">預設陣容</button><button id="deploy-confirm" onclick="confirmDeploy()">確認出戰 ➡</button></div>
+</div>
+</div>
 <div id="slots-overlay" class="overlay hidden">
 <div class="ov-card">
 <div class="ov-title">💾 存檔／讀取</div>
@@ -720,7 +760,7 @@ button { font-family:inherit; cursor:pointer;}
 
 每位仙人有專屬技能，消耗 MP（霊力），每回合回復 4 點。技能攻擊不會被反擊。
 
-全滅敵軍獲勝；太公望戰死或全員倒下則敗北。打倒敵人獲得經驗，升級提升能力，進度自動保存。</div>
+每關開始前可選擇出征將領：🔒必須角色（主帥、劇情台詞與本關初登場者）不可更換，其餘欄位可換上已登場將領，換上者直接繼承原出征角色等級並保存，後續上陣沿用。\n\n全滅敵軍獲勝；太公望戰死或全員倒下則敗北。打倒敵人獲得經驗，升級提升能力，進度自動保存。</div>
 <button class="dlg-next" onclick="document.getElementById('help-overlay').classList.add('hidden')">知道了</button>
 </div>
 </div>
@@ -1515,10 +1555,14 @@ const b = HEROES[id], g = b.growth, n = lv - 1;
 return { maxhp: b.hp + g.hp*n, maxmp: b.mp + g.mp*n, atk: b.atk + g.atk*n, def: b.def + g.def*n};
 }
 let joinFloor = 1;
-function makeHero(id, x, y) {
+function effectiveHeroLv(id) {
+const meta = (saveData && saveData.units && saveData.units[id]) || null;
+return Math.max(1, Math.min(99, Math.max(meta? Math.floor(+meta.lv) || 0: 0, Math.max(1, joinFloor-2))));
+}
+function makeHero(id, x, y, lvOverride, expOverride) {
 const meta = (saveData && saveData.units && saveData.units[id]) || { lv: Math.max(1, joinFloor), exp:0};
-const lv = Math.max(1, Math.min(99, Math.max(Math.floor(+meta.lv) || 0, Math.max(1, joinFloor-2))));
-const exp = Math.max(0, Math.floor(+meta.exp) || 0);
+const lv = lvOverride? Math.max(1, Math.min(99, Math.floor(lvOverride))): effectiveHeroLv(id);
+const exp = expOverride !== undefined? Math.max(0, Math.min(99, Math.floor(expOverride) || 0)): Math.max(0, Math.floor(+meta.exp) || 0);
 const st = heroStats(id, lv), b = HEROES[id];
 return { uid: uidSeq++, side:'hero', cid:id, name:b.name, cls:b.cls, lv, exp,
 hp:st.maxhp, maxhp:st.maxhp, mp:st.maxmp, maxmp:st.maxmp, atk:st.atk, def:st.def,
@@ -1572,7 +1616,7 @@ startStage(ch, Math.min(Math.max(saveData.stage || 0, 0), stagesOf(ch).length - 
 function backToTitle() {
 if (G && !G.over && (G.phase !== 'player' || G.busy)) { toast('敵方回合結束後再操作'); return; }
 G = null;
-['dialogue-overlay','result-overlay','slots-overlay','battle-overlay','chapter-overlay','codex-overlay','help-overlay'].forEach(id=>{const el=$(id); if(el) el.classList.add('hidden');});
+['dialogue-overlay','result-overlay','slots-overlay','battle-overlay','chapter-overlay','codex-overlay','help-overlay','deploy-overlay'].forEach(id=>{const el=$(id); if(el) el.classList.add('hidden');}); __deploy = null;
 dlgQueue=[]; dlgDone=null; __branchStage=null; $('dlg-choice-b').classList.add('hidden'); $('dlg-next').onclick=()=>nextDialogue();
 $('game-screen').classList.add('hidden');
 $('title-screen').classList.remove('hidden');
@@ -1618,7 +1662,107 @@ buildMap();
 renderAll();
 updateStatsBoard(); refreshHudBtns();
 showPanel(null);
-if (showIntro && st.intro && st.intro.length) runDialogue(st.intro, () => { if (st.branch) showBranchChoice(st); else banner(st.name, '我方回合・進擊！'); });
+openDeploy(ch, idx, showIntro); /* v67 每關開始前先選出征將領，確認後才進對話/戰鬥 */
+}
+
+/* ===== v67 出征選人：必須角色鎖定、其餘可換、等級繼承 ===== */
+let __deploy = null;
+function heroDebutStage(id) {
+for (let ci = 0; ci < CHAPTERS.length; ci++) for (let si = 0; si < CHAPTERS[ci].stages.length; si++)
+if (CHAPTERS[ci].stages[si].heroes.some(h => h[0] === id)) return ci + ':' + si;
+return '';
+}
+function requiredHeroIds(ch, idx) {
+const st = stagesOf(ch)[idx], heroIds = st.heroes.map(h => h[0]), req = new Set();
+heroIds.forEach(id => { if (id === 'taikobo' || id === 'taikobo_fuxi') req.add(id); }); /* 主帥必須存在（敗北判定） */
+(st.intro || []).forEach(line => { if (heroIds.includes(line[0])) req.add(line[0]); }); /* 劇情台詞角色 */
+heroIds.forEach(id => { if (heroDebutStage(id) === ch + ':' + idx) req.add(id); }); /* 本關初登場角色 */
+if (st.branch) { /* 分歧劇情當事人鎖定 */
+const lock = st.branch.key === 'tenka'? ['tenka','dengchanyu']: st.branch.key === 'mianchi'? ['huangfeihu','dokouson','dengchanyu']: [];
+lock.forEach(id => { if (heroIds.includes(id)) req.add(id); });
+if (heroIds.includes(st.branch.speaker)) req.add(st.branch.speaker);
+}
+return req;
+}
+function unlockedHeroPool(ch, idx) {
+const seen = [], foeIds = new Set(stagesOf(ch)[idx].foes.map(f => f[0]));
+for (let ci = 0; ci <= ch; ci++) { const last = ci === ch? idx: CHAPTERS[ci].stages.length - 1;
+for (let si = 0; si <= last; si++) CHAPTERS[ci].stages[si].heroes.forEach(h => { if (!seen.includes(h[0])) seen.push(h[0]); }); }
+if (saveData && isPlainObj(saveData.units)) Object.keys(saveData.units).forEach(id => { if (HEROES[id] && !seen.includes(id)) seen.push(id); }); /* 舊存檔已解鎖 */
+return seen.filter(id => HEROES[id] && !foeIds.has(id)); /* 本關敵方角色不可上陣 */
+}
+function openDeploy(ch, idx, showIntro) {
+const st = stagesOf(ch)[idx], req = requiredHeroIds(ch, idx);
+const slots = st.heroes.map(h => { const u = G.units.find(v => v.side === 'hero' && v.cid === h[0] && v.x === h[1] && v.y === h[2]);
+return { orig: h[0], chosen: h[0], x: h[1], y: h[2], required: req.has(h[0]), lv: u? u.lv: effectiveHeroLv(h[0]), exp: u? u.exp: 0 }; });
+__deploy = { ch, idx, showIntro, slots, pool: unlockedHeroPool(ch, idx),
+sel: slots.findIndex(x => !x.required) };
+$('deploy-sub').textContent = CHAPTERS[ch].name + '・' + st.name + '｜🔒必須角色不可更換，其餘點欄位後再點將領上陣，換上者直接繼承原出征角色等級（不低於自身等級）並保存。';
+renderDeploy();
+$('deploy-overlay').classList.remove('hidden');
+}
+function deployInheritLv(slot, id) { return Math.max(effectiveHeroLv(id), slot.lv); }
+function renderDeploy() {
+if (!__deploy) return;
+const sb = $('deploy-slots'), pb = $('deploy-pool'); const sTop = sb.scrollTop, pTop = pb.scrollTop; sb.innerHTML = ''; pb.innerHTML = '';
+__deploy.slots.forEach((slot, i) => {
+const b = HEROES[slot.chosen], changed = slot.chosen !== slot.orig;
+const btn = document.createElement('button');
+btn.className = 'dp-slot' + (slot.required? ' locked': '') + (__deploy.sel === i? ' sel': '');
+btn.dataset.slot = i; btn.dataset.hero = slot.chosen;
+btn.innerHTML = '<img alt="" src="' + (PORTRAITS[slot.chosen] || '') + '"><span class="dp-main"><span class="dp-name">' + b.name + ' Lv' + deployInheritLv(slot, slot.chosen) + '</span><br><span class="dp-meta">' + b.cls + '・' + b.skill.name + (changed? '<br>原出征：' + HEROES[slot.orig].name + ' Lv' + slot.lv + ' → 繼承等級': '') + '</span></span>'
++ '<span class="dp-tag ' + (slot.required? 'lock': changed? 'changed': 'free') + '">' + (slot.required? '🔒 必須': changed? '已更換': '可更換') + '</span>';
+btn.onclick = () => selectDeploySlot(i);
+sb.appendChild(btn);
+});
+const selSlot = __deploy.sel >= 0? __deploy.slots[__deploy.sel]: null;
+__deploy.pool.forEach(id => {
+const b = HEROES[id], inIdx = __deploy.slots.findIndex(x => x.chosen === id);
+const inRequired = inIdx >= 0 && __deploy.slots[inIdx].required;
+const btn = document.createElement('button');
+btn.className = 'dp-hero' + (inIdx >= 0? ' on': ''); btn.dataset.hero = id; btn.disabled = inRequired || !selSlot;
+const preview = selSlot? deployInheritLv(selSlot, id): effectiveHeroLv(id);
+btn.innerHTML = '<img alt="" src="' + (PORTRAITS[id] || '') + '"><span class="dp-main"><span class="dp-name">' + b.name + '</span><br><span class="dp-meta">Lv' + effectiveHeroLv(id) + (selSlot && preview > effectiveHeroLv(id)? ' → 上陣 Lv' + preview: '') + '<br>' + b.skill.name + (inIdx >= 0? '<br>' + (inRequired? '🔒 必須出戰': '已上陣（點選交換）'): '') + '</span></span>';
+btn.onclick = () => assignDeployHero(id);
+pb.appendChild(btn);
+});
+if (!selSlot) pb.insertAdjacentHTML('beforeend', '<div class="dp-meta" style="grid-column:1/-1">本關全員皆為必須角色，直接確認出戰即可。</div>');
+sb.scrollTop = sTop; pb.scrollTop = pTop; /* 換人重繪不跳回頂部 */
+}
+function selectDeploySlot(i) {
+if (!__deploy) return;
+if (__deploy.slots[i].required) { toast('🔒 ' + HEROES[__deploy.slots[i].orig].name + ' 是本關必須角色，不可更換'); return; }
+__deploy.sel = i; renderDeploy();
+}
+function assignDeployHero(id) {
+if (!__deploy || __deploy.sel < 0 || !HEROES[id]) return;
+const sel = __deploy.sel, inIdx = __deploy.slots.findIndex(x => x.chosen === id);
+if (inIdx >= 0 && __deploy.slots[inIdx].required) { toast('🔒 必須角色不可更換'); return; }
+if (inIdx === sel) return;
+if (inIdx >= 0) { const t = __deploy.slots[sel].chosen; __deploy.slots[sel].chosen = id; __deploy.slots[inIdx].chosen = t; } /* 已上陣者與所選欄位交換 */
+else __deploy.slots[sel].chosen = id;
+renderDeploy();
+}
+function resetDeploy() { if (!__deploy) return; __deploy.slots.forEach(x => x.chosen = x.orig); renderDeploy(); }
+function cancelDeploy() { $('deploy-overlay').classList.add('hidden'); __deploy = null; backToTitle(); }
+function confirmDeploy() {
+if (!__deploy || !G) return;
+const d = __deploy; __deploy = null;
+const foes = G.units.filter(u => u.side === 'enemy');
+const heroes = d.slots.map(slot => {
+const lv = deployInheritLv(slot, slot.chosen);
+const exp = lv > slot.lv? ((saveData && saveData.units && saveData.units[slot.chosen] || {}).exp || 0): slot.exp; /* 繼承原出征角色等級與經驗 */
+return makeHero(slot.chosen, slot.x, slot.y, lv, exp);
+});
+G.units = heroes.concat(foes); G.selected = null; G.mode = 'idle'; G.targets = [];
+if (!saveData) saveData = { chapter: d.ch, stage: d.idx, units:{}, cleared:[], branch:{} };
+if (!isPlainObj(saveData.units)) saveData.units = {};
+heroes.forEach(u => { const old = saveData.units[u.cid]; saveData.units[u.cid] = { lv: Math.max(u.lv, old? old.lv || 1: 1), exp: u.exp }; }); /* 繼承等級保存，後續上陣直接沿用 */
+persistSave();
+$('deploy-overlay').classList.add('hidden');
+buildMap(); renderAll(); updateStatsBoard(); refreshHudBtns(); showPanel(null);
+const st = G.stage;
+if (d.showIntro && st.intro && st.intro.length) runDialogue(st.intro, () => { if (st.branch) showBranchChoice(st); else banner(st.name, '我方回合・進擊！'); });
 else banner(st.name, st.sub);
 }
 
