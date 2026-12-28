@@ -792,6 +792,18 @@ button { font-family:inherit; cursor:pointer;}
  .sf-stage{width:min(740px,122dvh);max-width:96vw}
  #sel-info{width:min(185px,40vw)}
 }
+/* v60: toast不擋點按；名鑑通用敵兵公仔頭像裁切；橫向小按鈕加大 */
+#toast{pointer-events:none}
+.cx-face-sprite,.cxd-face-sprite{object-fit:cover;object-position:50% 14%;background:radial-gradient(120% 100% at 50% 0%,#3A2F5E 0%,#17132A 72%)}
+#hud-btns button{min-height:34px}
+@media (orientation:landscape) and (max-height:540px){
+ #hud-btns button{min-height:36px;font-size:12px;padding:6px 12px}
+ .topbar button.top-btn{min-height:36px;min-width:38px;font-size:12px;padding:6px 10px}
+ #battle-hud{top:50px}
+ #unit-panel{top:50px}
+ #sel-info,#terr-info{top:90px}
+ #unit-panel{max-width:36vw}
+}
 </style>
 <div id="rotate-hint"><div class="rh-icon">📱</div><div class="rh-title">進入遊戲・請將手機轉成橫向</div><div class="rh-desc">開機選單為直向，關卡戰場為橫向滿版。<br>轉成橫向後棋盤更大、資訊更清楚。<br>若沒有跟著轉，請先關閉「直向鎖定」。</div><button onclick="dismissRotateHint()">仍要直向遊玩</button></div>
 <script>
@@ -896,10 +908,10 @@ skill:{ name:'斬仙飛刀', type:'dmg', power:1.7, rmin:1, rmax:3, cost:12, des
 };
 
 const FOES = {
-soldier: { name:'殷商兵', token:'💂', hp:26, mp:0, atk:9, def:5, mov:4, rmin:1, rmax:1, mtype:'foot'},
-brute: { name:'妖兵', token:'👹', hp:34, mp:0, atk:11, def:4, mov:4, rmin:1, rmax:1, mtype:'foot'},
-archer: { name:'弓兵', token:'🏹', hp:22, mp:0, atk:10, def:3, mov:4, rmin:2, rmax:2, mtype:'foot'},
-caster: { name:'妖術師', token:'🧙', hp:20, mp:10, atk:11, def:3, mov:4, rmin:1, rmax:2, mtype:'foot'},
+soldier: { name:'殷商兵', cls:'殷商步兵', token:'💂', hp:26, mp:0, atk:9, def:5, mov:4, rmin:1, rmax:1, mtype:'foot'},
+brute: { name:'妖兵', cls:'妖族蠻兵', token:'👹', hp:34, mp:0, atk:11, def:4, mov:4, rmin:1, rmax:1, mtype:'foot'},
+archer: { name:'弓兵', cls:'殷商弓兵', token:'🏹', hp:22, mp:0, atk:10, def:3, mov:4, rmin:2, rmax:2, mtype:'foot'},
+caster: { name:'妖術師', cls:'妖道術士', token:'🧙', hp:20, mp:10, atk:11, def:3, mov:4, rmin:1, rmax:2, mtype:'foot'},
 shinkouhyou: { name:'申公豹', cls:'叛道妖仙', boss:true, hp:48, mp:16, atk:15, def:8, mov:5, rmin:1, rmax:2, mtype:'foot',
 skill:{ name:'開天珠', type:'dmg', power:1.5, rmin:1, rmax:3, cost:8}},
 bunchuu: { name:'聞仲', cls:'殷商太師', boss:true, hp:64, mp:16, atk:18, def:11, mov:4, rmin:1, rmax:1, mtype:'foot',
@@ -912,7 +924,7 @@ lijing: { name:'李靖', cls:'陳塘關總兵', boss:true, hp:46, mp:12, atk:14,
 skill:{ name:'玲瓏寶塔', type:'dmg', power:1.3, rmin:1, rmax:2, cost:9}},
 aobing: { name:'敖丙', cls:'東海龍宮三太子', boss:true, hp:42, mp:14, atk:15, def:7, mov:5, rmin:1, rmax:2, mtype:'foot',
 skill:{ name:'畫戟寒波', type:'dmg', power:1.5, rmin:1, rmax:2, cost:8}},
-wraith: { name:'妖雰幻影', token:'🌫️', hp:20, mp:8, atk:10, def:3, mov:4, rmin:1, rmax:2, mtype:'foot'},
+wraith: { name:'妖雰幻影', cls:'妖霧幻靈', token:'🌫️', hp:20, mp:8, atk:10, def:3, mov:4, rmin:1, rmax:2, mtype:'foot'},
 wangguiren: { name:'王貴人', cls:'玉石琵琶精', boss:true, hp:44, mp:16, atk:14, def:7, mov:4, rmin:1, rmax:2, mtype:'foot',
 skill:{ name:'琵琶魔音', type:'dmg', power:1.5, rmin:1, rmax:3, cost:8}},
 feizhong: { name:'費仲', cls:'佞臣', boss:true, hp:30, mp:10, atk:10, def:5, mov:4, rmin:1, rmax:2, mtype:'foot',
@@ -1201,15 +1213,20 @@ return out;
 function sanitizeCleared(c) { if(!Array.isArray(c)) return []; const ids=new Set(CHAPTERS.map(x=>x.id)); return [...new Set(c.filter(v=>typeof v==='string'&&ids.has(v)))]; }
 function sanitizeProgress(d, strictStage) {
 if (!isPlainObj(d)) return null;
-if (strictStage && !validProgress(d)) return null;
-const okStage = validProgress(d);
-return { chapter: okStage? d.chapter: 0, stage: okStage? d.stage: 0,
-units: sanitizeUnits(d.units), cleared: sanitizeCleared(d.cleared),
+if (!validProgress(d)) return null; /* v60: 章節/幕次損壞的主存檔視為無存檔，不再消毒成序章可繼續 */
+const cleared = sanitizeCleared(d.cleared);
+const lastCh = CHAPTERS[CHAPTERS.length - 1];
+const finished = d.finished === true && d.chapter === CHAPTERS.length - 1
+  && d.stage === lastCh.stages.length - 1 && cleared.includes(lastCh.id);
+return { chapter: d.chapter, stage: d.stage,
+units: sanitizeUnits(d.units), cleared, finished,
 ts: (typeof d.ts === 'number' && isFinite(d.ts) && d.ts > 0)? d.ts: 0 };
 }
 function loadSave() { try { saveData = sanitizeProgress(JSON.parse(localStorage.getItem(SAVE_KEY)), false);} catch(e) { saveData = null;} refreshContinueBtn();}
 function persistSave() { try { if(saveData) saveData.ts=Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));} catch(e) { try{toast('⚠️ 存檔寫入失敗（瀏覽器儲存空間不足），進度可能未保存');}catch(_){} } refreshContinueBtn(); }
-function refreshContinueBtn() { const b=$('btn-continue'); if(!b) return; b.disabled=!saveData;
+function refreshContinueBtn() { const b=$('btn-continue'); if(!b) return;
+if (saveData && saveData.finished) { b.disabled=true; b.textContent='📜 下一章製作中，敬請期待'; return; }
+b.disabled=!saveData;
 if(saveData && CHAPTERS[saveData.chapter]){ const st=CHAPTERS[saveData.chapter].stages[saveData.stage]; b.textContent='📜 繼續作戰・'+CHAPTERS[saveData.chapter].name+(st?'・'+st.name:''); }
 else b.textContent='📜 繼續作戰'; }
 
@@ -1260,11 +1277,11 @@ function effHp(v) { return v.hp * (1 + terrainDef(v) / 100);} /* AI目標評估�
 
 /* ================= 關卡流程 ================= */
 function newGame() {
-if (saveData && ((saveData.cleared&&saveData.cleared.length)||Object.keys(saveData.units||{}).length||saveData.chapter!==1||saveData.stage>0)
+if (saveData && ((saveData.cleared&&saveData.cleared.length)||Object.keys(saveData.units||{}).length||saveData.chapter!==0||saveData.stage>0)
  && !confirm('開始新遊戲會覆蓋目前進度（等級／通關紀錄），確定嗎？\n（存檔欄位的紀錄不受影響）')) return;
-saveData = { chapter:1, stage:0, units:{}, cleared:[], ts:Date.now()};
+saveData = { chapter:0, stage:0, units:{}, cleared:[], ts:Date.now()}; /* v60: 新遊戲從序章開始 */
 persistSave();
-startStage(1, 0, true);
+startStage(0, 0, true);
 }
 function validProgress(d) {
 return !!d && Number.isInteger(d.chapter) && !!CHAPTERS[d.chapter]
@@ -1272,6 +1289,7 @@ return !!d && Number.isInteger(d.chapter) && !!CHAPTERS[d.chapter]
 }
 function continueGame() {
 if (!saveData) return;
+if (saveData.finished) { toast('下一章製作中，敬請期待'); return; }
 const ch = saveData.chapter || 0;
 if (!CHAPTERS[ch]) { toast('存檔資料損壞，無法繼續；請開始新遊戲'); return; }
 startStage(ch, Math.min(Math.max(saveData.stage || 0, 0), stagesOf(ch).length - 1), true);
@@ -1296,7 +1314,7 @@ units: [], selected: null, mode: 'idle', reach: {}, targets: [], over: false, bu
 joinFloor = (CHAPTERS[ch].lvStart || 0) + idx * 2 + 1;
   st.heroes.forEach(h => G.units.push(makeHero(h[0], h[1], h[2])));
 st.foes.forEach(f => G.units.push(makeFoe(f[0], f[1], f[2], f[3])));
-if (saveData) { saveData.chapter = ch; saveData.stage = idx; persistSave();}
+if (saveData) { saveData.chapter = ch; saveData.stage = idx; saveData.finished = false; persistSave();}
 $('title-screen').classList.add('hidden');
 $('game-screen').classList.remove('hidden');
 $('result-overlay').classList.add('hidden');
@@ -1317,10 +1335,9 @@ function openChapters() { renderChapters(); $('chapter-overlay').classList.remov
 function closeChapters() { $('chapter-overlay').classList.add('hidden'); }
 function renderChapters() {
 const box = $('chapter-list'); if (!box) return; box.innerHTML = '';
-CHAPTERS.map((c, i) => i).sort((a, b) => ((CHAPTERS[a].id === 'prologue') - (CHAPTERS[b].id === 'prologue')) || (a - b)).forEach(ci => {
-const c = CHAPTERS[ci];
+CHAPTERS.forEach((c, ci) => { /* v60: 序章置頂，依序章→第一章→…排列 */
 const cleared = saveData && Array.isArray(saveData.cleared) && saveData.cleared.includes(c.id);
-const isCur = saveData && (saveData.chapter || 0) === ci;
+const isCur = saveData && saveData.chapter === ci;
 const resume = (isCur &&!cleared)? (saveData.stage || 0): 0;
 const card = document.createElement('div');
 card.className = 'ch-card';
@@ -1337,7 +1354,7 @@ function startChapter(ci) {
 closeChapters();
 if (!saveData) saveData = { chapter: ci, stage: 0, units:{}, cleared:[]};
 const done = Array.isArray(saveData.cleared) && saveData.cleared.includes(CHAPTERS[ci].id);
-const idx = (!done && (saveData.chapter || 0) === ci)? Math.min(saveData.stage || 0, stagesOf(ci).length - 1): 0;
+const idx = (!done && saveData.chapter === ci)? Math.min(saveData.stage || 0, stagesOf(ci).length - 1): 0;
 startStage(ci, idx, true);
 }
 
@@ -2393,12 +2410,10 @@ if (!Array.isArray(saveData.cleared)) saveData.cleared = [];
 if (last && !saveData.cleared.includes(CHAPTERS[G.chapter].id)) saveData.cleared.push(CHAPTERS[G.chapter].id);
 saveData.chapter = G.chapter;
 saveData.stage = last? G.stageIdx: G.stageIdx + 1;
+saveData.finished = !!(last && !hasNextChapter); /* v60: 最終章通關後繼續作戰不誤指回最終幕 */
 persistSave();
 }
-if (last && CHAPTERS[G.chapter].id === 'prologue') {
-$('result-title').textContent = '👑 封神大業・達成！';
-$('result-body').textContent = '妲己已伏誅，紂王的時代結束了。\n眾仙凱旋而歸，封神榜上英名永存——\n感謝你的指揮，全劇終！';
-} else if (last) {
+if (last) { /* v60: 序章通關接第一章，不再全劇終 */
 $('result-title').textContent = '📜 ' + CHAPTERS[G.chapter].name + '・完！';
 $('result-body').textContent = CHAPTERS[G.chapter].name + ' 平定！\n眾仙的等級與經驗已保存。' + (hasNextChapter? '\n下一章：' + CHAPTERS[G.chapter + 1].name: '\n（下一章製作中，敬請期待）');
 } else {
@@ -2406,7 +2421,7 @@ $('result-title').textContent = '🏆 勝利！';
 $('result-body').textContent = G.stage.name + ' 平定！\n眾仙的等級與經驗已保存。\n休整完畢，前往下一幕。';
 }
 const btn = $('result-btn');
-if (last && hasNextChapter && CHAPTERS[G.chapter].id!== 'prologue') { btn.textContent = '下一章 ➡'; btn.dataset.act = 'nextChapter'; }
+if (last && hasNextChapter) { btn.textContent = '下一章 ➡'; btn.dataset.act = 'nextChapter'; }
 else if (last) { btn.textContent = '回到標題'; btn.dataset.act = 'title'; }
 else { btn.textContent = '下一幕 ➡'; btn.dataset.act = 'next'; }
 $('result-overlay').classList.remove('hidden');
@@ -2414,7 +2429,7 @@ $('result-overlay').classList.remove('hidden');
 function onStageFail() {
 G.over = true;
 $('result-title').textContent = '💀 敗北……';
-$('result-body').textContent = '封神之路暫時受挫。\n調整站位、善用地形与宝貝，再戰一次吧！\n（等級經驗會保留）';
+$('result-body').textContent = '封神之路暫時受挫。\n調整站位、善用地形與宝貝，再戰一次吧！\n（等級經驗會保留）';
 $('result-btn').textContent = '↩ 重新挑戰本關';
 $('result-btn').dataset.act = 'retry';
 $('result-overlay').classList.remove('hidden');
@@ -2597,6 +2612,13 @@ chenkugong: '趙公明的弟子，峨嵋山門下。飛劍追魂、例不虛發�
 yaoshaosi: '趙公明的弟子，與陳九公同門。攝魂鈴聲一起，魂魄為之動搖。',
 choukoumei2: '定海珠被落寶金錢收走後，趙公明向三霄娘娘借來金蛟剪再戰。此剪乃兩條蛟龍所化，祭起時雙蛟交尾絞殺，仙佛難逃。'
 });
+Object.assign(CODEX_BIO, {
+soldier: '殷商軍的基層步兵，持矛執盾守衛關隘與巡邏要道。單兵戰力平平，但結陣而戰時不可小覷，是朝歌軍勢的骨幹。',
+brute: '被妖氛侵染的蠻兵，力大無窮、悍不畏死。皮糙肉厚擅長近身肉搏，衝鋒時如野獸撲食，是殷商軍中的重錘。',
+archer: '殷商軍的弓兵，於後方以箭雨掩護前軍。射程固定為兩格，近身則無還手之力，優先以飛行或遠程單位清除。',
+caster: '修習左道妖術的術士，能於兩格外施放妖法傷人。身軀脆弱卻火力不俗，放任不管會持續消耗我軍血量。',
+wraith: '妖霧凝聚而成的幻靈，身形飄忽、來去無蹤。能於兩格外以妖氛侵蝕敵人，是陳塘關一帶出沒的詭異存在。'
+});
 // ===== 棋盤單指拖曳平移／雙指縮放（拉近拉遠） =====
 const BZ = { s: 1.5, x: 0, y: 0 };
 function defaultBoardScale() {
@@ -2764,8 +2786,8 @@ function closeCodex() { $('codex-overlay').classList.add('hidden'); }
 function openCodexDetail(key) { window.__cxKey = key;
 const d = HEROES[key] || FOES[key]; if (!d) return;
 const camp = HEROES[key]? 'hero': 'foe';
-const img = PORTRAITS[key]; const spr = SPRITES[key];
-const face = img? '<img class="cxd-face" src="' + img + '" alt="' + d.name + '">': '<div class="cxd-face">' + (d.token || '🙂') + '</div>';
+const img = PORTRAITS[key] || SPRITES[key]; const spr = SPRITES[key];
+const face = img? '<img class="cxd-face' + (PORTRAITS[key]? '': ' cxd-face-sprite') + '" src="' + img + '" alt="' + d.name + '">': '<div class="cxd-face">' + (d.token || '🙂') + '</div>';
 const chip = camp === 'hero'? '<span class="cx-chip hero">崑崙</span>': (d.boss? '<span class="cx-chip foe">殷商</span><span class="cx-chip bosschip">頭目</span>': '<span class="cx-chip foe">殷商兵種</span>');
 const savedLv = camp === 'hero' && saveData && saveData.units && saveData.units[key]? saveData.units[key].lv: null;
 const lvTxt = savedLv? ' <span style="color:#8FE3A8;font-size:15px;">・目前 Lv' + savedLv + '</span>': '';
@@ -2811,10 +2833,9 @@ const entries = [];
 for (const [key, d] of Object.entries(HEROES)) entries.push({ key, d, camp: 'hero' });
 for (const [key, d] of Object.entries(FOES)) { if (HEROES[key]) continue; entries.push({ key, d, camp: 'foe' }); }
 entries.filter(e => codexFilter === 'all' || e.camp === codexFilter).forEach(({ key, d, camp }) => {
-const img = PORTRAITS[key];
+const img = PORTRAITS[key] || SPRITES[key];
 const spr = SPRITES[key];
-let face = img? '<img class="cx-face" src="' + img + '" alt="' + d.name + '">': '<div class="cx-face" style="display:flex;align-items:center;justify-content:center;font-size:34px;">' + (d.token || '🙂') + '</div>';
-face = face.replace('class="cx-face"', 'class="cx-face cx-zoom" title="點擊放大" onclick="openCodexDetail(\'' + key + '\')"');
+let face = img? '<img class="cx-face cx-zoom' + (PORTRAITS[key]? '': ' cx-face-sprite') + '" title="點擊放大" onclick="openCodexDetail(\'' + key + '\')" src="' + img + '" alt="' + d.name + '">': '<div class="cx-face cx-zoom" title="點擊放大" onclick="openCodexDetail(\'' + key + '\')" style="display:flex;align-items:center;justify-content:center;font-size:34px;">' + (d.token || '🙂') + '</div>';
 const savedLv = camp === 'hero' && saveData && saveData.units && saveData.units[key]? saveData.units[key].lv: null;
 const lvTxt = savedLv? ' <span style="color:#8FE3A8;font-size:12px;">・目前 Lv' + savedLv + '</span>': '';
 const moveTxt = d.mtype === 'fly'? '✈️ 飛行': (d.earth||d.mtype==='dig')? '🕳️ 遁地': '🚶 步行';
