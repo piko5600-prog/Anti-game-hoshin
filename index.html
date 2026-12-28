@@ -112,6 +112,7 @@ button { font-family:inherit; cursor:pointer;}
 .sf-hitfx svg{width:100%;height:100%;overflow:visible}
 .sf-status{position:absolute;left:26%;top:34%;transform:translateX(-50%);z-index:8;font-size:22px;font-weight:900;color:#FDE68A;text-shadow:2px 2px 0 #000,0 0 12px currentColor;pointer-events:none;white-space:nowrap}
 .sf-dmg.crit{font-size:42px;color:#FF5252;text-shadow:2px 2px 0 #000,0 0 16px rgba(255,60,40,.95)}
+
 </style>
 </head>
 <body>
@@ -907,6 +908,28 @@ button { font-family:inherit; cursor:pointer;}
  #unit-panel{top:50px}
  #sel-info,#terr-info{top:90px}
  #unit-panel{max-width:44vw}
+}
+
+/* ===== v80 修邊緣裁切/地物過大/資訊條遮擋 ===== */
+#map-wrap{box-sizing:border-box}
+.unit.fig{left:-8%;right:-8%;height:150%}
+.tile .terr img.obj{width:96%;height:auto;max-height:104%;object-fit:contain}
+.tile.building .terr img.obj{width:102%;transform:translateY(-2%)}
+.t-forest .terr img.obj{width:98%;transform:none}
+.t-mount .terr img.obj{width:98%;transform:none}
+.t-water .terr img.obj{width:100%}
+.t-bridge .terr img.obj{width:102%}
+@media (orientation:landscape) and (max-height:540px){
+ #map{position:absolute;top:92px;left:20px;right:20px;bottom:16px;width:auto;height:auto}
+ .unit.fig{height:146%}
+ .tile .terr img.obj{width:auto;height:104%;max-width:104%}
+ .tile.building .terr img.obj{width:auto;height:112%;max-width:110%}
+ #battle-hud{top:48px;left:20px;right:20px}
+ #sel-info,#terr-info{top:96px}
+}
+@media (orientation:portrait){
+ #map-wrap{padding:10px 14px}
+ .unit.fig{height:148%}
 }
 </style>
 <div id="rotate-hint"><div class="rh-icon">📱</div><div class="rh-title">進入遊戲・請將手機轉成橫向</div><div class="rh-desc">開機選單為直向，關卡戰場為橫向滿版。<br>轉成橫向後棋盤更大、資訊更清楚。<br>若沒有跟著轉，請先關閉「直向鎖定」。</div><button onclick="dismissRotateHint()">仍要直向遊玩</button></div>
