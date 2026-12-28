@@ -919,7 +919,15 @@ skill:{ name:'定海神珠', type:'aoe', power:1.4, rmin:1, rmax:3, cost:12, des
 longji: { name:'龍吉公主', cls:'天庭公主・青鸞斗闕', hp:40, mp:20, atk:16, def:9, mov:6, rmin:1, rmax:2, mtype:'fly', growth:{hp:5,atk:2,def:1,mp:2},
 skill:{ name:'霧露乾坤網', type:'bind', power:1.2, rmin:1, rmax:3, cost:9, desc:'霧露天網束縛・威力120%・射程1~3'}},
 hongjin: { name:'洪錦', cls:'三山關總兵・歸周', hp:42, mp:14, atk:17, def:11, mov:5, rmin:1, rmax:1, mtype:'foot', growth:{hp:6,atk:2,def:2,mp:1},
-skill:{ name:'旗門遁', type:'dmg', power:1.45, rmin:1, rmax:2, cost:8, desc:'旗門遁形突襲・威力145%・射程1~2'}}
+skill:{ name:'旗門遁', type:'dmg', power:1.45, rmin:1, rmax:2, cost:8, desc:'旗門遁形突襲・威力145%・射程1~2'}},
+zhunti: { name:'準提道人', cls:'西方教主・聖人（客串）', hp:56, mp:30, atk:20, def:13, mov:5, rmin:1, rmax:2, mtype:'foot', growth:{hp:6,atk:2,def:2,mp:3},
+skill:{ name:'七寶妙樹', type:'aoe', power:1.45, rmin:1, rmax:3, cost:13, desc:'七寶妙樹刷落万物・範圍威力145%・射程1~3'}},
+zhenglun: { name:'鄭倫', cls:'哼哈二將・哼將', hp:42, mp:16, atk:17, def:11, mov:5, rmin:1, rmax:1, mtype:'foot', growth:{hp:6,atk:2,def:2,mp:1},
+skill:{ name:'鼻哼白光', type:'bind', power:1.25, rmin:1, rmax:3, cost:9, desc:'鼻哼白光吸魂束縛・威力125%・射程1~3'}},
+chongheihu: { name:'崇黑虎', cls:'曹州侯・歸周', hp:44, mp:14, atk:18, def:11, mov:5, rmin:1, rmax:1, mtype:'foot', growth:{hp:6,atk:2,def:2,mp:1},
+skill:{ name:'鐵嘴神鷹', type:'dmg', power:1.55, rmin:1, rmax:3, cost:9, desc:'紅葫蘆放鐵嘴神鷹・威力155%・射程1~3'}},
+chenqi: { name:'陳奇', cls:'哼哈二將・哈將', hp:40, mp:16, atk:16, def:10, mov:5, rmin:1, rmax:2, mtype:'foot', growth:{hp:5,atk:2,def:1,mp:2},
+skill:{ name:'口哈黃氣', type:'aoe', power:1.25, rmin:1, rmax:3, cost:10, desc:'口哈黃氣散魂・範圍威力125%・射程1~3'}}
 };
 
 const FOES = {
@@ -1035,7 +1043,17 @@ skill:{ name:'日月珠', type:'dmg', power:1.5, rmin:1, rmax:3, cost:9}},
 wudang: { name:'無當聖母', cls:'截教四大弟子', boss:true, hp:66, mp:22, atk:20, def:12, mov:5, rmin:1, rmax:2, mtype:'foot',
 skill:{ name:'無當劍訣', type:'dmg', power:1.55, rmin:1, rmax:3, cost:9}},
 dingguang: { name:'長耳定光仙', cls:'截教隨侍七仙・六魂幡', boss:true, hp:60, mp:20, atk:19, def:10, mov:6, rmin:1, rmax:2, mtype:'foot',
-skill:{ name:'六魂幡', type:'aoe', power:1.3, rmin:1, rmax:3, cost:10}}
+skill:{ name:'六魂幡', type:'aoe', power:1.3, rmin:1, rmax:3, cost:10}},
+kongxuan: { name:'孔宣', cls:'金雞嶺總兵・孔雀明王', boss:true, hp:84, mp:24, atk:22, def:13, mov:5, rmin:1, rmax:2, mtype:'foot',
+skill:{ name:'五色神光', type:'aoe', power:1.4, rmin:1, rmax:3, cost:12}},
+zhangkui: { name:'張奎', cls:'澠池守將・地行術', boss:true, hp:76, mp:18, atk:21, def:12, mov:6, rmin:1, rmax:1, mtype:'foot', earth:true,
+skill:{ name:'地行突襲', type:'dmg', power:1.6, rmin:1, rmax:2, cost:10}},
+gaolanying: { name:'高蘭英', cls:'張奎之妻・太陽神針', boss:true, hp:68, mp:20, atk:20, def:11, mov:5, rmin:1, rmax:2, mtype:'foot',
+skill:{ name:'太陽神針', type:'dmg', power:1.55, rmin:1, rmax:3, cost:10}},
+huximei: { name:'胡喜媚', cls:'軒轅墳三妖・九頭雉雞精', boss:true, hp:70, mp:22, atk:20, def:11, mov:5, rmin:1, rmax:2, mtype:'foot',
+skill:{ name:'九頭雉鳴', type:'aoe', power:1.3, rmin:1, rmax:3, cost:11}},
+shinkouhyou2: { name:'申公豹', cls:'叛道妖仙・決戰型態', boss:true, hp:86, mp:26, atk:22, def:13, mov:6, rmin:1, rmax:2, mtype:'foot',
+skill:{ name:'黑點虎・開天珠', type:'aoe', power:1.4, rmin:1, rmax:3, cost:12}}
 };
 
 
@@ -1342,6 +1360,50 @@ intro:[ ['longji','龍吉公主奉天庭之命下凡！霧露乾坤網在此，�
 ['hongjin','洪錦歸周！旗門遁神出鬼沒，截教的諸位，小心你們的背後！'],
 ['jinling','金靈聖母在此！截教萬仙齊聚，今日與崑崙決一死戰！'],
 ['dingguang','嘿嘿，六魂幡在我手中……幡上寫了誰的名字，誰便魂飛魄散。太公望，你猜猜看？']]}
+]},
+{ id:'ch9', name:'第九章・妲己の真意', sub:'漫畫版第九章・孔宣與摘星樓', lvStart:18, stages: [
+{ name:'第九章之一・孔宣金雞嶺', sub:'五色神光・準提收宣',
+map: ['..M...TT..M.', '.MMM..TT....', '..M....TT.C.', '....TT....C.', '.TT......X..', '....TT....C.', '..M....TT.C.', '.MMM..TT....', '..M...TT..M.'],
+heroes:[ ['zhunti',1,4],['taikobo',0,4],['supushan',0,3],['youzen',2,5],['nataku',2,2],['tenka',1,6],['dengchanyu',2,7],['lijing',0,6]],
+foes:[ ['kongxuan',10,4,35],['brute',8,4,32],['caster',11,2,32],['caster',11,6,32],['archer',11,0,31],['archer',11,8,31],['soldier',9,2,31]],
+intro:[ ['kongxuan','金雞嶺有我孔宣在此！五色神光無物不刷——崑崙的宝貝，來一件我收一件！'],
+['taikobo','五色神光……連陸壓的斬仙飛刀都被刷走了。諸位，莫要輕易祭出宝貝！'],
+['zhunti','呵呵，孔宣道友與我西方有緣。七寶妙樹在此——今日便請道友隨我西去。'],
+['kongxuan','準提道人！？哼，聖人又如何，五色神光，刷！']]},
+{ name:'第九章之二・澠池張奎', sub:'地行術與太陽神針・分歧路線',
+map: ['....TT......', '.T..TT...M..', '............', '..TT......X.', '...........C', '..TT......C.', '.........T..', '.M..........', '....TT......'],
+heroes:[ ['taikobo',1,4],['supushan',0,3],['huangfeihu',2,4],['dokouson',2,6],['dengchanyu',1,1],['zhenglun',0,6],['chongheihu',1,7],['chenqi',0,1]],
+foes:[ ['zhangkui',10,4,36],['gaolanying',9,2,35],['brute',8,4,33],['caster',11,2,32],['caster',11,6,32],['archer',10,8,32],['soldier',9,3,32]],
+intro:[ ['zhangkui','澠池張奎在此！地行術日行千里——黃飛虎，土行孫，你們的遁地之術在我面前不過是兒戲！'],
+['gaolanying','太陽神針在此。鄧嬋玉，你的五光石快，還是我的神針快？'],
+['zhenglun','鄭倫、陳奇，哼哈二將歸周！崇黑虎將軍也到了——太公望，澠池一戰交給我們！'],
+['huangfeihu','張奎……這一戰，我黃飛虎有預感，是生死之劫。但武成王，絕不退縮！']],
+branch:{ key:'mianchi', speaker:'taikobo',
+text:'張奎地行術神出鬼沒，黃飛虎、土行孫、鄧嬋玉皆在劫中。他們的命運，由你決定——（兩條路線三人皆可繼續出戰）',
+a:'📜 原作線：飛虎殞命上榜，英靈續戰',
+b:'🌸 分歧線：哼哈二將搶救，全員生還續戰',
+aLines:[ ['huangfeihu','張奎的槍……咳，太公望，飛虎先走一步。封神榜上，我仍是東嶽大帝——英靈之身，陪你們打到朝歌！'],
+['dokouson','武成王——！嬋玉，捆仙繩！今日不擒張奎，我土行孫誓不為人！']],
+bLines:[ ['zhenglun','鼻哼白光！陳奇，口哈黃氣——哼哈齊出，張奎，給我現形！'],
+['chenqi','哈——！黃氣散魂！武成王、土行孫，快退！這一劫，我們替你們擋下了！'],
+['huangfeihu','多謝兩位將軍！好，全軍反擊——澠池，破！']]}},
+{ name:'第九章之三・摘星樓', sub:'妲己の真意・紂王自焚',
+map: ['.....CX.....', '.TT..CC..TT.', '.TT.....TT..', '............', '.M........M.', '.M........M.', '............', '.TT.....TT..', '.....TT.....'],
+heroes:[ ['taikobo',5,8],['supushan',4,8],['nataku',6,8],['youzen',3,7],['tenka',7,7],['dengchanyu',8,8],['huangfeihu',2,8],['dokouson',8,7]],
+foes:[ ['dakki',9,1,37],['huximei',2,1,36],['wangguiren',5,3,35],['caster',3,2,33],['brute',7,2,33],['archer',4,0,32],['archer',7,0,32]],
+intro:[ ['dakki','摘星樓的火，已經點起來了。紂王自焚……太公望，你以為妾身真的只是惑主的妖妃嗎？'],
+['taikobo','妲己……你這話是什麼意思？千年狐妖，禍亂天下，這是鐵證如山！'],
+['dakki','女媧娘娘命我下凡，說是「歷史導正」。可我暗中抗命——若我真心惑主，殷商早就亡了。真正的敵人，還在天上看著呢。'],
+['huximei','大姐，別跟他們廢話了！九頭雉鳴——今日摘星樓，就是崑崙的葬身之地！'],
+['youzen','女媧……歷史導正？太公望，她的話，未必全是謊言。但這一戰，先了結軒轅墳三妖！']]},
+{ name:'第九章之四・申公豹決戰', sub:'黑點虎・宿敵了結',
+map: ['....WW......', '.TT.WW..CC..', '.TT.WW..XC..', '...BBB......', '....WW..TT..', '....WW..TT..', '...BBB......', '.TT.WW......', '....WW..TT..'],
+heroes:[ ['taikobo',1,4],['supushan',0,4],['youzen',2,3],['nataku',2,5],['tenka',1,2],['huangfeihu',1,6],['zhenglun',0,2],['chenqi',0,6]],
+foes:[ ['shinkouhyou2',10,4,38],['brute',10,1,34],['brute',10,7,34],['caster',11,2,33],['caster',11,6,33],['archer',11,5,32],['soldier',11,4,32]],
+intro:[ ['shinkouhyou','呵呵呵……太公望，摘星樓燒了，妲己敗了。可封神計画的執行者，憑什麼是你不是我申公豹！'],
+['taikobo','申公豹，你蛊惑多少仙人下山送死——今日騎著黑點虎來，是要與我了結這段宿怨嗎？'],
+['shinkouhyou','道友請留步——這句話，我對無數人說過。今日，我對你說：太公望，留步！開天珠！'],
+['nataku','少廢話！火尖槍伺候——宿敵決戰，開始！']]}
 ]}
 ];
 
@@ -1417,7 +1479,7 @@ const b = FOES[id], n = lv - 1;
 const maxhp = b.hp + 3*n, atk = b.atk + 1*n, def = b.def + Math.floor(n/2);
 return { uid: uidSeq++, side:'enemy', cid:id, name:b.name, cls:b.cls || '殷商軍', lv, exp:0,
 hp:maxhp, maxhp, mp:b.mp||0, maxmp:b.mp||0, atk, def,
-mov:b.mov, rmin:b.rmin, rmax:b.rmax, mtype:b.mtype, earth:false, skill:b.skill || null,
+mov:b.mov, rmin:b.rmin, rmax:b.rmax, mtype:b.mtype, earth:!!b.earth, skill:b.skill || null,
 x, y, acted:false, rooted:false, boss:!!b.boss,
 img: b.boss? (PORTRAITS[id] || ''): '', token: b.token || '👹'};
 }
@@ -1572,6 +1634,9 @@ function branchNote(key) {
 const b = saveData && isPlainObj(saveData.branch)? saveData.branch[key]: null;
 if (key === 'tenka' && b === 'orig') return '【原作線】金雞嶺探營中蜈蜂毒殞命上榜，以封神榜英靈之身繼續隨軍作戰。';
 if (key === 'tenka' && b === 'alt') return '【分歧線】鄧嬋玉以五光石解去蜈蜂劇毒，黃天化生還，繼續隨軍作戰。';
+const mb = saveData && isPlainObj(saveData.branch)? saveData.branch['mianchi']: null;
+if (mb === 'orig' && (key==='huangfeihu'||key==='dokouson'||key==='dengchanyu')) return '【原作線】澠池一戰黃飛虎殞命上榜，以封神榜英靈之身繼續隨軍作戰，土行孫、鄧嬋玉誓報此仇。';
+if (mb === 'alt' && (key==='huangfeihu'||key==='dokouson'||key==='dengchanyu')) return '【分歧線】哼哈二將及時搶救，黃飛虎、土行孫、鄧嬋玉全員生還，繼續隨軍作戰。';
 return '';
 }
 
@@ -1587,7 +1652,8 @@ const STAGE_ART = [
 ['sea','altar','altar','tower'],
 ['river','array','altar','storm'],
 ['greenpass','camps','pass','storm'],
-['camps','storm','array','banners']
+['camps','storm','array','banners'],
+['pass','camps','tower','storm']
 ];
 const MAP_ART = {};
 function applyStageArt() {
@@ -1979,7 +2045,7 @@ $('battle-overlay').classList.add('hidden');
 }
 document.addEventListener('DOMContentLoaded', () => { const ov = $('battle-overlay'); if (ov) ov.addEventListener('click', () => { sfSkip = true; }); });
 
-const SKILL_FX = { '太極符印':{e:'🟣',c:'#A855F7',s:'taichi'}, '命之吐息':{e:'💚',c:'#4ADE80',s:'heal'}, '火尖槍・乾坤圈':{e:'🔥',c:'#F97316',s:'fire'}, '哮天犬襲擊':{e:'💨',c:'#93C5FD',s:'dog'}, '莫邪宝劍':{e:'⚔️',c:'#FACC15',s:'sword'}, '風雷轟擊':{e:'⚡',c:'#FDE047',s:'thunder'}, '捆仙繩':{e:'🪢',c:'#D6A05A',s:'bind'}, '降魔杵':{e:'💥',c:'#FB923C',s:'crush'}, '開天珠':{e:'🔮',c:'#C084FC',s:'orb'}, '雌雄双鞭・雷撃':{e:'⚡',c:'#FDE047',s:'thunder'}, '定海珠連撃':{e:'🔵',c:'#60A5FA',s:'orb'}, '魅惑妖香':{e:'🌸',c:'#F9A8D4',s:'charm'}, '通天神火柱':{e:'🔥',c:'#F97316',s:'fire'}, '九龍神火罩':{e:'🐉',c:'#EF4444',s:'fire'}, '玲瓏寶塔':{e:'🗼',c:'#FACC15',s:'tower'}, '畫戟寒波':{e:'🌊',c:'#38BDF8',s:'wave'}, '琵琶魔音':{e:'🎵',c:'#E879F9',s:'music'}, '讒言惑眾':{e:'💬',c:'#A8A29E',s:'speech'}, '佞臣令箭':{e:'🏹',c:'#F87171',s:'arrow'}, '神牛衝鋒':{e:'🐂',c:'#FFB74D',s:'crush'}, '連環雙刀':{e:'⚔️',c:'#A5D6A7',s:'sword'}, '開山大斧':{e:'🪓',c:'#FFCC80',s:'crush'}, '鎮關鐵戟':{e:'🔱',c:'#90CAF9',s:'sword'}, '火龍標':{e:'🐉',c:'#FF7043',s:'fire'}, '烈火計':{e:'🧨',c:'#FF5722',s:'fire'}, '呼名落馬術':{e:'💫',c:'#B388FF',s:'bind'}, '風林丸':{e:'⚫',c:'#90A4AE',s:'orb'}, '化血神刀':{e:'🩸',c:'#EF5350',s:'sword'}, '柴刀破軍':{e:'⚔️',c:'#BCAAA4',s:'sword'}, '南宮破陣槍':{e:'🔱',c:'#FFE082',s:'sword'}, '辛甲快劍':{e:'🗡️',c:'#B0BEC5',s:'sword'}, '遁龍樁':{e:'✨',c:'#FFAB40',s:'bind'}, '吳鉤雙劍':{e:'⚔️',c:'#81D4FA',s:'sword'}, '探子雙刀':{e:'🗡️',c:'#90A4AE',s:'sword'}, '雷音戟':{e:'⚡',c:'#4FC3F7',s:'thunder'}, '青雲劍・黑風':{e:'🌪️',c:'#4DB6AC',s:'sword'}, '混元傘・遮天':{e:'☂️',c:'#BA68C8',s:'bind'}, '碧玉琵琶・烈風':{e:'🎵',c:'#64B5F6',s:'music'}, '花狐貂襲擊':{e:'🦊',c:'#FFB74D',s:'dog'}, '飛石連打':{e:'🪨',c:'#BCAAA4',s:'crush'}, '毒龍絞':{e:'🐉',c:'#7CB342',s:'sword'}, '惡虎撲':{e:'🐯',c:'#FFB74D',s:'crush'}, '番天印':{e:'🔶',c:'#FFD54F',s:'crush'}, '陰陽鏡':{e:'🪞',c:'#F48FB1',s:'orb'}, '雌雄雙鞭・雷擊':{e:'⚡',c:'#FFEE58',s:'thunder'}, '破軍槍':{e:'🔱',c:'#B0BEC5',s:'sword'}, '斷浪刀':{e:'⚔️',c:'#80CBC4',s:'sword'}, '天絕陣':{e:'☠️',c:'#B0BEC5',s:'crush'}, '地烈陣':{e:'🌋',c:'#FF7043',s:'fire'}, '風吼陣':{e:'🌪️',c:'#4DB6AC',s:'bind'}, '寒冰陣':{e:'❄️',c:'#81D4FA',s:'orb'}, '金光陣':{e:'✨',c:'#FFD54F',s:'orb'}, '化血陣':{e:'🩸',c:'#EF5350',s:'sword'}, '烈焰陣':{e:'🔥',c:'#FF5722',s:'fire'}, '落魂陣':{e:'👻',c:'#9575CD',s:'bind'}, '紅水陣':{e:'🌊',c:'#E53935',s:'wave'}, '紅沙陣':{e:'🏜️',c:'#FFAB40',s:'crush'}, '追魂飛劍':{e:'🗡️',c:'#FCA5A5',s:'sword'}, '攝魂鈴':{e:'🔔',c:'#C4B5FD',s:'music'}, '金蛟剪':{e:'🐉',c:'#FDE68A',s:'shear'}, '斬仙飛刀':{e:'🌟',c:'#FEF9C3',s:'orb'}, '混元金斗':{e:'🌀',c:'#F59E0B',s:'orb'}, '縛龍索':{e:'🐉',c:'#EF4444',s:'bind'}, '九曲黃河陣':{e:'🌊',c:'#FACC15',s:'wave'}, '風袋':{e:'🌪️',c:'#A7F3D0',s:'bind'}, '戳目珠':{e:'🔴',c:'#F87171',s:'orb'}, '三寶玉如意':{e:'☯️',c:'#FDE68A',s:'crush'}, '太極圖':{e:'☯️',c:'#E7E5E4',s:'taichi'}, '五光石':{e:'💎',c:'#F472B6',s:'orb'}, '蜈蜂袋':{e:'🐛',c:'#84CC16',s:'bind'}, '雌雄双鞭・絶龍雷撃':{e:'⚡',c:'#FDE047',s:'thunder'}, '五火七禽扇':{e:'🔥',c:'#F97316',s:'fire'}, '定海神珠':{e:'🔵',c:'#60A5FA',s:'orb'}, '霧露乾坤網':{e:'🕸️',c:'#F9A8D4',s:'bind'}, '旗門遁':{e:'🚩',c:'#EF4444',s:'bind'}, '水火鋒':{e:'🌊',c:'#38BDF8',s:'wave'}, '白玉環':{e:'⭕',c:'#A7F3D0',s:'orb'}, '三頭六臂・番天印':{e:'🔶',c:'#FFD54F',s:'crush'}, '誅仙劍陣':{e:'⚔️',c:'#C084FC',s:'sword'}, '多寶塔':{e:'🗼',c:'#FACC15',s:'tower'}, '龍虎玉如意':{e:'🐉',c:'#FDE68A',s:'crush'}, '日月珠':{e:'☀️',c:'#2DD4BF',s:'orb'}, '無當劍訣':{e:'🗡️',c:'#93C5FD',s:'sword'}, '六魂幡':{e:'🏴',c:'#A855F7',s:'bind'} };
+const SKILL_FX = { '太極符印':{e:'🟣',c:'#A855F7',s:'taichi'}, '命之吐息':{e:'💚',c:'#4ADE80',s:'heal'}, '火尖槍・乾坤圈':{e:'🔥',c:'#F97316',s:'fire'}, '哮天犬襲擊':{e:'💨',c:'#93C5FD',s:'dog'}, '莫邪宝劍':{e:'⚔️',c:'#FACC15',s:'sword'}, '風雷轟擊':{e:'⚡',c:'#FDE047',s:'thunder'}, '捆仙繩':{e:'🪢',c:'#D6A05A',s:'bind'}, '降魔杵':{e:'💥',c:'#FB923C',s:'crush'}, '開天珠':{e:'🔮',c:'#C084FC',s:'orb'}, '雌雄双鞭・雷撃':{e:'⚡',c:'#FDE047',s:'thunder'}, '定海珠連撃':{e:'🔵',c:'#60A5FA',s:'orb'}, '魅惑妖香':{e:'🌸',c:'#F9A8D4',s:'charm'}, '通天神火柱':{e:'🔥',c:'#F97316',s:'fire'}, '九龍神火罩':{e:'🐉',c:'#EF4444',s:'fire'}, '玲瓏寶塔':{e:'🗼',c:'#FACC15',s:'tower'}, '畫戟寒波':{e:'🌊',c:'#38BDF8',s:'wave'}, '琵琶魔音':{e:'🎵',c:'#E879F9',s:'music'}, '讒言惑眾':{e:'💬',c:'#A8A29E',s:'speech'}, '佞臣令箭':{e:'🏹',c:'#F87171',s:'arrow'}, '神牛衝鋒':{e:'🐂',c:'#FFB74D',s:'crush'}, '連環雙刀':{e:'⚔️',c:'#A5D6A7',s:'sword'}, '開山大斧':{e:'🪓',c:'#FFCC80',s:'crush'}, '鎮關鐵戟':{e:'🔱',c:'#90CAF9',s:'sword'}, '火龍標':{e:'🐉',c:'#FF7043',s:'fire'}, '烈火計':{e:'🧨',c:'#FF5722',s:'fire'}, '呼名落馬術':{e:'💫',c:'#B388FF',s:'bind'}, '風林丸':{e:'⚫',c:'#90A4AE',s:'orb'}, '化血神刀':{e:'🩸',c:'#EF5350',s:'sword'}, '柴刀破軍':{e:'⚔️',c:'#BCAAA4',s:'sword'}, '南宮破陣槍':{e:'🔱',c:'#FFE082',s:'sword'}, '辛甲快劍':{e:'🗡️',c:'#B0BEC5',s:'sword'}, '遁龍樁':{e:'✨',c:'#FFAB40',s:'bind'}, '吳鉤雙劍':{e:'⚔️',c:'#81D4FA',s:'sword'}, '探子雙刀':{e:'🗡️',c:'#90A4AE',s:'sword'}, '雷音戟':{e:'⚡',c:'#4FC3F7',s:'thunder'}, '青雲劍・黑風':{e:'🌪️',c:'#4DB6AC',s:'sword'}, '混元傘・遮天':{e:'☂️',c:'#BA68C8',s:'bind'}, '碧玉琵琶・烈風':{e:'🎵',c:'#64B5F6',s:'music'}, '花狐貂襲擊':{e:'🦊',c:'#FFB74D',s:'dog'}, '飛石連打':{e:'🪨',c:'#BCAAA4',s:'crush'}, '毒龍絞':{e:'🐉',c:'#7CB342',s:'sword'}, '惡虎撲':{e:'🐯',c:'#FFB74D',s:'crush'}, '番天印':{e:'🔶',c:'#FFD54F',s:'crush'}, '陰陽鏡':{e:'🪞',c:'#F48FB1',s:'orb'}, '雌雄雙鞭・雷擊':{e:'⚡',c:'#FFEE58',s:'thunder'}, '破軍槍':{e:'🔱',c:'#B0BEC5',s:'sword'}, '斷浪刀':{e:'⚔️',c:'#80CBC4',s:'sword'}, '天絕陣':{e:'☠️',c:'#B0BEC5',s:'crush'}, '地烈陣':{e:'🌋',c:'#FF7043',s:'fire'}, '風吼陣':{e:'🌪️',c:'#4DB6AC',s:'bind'}, '寒冰陣':{e:'❄️',c:'#81D4FA',s:'orb'}, '金光陣':{e:'✨',c:'#FFD54F',s:'orb'}, '化血陣':{e:'🩸',c:'#EF5350',s:'sword'}, '烈焰陣':{e:'🔥',c:'#FF5722',s:'fire'}, '落魂陣':{e:'👻',c:'#9575CD',s:'bind'}, '紅水陣':{e:'🌊',c:'#E53935',s:'wave'}, '紅沙陣':{e:'🏜️',c:'#FFAB40',s:'crush'}, '追魂飛劍':{e:'🗡️',c:'#FCA5A5',s:'sword'}, '攝魂鈴':{e:'🔔',c:'#C4B5FD',s:'music'}, '金蛟剪':{e:'🐉',c:'#FDE68A',s:'shear'}, '斬仙飛刀':{e:'🌟',c:'#FEF9C3',s:'orb'}, '混元金斗':{e:'🌀',c:'#F59E0B',s:'orb'}, '縛龍索':{e:'🐉',c:'#EF4444',s:'bind'}, '九曲黃河陣':{e:'🌊',c:'#FACC15',s:'wave'}, '風袋':{e:'🌪️',c:'#A7F3D0',s:'bind'}, '戳目珠':{e:'🔴',c:'#F87171',s:'orb'}, '三寶玉如意':{e:'☯️',c:'#FDE68A',s:'crush'}, '太極圖':{e:'☯️',c:'#E7E5E4',s:'taichi'}, '五光石':{e:'💎',c:'#F472B6',s:'orb'}, '蜈蜂袋':{e:'🐛',c:'#84CC16',s:'bind'}, '雌雄双鞭・絶龍雷撃':{e:'⚡',c:'#FDE047',s:'thunder'}, '五火七禽扇':{e:'🔥',c:'#F97316',s:'fire'}, '定海神珠':{e:'🔵',c:'#60A5FA',s:'orb'}, '霧露乾坤網':{e:'🕸️',c:'#F9A8D4',s:'bind'}, '旗門遁':{e:'🚩',c:'#EF4444',s:'bind'}, '水火鋒':{e:'🌊',c:'#38BDF8',s:'wave'}, '白玉環':{e:'⭕',c:'#A7F3D0',s:'orb'}, '三頭六臂・番天印':{e:'🔶',c:'#FFD54F',s:'crush'}, '誅仙劍陣':{e:'⚔️',c:'#C084FC',s:'sword'}, '多寶塔':{e:'🗼',c:'#FACC15',s:'tower'}, '龍虎玉如意':{e:'🐉',c:'#FDE68A',s:'crush'}, '日月珠':{e:'☀️',c:'#2DD4BF',s:'orb'}, '無當劍訣':{e:'🗡️',c:'#93C5FD',s:'sword'}, '六魂幡':{e:'🏴',c:'#A855F7',s:'bind'}, '七寶妙樹':{e:'🌳',c:'#F59E0B',s:'bind'}, '鼻哼白光':{e:'💨',c:'#E7E5E4',s:'bind'}, '鐵嘴神鷹':{e:'🦅',c:'#F87171',s:'dog'}, '口哈黃氣':{e:'🟡',c:'#FACC15',s:'bind'}, '五色神光':{e:'🦚',c:'#2DD4BF',s:'orb'}, '地行突襲':{e:'🕳️',c:'#A16207',s:'crush'}, '太陽神針':{e:'☀️',c:'#FDE047',s:'arrow'}, '九頭雉鳴':{e:'🐔',c:'#E879F9',s:'music'}, '黑點虎・開天珠':{e:'🐯',c:'#C084FC',s:'orb'} };
 const SIGILS = {
 ring: fx => '<svg viewBox="0 0 200 200" width="190" height="190"><circle class="sig-ring" cx="100" cy="100" r="42" fill="none" stroke="' + fx.c + '" stroke-width="5"/><circle class="sig-ring d2" cx="100" cy="100" r="42" fill="none" stroke="' + fx.c + '" stroke-width="3"/></svg>',
 taichi: fx => { let tri = ''; const T = ['☰','☱','☲','☳','☴','☵','☶','☷']; for (let i = 0; i < 8; i++) { const a = i * 45 * Math.PI / 180; const x = 100 + 79 * Math.sin(a), y = 100 - 79 * Math.cos(a); tri += '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="17" fill="#F5D67B" text-anchor="middle" dominant-baseline="central" transform="rotate(' + (i * 45) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')">' + T[i] + '</text>'; } return '<svg viewBox="0 0 200 200" width="248" height="248"><circle cx="100" cy="100" r="97" fill="rgba(88,28,135,.30)"/><circle cx="100" cy="100" r="95" fill="none" stroke="#C9962E" stroke-width="2.5"/><g class="sig-spin-slow">' + tri + '</g><circle cx="100" cy="100" r="57" fill="none" stroke="#C9962E" stroke-width="1.6" opacity=".85"/><g class="sig-spin-rev"><path d="M100,58 A42,42 0 0 1 100,142 A21,21 0 0 1 100,100 A21,21 0 0 0 100,58 Z" fill="#F5D67B"/><path d="M100,58 A42,42 0 0 0 100,142 A21,21 0 0 0 100,100 A21,21 0 0 1 100,58 Z" fill="#241E3E"/><circle cx="100" cy="79" r="6.5" fill="#241E3E"/><circle cx="100" cy="121" r="6.5" fill="#F5D67B"/><circle cx="100" cy="100" r="42" fill="none" stroke="#FFE9A8" stroke-width="2"/></g></svg>'; },
@@ -2843,6 +2909,17 @@ guiling: '截教四大弟子之一，本體為靈龜。日月珠光華萬丈，�
 wudang: '截教四大弟子之一，性情沉穩、劍術超群。萬仙陣大敗後奉師命保全截教香火，是截教最後的希望。',
 dingguang: '截教隨侍七仙之一，長耳如兔。掌六魂幡——幡上書名者魂飛魄散，是通天教主最後的殺手鐧。'
 });
+Object.assign(CODEX_BIO, {
+zhunti: '西方教主，聖人之一。七寶妙樹刷落万物，金雞嶺前親自收服孔宣，與他結下西方之緣。（客串出戰）',
+zhenglun: '哼哈二將之哼將，鼻哼白光吸人魂魄。原為殷商守將，歸周後與陳奇並肩，澠池一戰大顯神威。',
+chongheihu: '曹州侯，崇侯虎之弟。紅葫蘆中藏鐵嘴神鷹，啄人眼目。看清紂王無道，棄商歸周。',
+chenqi: '哼哈二將之哈將，口哈黃氣散人魂魄。與鄭倫同為度厄真人門下，歸周後哼哈齊出、無人敢擋。',
+kongxuan: '金雞嶺總兵，本體為孔雀。五色神光無物不刷，連斬仙飛刀也收得；後被準提道人收服，封孔雀明王。',
+zhangkui: '澠池守將，精通地行術，日行千里、神出鬼沒。與妻高蘭英死守澠池，是周軍東進最難啃的骨頭。',
+gaolanying: '張奎之妻，太陽神針四十九根，針出如日、傷人眼目。夫妻同心，死守澠池不退一步。',
+huximei: '軒轅墳三妖之一，九頭雉雞精。妲己的義妹，摘星樓上與崑崙眾仙決一死戰。',
+shinkouhyou2: '申公豹的決戰型態，騎黑點虎、祭開天珠。與太公望的宿怨，在朝歌城外一次了結。'
+});
 // ===== 棋盤單指拖曳平移／雙指縮放（拉近拉遠） =====
 const BZ = { s: 1.5, x: 0, y: 0 };
 function defaultBoardScale() {
@@ -3105,6 +3182,7 @@ function applyAssets() {
     if (PORTRAITS.choukoumei && !PORTRAITS.choukoumei2) { PORTRAITS.choukoumei2 = PORTRAITS.choukoumei; SPRITES.choukoumei2 = SPRITES.choukoumei; }
     if (PORTRAITS.bunchuu && !PORTRAITS.bunchuu2) { PORTRAITS.bunchuu2 = PORTRAITS.bunchuu; SPRITES.bunchuu2 = SPRITES.bunchuu; }
     if (PORTRAITS.yinjiao && !PORTRAITS.yinjiao2) { PORTRAITS.yinjiao2 = PORTRAITS.yinjiao; SPRITES.yinjiao2 = SPRITES.yinjiao; }
+    if (PORTRAITS.shinkouhyou && !PORTRAITS.shinkouhyou2) { PORTRAITS.shinkouhyou2 = PORTRAITS.shinkouhyou; SPRITES.shinkouhyou2 = SPRITES.shinkouhyou; }
     if (A.terrain && !document.getElementById('terrain-assets')) {
       const st = document.createElement('style');
       st.id = 'terrain-assets';
