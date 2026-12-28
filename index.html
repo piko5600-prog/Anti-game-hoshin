@@ -249,7 +249,7 @@ button { font-family:inherit; cursor:pointer;}
 #action-menu button:active:not(:disabled) { transform:translateY(2px);}
 
 /* ===== 覆蓋層（戰鬥／對話／結算） ===== */
-.overlay { position:fixed; inset:0; z-index:60; background:rgba(8,6,16,.78); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; padding:16px;}
+.overlay { position:fixed; inset:0; z-index:90; background:rgba(8,6,16,.78); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; padding:16px;}
 .ov-card { width:100%; max-width:430px; background:#221E36; border:2px solid #8A7433; border-radius:20px; padding:18px 16px; box-shadow:0 22px 50px -12px rgba(0,0,0,.8);}
 .bo-stage { display:flex; align-items:center; justify-content:space-between; gap:8px;}
 .bo-unit { width:42%; text-align:center;}
@@ -274,7 +274,7 @@ button { font-family:inherit; cursor:pointer;}
 #stage-banner .b-sub { font-size:14px; font-weight:800; color:#D9D2F5; margin-top:6px; letter-spacing:.2em;}
 .result-title { text-align:center; font-size:24px; font-weight:900; color:#F5D67B; margin-bottom:8px;}
 .result-body { text-align:center; font-size:14px; line-height:1.8; color:#E7E2F7; white-space:pre-line;}
-#toast { position:fixed; left:50%; bottom:26px; transform:translateX(-50%); z-index:80; background:rgba(20,16,36,.95); border:1.5px solid #8A7433; color:#FFF3C4; font-size:13.5px; font-weight:800; padding:10px 18px; border-radius:999px; box-shadow:0 10px 26px rgba(0,0,0,.55); max-width:92vw; text-align:center;}
+#toast { position:fixed; left:50%; bottom:26px; transform:translateX(-50%); z-index:99; background:rgba(20,16,36,.95); border:1.5px solid #8A7433; color:#FFF3C4; font-size:13.5px; font-weight:800; padding:10px 18px; border-radius:999px; box-shadow:0 10px 26px rgba(0,0,0,.55); max-width:92vw; text-align:center;}
 
   /* ===== 技能動畫（棋盤中央） ===== */
   #skill-fx { position:absolute; left:50%; top:50%; width:230px; height:230px; transform:translate(-50%,-54%); z-index:45; pointer-events:none; display:flex; align-items:center; justify-content:center; }
@@ -871,9 +871,9 @@ skill:{ name:'哮天犬襲擊', type:'dmg', power:1.5, rmin:1, rmax:3, cost:8, d
 tenka: { name:'黃天化', cls:'炳霊公', hp:33, mp:10, atk:13, def:6, mov:5, rmin:1, rmax:1, mtype:'foot', growth:{hp:5,atk:2,def:1,mp:1},
 skill:{ name:'莫邪宝劍', type:'dmg', power:1.7, rmin:1, rmax:2, cost:9, desc:'飛劍斬擊・威力170%'}},
 raishinshi: { name:'雷震子', cls:'風雷之子', hp:28, mp:14, atk:12, def:5, mov:7, rmin:1, rmax:1, mtype:'fly', growth:{hp:4,atk:2,def:1,mp:2},
-skill:{ name:'風雷轟擊', type:'aoe', power:1.1, rmin:1, rmax:3, cost:12, desc:'落雷範圍攻擊・威力110%'}},
+skill:{ name:'風雷轟擊', type:'aoe', power:1.25, rmin:1, rmax:3, cost:12, desc:'落雷範圍攻擊・威力125%'}},
 dokouson: { name:'土行孫', cls:'遁地先行官', hp:30, mp:12, atk:11, def:6, mov:5, rmin:1, rmax:1, mtype:'foot', earth:true, growth:{hp:5,atk:2,def:1,mp:1},
-skill:{ name:'捆仙繩', type:'bind', power:0.9, rmin:1, rmax:2, cost:8, desc:'束縛敵人・下回合無法移動'}},
+skill:{ name:'捆仙繩', type:'bind', power:1.1, rmin:1, rmax:2, cost:8, desc:'束縛敵人・下回合無法移動'}},
 igo: { name:'韋護', cls:'護法尊者', hp:40, mp:10, atk:11, def:10, mov:4, rmin:1, rmax:2, mtype:'foot', growth:{hp:7,atk:1,def:2,mp:1},
 skill:{ name:'降魔杵', type:'dmg', power:2.0, rmin:1, rmax:1, cost:10, desc:'全力重擊・威力200%'}},
 yunzhongzi: { name:'雲中子', cls:'崑崙煉氣士', hp:36, mp:18, atk:12, def:8, mov:4, rmin:1, rmax:2, mtype:'foot', growth:{hp:5,atk:2,def:1,mp:2},
@@ -1214,10 +1214,10 @@ function sanitizeUnits(u) {
 const out = {};
 if (!isPlainObj(u)) return out;
 Object.keys(u).forEach(id => { const m = u[id]; if (!isPlainObj(m)) return;
-out[id] = { lv: Math.max(1, Math.min(99, Math.floor(+m.lv) || 1)), exp: Math.max(0, Math.floor(+m.exp) || 0) }; });
+out[id] = { lv: Math.max(1, Math.min(99, Math.floor(+m.lv) || 1)), exp: Math.max(0, Math.min(99, Math.floor(+m.exp) || 0)) }; });
 return out;
 }
-function sanitizeCleared(c) { return Array.isArray(c)? c.filter(v => typeof v === 'string'): []; }
+function sanitizeCleared(c) { if(!Array.isArray(c)) return []; const ids=new Set(CHAPTERS.map(x=>x.id)); return [...new Set(c.filter(v=>typeof v==='string'&&ids.has(v)))]; }
 function sanitizeProgress(d, strictStage) {
 if (!isPlainObj(d)) return null;
 if (strictStage && !validProgress(d)) return null;
@@ -1227,8 +1227,10 @@ units: sanitizeUnits(d.units), cleared: sanitizeCleared(d.cleared),
 ts: (typeof d.ts === 'number' && isFinite(d.ts) && d.ts > 0)? d.ts: 0 };
 }
 function loadSave() { try { saveData = sanitizeProgress(JSON.parse(localStorage.getItem(SAVE_KEY)), false);} catch(e) { saveData = null;} refreshContinueBtn();}
-function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));} catch(e) {} refreshContinueBtn();}
-function refreshContinueBtn() { $('btn-continue').disabled =!saveData;}
+function persistSave() { try { if(saveData) saveData.ts=Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));} catch(e) { try{toast('⚠️ 存檔寫入失敗（瀏覽器儲存空間不足），進度可能未保存');}catch(_){} } refreshContinueBtn(); }
+function refreshContinueBtn() { const b=$('btn-continue'); if(!b) return; b.disabled=!saveData;
+if(saveData && CHAPTERS[saveData.chapter]){ const st=CHAPTERS[saveData.chapter].stages[saveData.stage]; b.textContent='📜 繼續作戰・'+CHAPTERS[saveData.chapter].name+(st?'・'+st.name:''); }
+else b.textContent='📜 繼續作戰'; }
 
 function toast(msg, ms) {
 const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
@@ -1244,7 +1246,7 @@ return { maxhp: b.hp + g.hp*n, maxmp: b.mp + g.mp*n, atk: b.atk + g.atk*n, def: 
 let joinFloor = 1;
 function makeHero(id, x, y) {
 const meta = (saveData && saveData.units && saveData.units[id]) || { lv: Math.max(1, joinFloor), exp:0};
-const lv = Math.max(1, Math.min(99, Math.floor(+meta.lv) || Math.max(1, joinFloor)));
+const lv = Math.max(1, Math.min(99, Math.max(Math.floor(+meta.lv) || 0, Math.max(1, joinFloor-2))));
 const exp = Math.max(0, Math.floor(+meta.exp) || 0);
 const st = heroStats(id, lv), b = HEROES[id];
 return { uid: uidSeq++, side:'hero', cid:id, name:b.name, cls:b.cls, lv, exp,
@@ -1277,7 +1279,9 @@ function effHp(v) { return v.hp * (1 + terrainDef(v) / 100);} /* AI目標評估�
 
 /* ================= 關卡流程 ================= */
 function newGame() {
-saveData = { chapter:1, stage:0, units:{}, cleared:[]};
+if (saveData && ((saveData.cleared&&saveData.cleared.length)||Object.keys(saveData.units||{}).length||saveData.chapter!==1||saveData.stage>0)
+ && !confirm('開始新遊戲會覆蓋目前進度（等級／通關紀錄），確定嗎？\n（存檔欄位的紀錄不受影響）')) return;
+saveData = { chapter:1, stage:0, units:{}, cleared:[], ts:Date.now()};
 persistSave();
 startStage(1, 0, true);
 }
@@ -1294,6 +1298,8 @@ startStage(ch, Math.min(Math.max(saveData.stage || 0, 0), stagesOf(ch).length - 
 function backToTitle() {
 if (G && !G.over && (G.phase !== 'player' || G.busy)) { toast('敵方回合結束後再操作'); return; }
 G = null;
+['dialogue-overlay','result-overlay','slots-overlay','battle-overlay','chapter-overlay','codex-overlay','help-overlay'].forEach(id=>{const el=$(id); if(el) el.classList.add('hidden');});
+dlgQueue=[]; dlgDone=null;
 setBgmZone('opening');
 $('game-screen').classList.add('hidden');
 $('title-screen').classList.remove('hidden');
@@ -1356,11 +1362,13 @@ const idx = (!done && (saveData.chapter || 0) === ci)? Math.min(saveData.stage |
 startStage(ci, idx, true);
 }
 
+let __bannerSeq=0;
 async function banner(main, sub) {
+const seq=++__bannerSeq;
 $('banner-main').textContent = main; $('banner-sub').textContent = sub || '';
 $('stage-banner').classList.remove('hidden');
 await sleep(1100);
-$('stage-banner').classList.add('hidden');
+if(seq===__bannerSeq) $('stage-banner').classList.add('hidden');
 }
 
 /* ================= 對話 ================= */
@@ -1458,7 +1466,7 @@ if (badges.length) { const bd = document.createElement('span'); bd.className = '
 }
 tileEl(u.x, u.y).appendChild(el);
 });
-$('turn-label').textContent = '第 ' + G.turn + ' 回合';
+$('turn-label').textContent = '第 ' + G.turn + ' 回合・我方待行動 ' + G.units.filter(u=>u.side==='hero'&&u.hp>0&&!u.acted).length + '・敵 ' + G.units.filter(u=>u.side==='enemy'&&u.hp>0).length;
 const pl = $('phase-label');
 pl.textContent = G.phase === 'player'? '我方回合': '敵方回合';
 pl.className = 'phase-pill ' + (G.phase === 'player'? 'phase-hero': 'phase-enemy');
@@ -1476,10 +1484,11 @@ const tdef = terrainDef(u);
 if (ti) { ti.innerHTML = '<div class="ti-lab">地形效果</div><div class="ti-val">' + (tdef > 0? '+': '') + tdef + '%</div><div class="ti-name">' + terrainAt(u.x, u.y).name + '</div>'; ti.classList.remove('hidden'); }
 if (si) {
 const skillTxt = u.skill? '✨ ' + u.skill.name + '（MP' + u.skill.cost + '）': '無宝貝';
+let fc=''; if(typeof G!=='undefined'&&G&&G.selected&&G.selected!==u&&(G.mode==='attack'||G.mode==='skill')&&G.targets&&G.targets.includes(u)){ const a=G.selected; fc='<div class="si-stats" style="color:#FDE68A">'+(G.mode==='attack'?forecastText(a,u,1,false):(a.skill&&a.skill.type==='heal'?'💚 回復 '+Math.min(a.skill.power+a.lv,u.maxhp-u.hp)+' HP':forecastText(a,u,a.skill?a.skill.power:1,true)))+'</div>'; }
 si.innerHTML = '<div class="si-head"><span class="si-name">' + u.name + '</span><span class="si-cls">' + (u.cls || '') + ' Lv' + u.lv + '</span></div>'
 + '<div class="si-row"><span class="si-lab">HP</span><span class="si-bar hp"><i style="width:' + Math.max(0, Math.round(u.hp / u.maxhp * 100)) + '%"></i></span><span class="si-num">' + u.hp + '/' + u.maxhp + '</span></div>'
 + '<div class="si-row"><span class="si-lab">MP</span><span class="si-bar mp"><i style="width:' + (u.maxmp? Math.round(u.mp / u.maxmp * 100): 0) + '%"></i></span><span class="si-num">' + u.mp + '/' + u.maxmp + '</span></div>'
-+ '<div class="si-stats">攻 ' + u.atk + '・防 ' + u.def + '・移動 ' + u.mov + '・射程 ' + (u.rmin === u.rmax? u.rmax: u.rmin + '~' + u.rmax) + (u.mtype === 'fly'? '・飛行': '') + '<br>' + skillTxt + '</div>';
++ '<div class="si-stats">攻 ' + u.atk + '・防 ' + u.def + '・移動 ' + u.mov + '・射程 ' + (u.rmin === u.rmax? u.rmax: u.rmin + '~' + u.rmax) + (u.mtype === 'fly'? '・飛行': '') + '<br>' + skillTxt + '</div>' + fc;
 si.classList.remove('hidden');
 }
 p.classList.add('hidden'); p.innerHTML = '';
@@ -1590,6 +1599,8 @@ document.getElementById('map').addEventListener('click', e => {
 });
 function onTileClick(x, y) {
 if (!G || G.over || G.busy || G.phase!== 'player') return;
+if (autoOn) { toast('🤖 自動作戰中・按「自動」鈕可切回手動'); return; }
+if (G.mode === 'menu') { const c=unitAt(x,y); if(c) showPanel(c); else toast('請從行動選單選擇攻擊／宝貝／待機／取消'); return; }
 const u = G.selected;
 if (G.mode === 'move' && u) {
 if (x === u.x && y === u.y) { openActionMenu(u); return; }
@@ -1603,7 +1614,8 @@ return;
 }
 if (G.mode === 'attack' || G.mode === 'skill') {
 const t = G.targets.find(v => v.x === x && v.y === y);
-if (t) { if (G.mode === 'attack') doBattle(u, t, 1, null); else doSkill(u, t); return;}
+if (t) { if (G._fcTarget!==t) { G._fcTarget=t; showPanel(t); toast((G.mode==='attack'?forecastText(u,t,1,false):(u.skill&&u.skill.type==='heal'?'💚 回復 '+Math.min(u.skill.power+u.lv,t.maxhp-t.hp)+' HP':forecastText(u,t,u.skill?u.skill.power:1,true)))+'・再點一次確認',3600); return; }
+ G._fcTarget=null; if (G.mode === 'attack') doBattle(u, t, 1, null); else doSkill(u, t); return;}
 if (G.mode === 'skill' && G.skillAoeCenter) {
 const c = G.skillAoeCenter;
 if (Math.abs(x - c[0]) + Math.abs(y - c[1]) <= 99 && G.aoeTiles.has(key(x, y))) { /* 點中心格確認 */}
@@ -1616,8 +1628,9 @@ else toast('🛡️ ' + terrainInfoText(x, y));
 }
 function selectUnit(u) {
 G.selected = u; G.mode = 'move';
-u._px = u.x; u._py = u.y;
-G.reach = computeReach(u);
+if (u._px===undefined || u._turn!==G.turn) { u._px=u.x; u._py=u.y; u._turn=G.turn; }
+G.reach = u.rooted? {} : computeReach(u);
+if (u.rooted) toast('🪢 '+u.name+' 被束縛，本回合無法移動（可原地攻擊／施放）');
 clearHighlights();
 Object.keys(G.reach).forEach(k => { const [x, y] = k.split(',').map(Number); tileEl(x, y).classList.add('hl-move');});
 tileEl(u.x, u.y).classList.add('hl-move');
@@ -1626,7 +1639,8 @@ $('action-menu').classList.add('hidden');
 showPanel(u); renderAll();
 }
 function doMove(u, x, y) {
-u.x = x; u.y = y;
+if (u.rooted) { toast('🪢 被束縛無法移動'); return; }
+u.x = x; u.y = y; u._moved=true;
 openActionMenu(u);
 }
 function openActionMenu(u) {
@@ -1646,34 +1660,34 @@ $('action-menu').classList.remove('hidden');
 showPanel(u); renderAll();
 }
 function cancelMove() {
-const u = G.selected; if (!u) return;
+const u = G.selected; if (!u || G.busy || autoOn) return; u._moved=false;
 u.x = u._px; u.y = u._py;
 $('action-menu').classList.add('hidden');
 selectUnit(u);
 }
 function cancelToMenu() { const u = G.selected; if (u) openActionMenu(u);}
 function chooseAttack() {
-const u = G.selected; if (!u) return;
-G.mode = 'attack'; G.targets = targetsFrom(u, u.rmin, u.rmax);
+const u = G.selected; if (!u || G.busy || G.phase!=='player' || u.acted || G.mode!=='menu' || autoOn) return;
+G._fcTarget=null; G.mode = 'attack'; G.targets = targetsFrom(u, u.rmin, u.rmax);
 clearHighlights();
 G.targets.forEach(v => tileEl(v.x, v.y).classList.add('hl-atk'));
 $('action-menu').classList.add('hidden');
-toast('點選紅格上的敵人進行攻擊（點其他地方取消）');
+toast(G.targets.length===1?forecastText(u,G.targets[0],1,false)+'・點紅格看預測、再點確認':'點選紅格敵人攻擊（資訊框顯示預測傷害，點其他地方取消）',3400);
 }
 function chooseSkill() {
-const u = G.selected; if (!u ||!u.skill) return;
+const u = G.selected; if (!u ||!u.skill || G.busy || G.phase!=='player' || u.acted || G.mode!=='menu' || autoOn) return;
 const sk = u.skill;
-G.mode = 'skill';
+G._fcTarget=null; G.mode = 'skill';
 G.targets = sk.type === 'heal'? alliesFrom(u, sk.rmin, sk.rmax): targetsFrom(u, sk.rmin, sk.rmax);
 clearHighlights();
 G.targets.forEach(v => tileEl(v.x, v.y).classList.add('hl-skill'));
 $('action-menu').classList.add('hidden');
-toast(sk.type === 'heal'? '點選要回復的同伴': `點選目標施展「${sk.name}」（點其他地方取消）`);
+toast(sk.type === 'heal'? '點選要回復的同伴（回復 '+(sk.power+u.lv)+' HP）': (G.targets.length===1?forecastText(u,G.targets[0],sk.power,true)+'・點目標看預測、再點確認施展「'+sk.name+'」':'點選目標施展「'+sk.name+'」（資訊框顯示預測，點其他地方取消）'),3400);
 }
-function chooseWait() { const u = G.selected; if (u) finishUnitAction(u);}
+function chooseWait() { const u = G.selected; if (u && !G.busy && G.phase==='player' && !u.acted && G.mode==='menu' && !autoOn) finishUnitAction(u);}
 
 function finishUnitAction(u) {
-u.acted = true;
+u.acted = true; u.rooted=false; u._moved=false; u._px=undefined; G._endWarned=false;
 G.selected = null; G.mode = 'idle'; G.targets = [];
 $('action-menu').classList.add('hidden');
 clearHighlights(); showPanel(null); renderAll();
@@ -1690,9 +1704,14 @@ const base = Math.max(1, att.atk * mult - def.def);
 const raw = base * (1 - terrainDef(def) / 100);
 const roll = Math.random() * 5 - 2;
 lastCrit = roll > 2.3;
-const dmg = Math.max(1, Math.round(raw + roll));
+const dmg = Math.max(1, Math.round((raw + roll) * (lastCrit? 1.3: 1)));
 return dmg;
 }
+function predictDamage(att,def,mult){ const base=Math.max(1,att.atk*mult-def.def); return Math.max(1,Math.round(base*(1-terrainDef(def)/100))); }
+function forecastText(att,def,mult,isSkill){ const d=predictDamage(att,def,mult); const lo=Math.max(1,d-2),hi=d+3; let t='⚔️ 預測傷害 '+lo+'~'+hi+(lo>=def.hp?'（必擊倒！）':hi>=def.hp?'（可能擊倒）':'（敵 HP '+def.hp+'→約'+Math.max(0,def.hp-d)+'）');
+ if(isSkill&&att.skill&&att.skill.type==='aoe'&&typeof aoeVictims==='function'){ const vs=aoeVictims(att,def); if(vs.length>1) t+='・波及 '+vs.map(v=>v.name).join('、'); }
+ if(!isSkill && def.hp>d){ const dist=Math.abs(att.x-def.x)+Math.abs(att.y-def.y); if(dist>=def.rmin&&dist<=def.rmax) t+='・反擊約 '+predictDamage(def,att,0.9); }
+ return t; }
 function sfInfoHTML(u) {
 return '<div class="si-head"><span>' + u.name + '</span><span class="si-lv">L' + u.lv + '</span></div>'
 + '<div class="si-row"><span class="si-lab">HP</span><span class="si-bar hp"><i style="width:' + Math.max(0, Math.round(u.hp / u.maxhp * 100)) + '%"></i></span><span class="si-num">' + u.hp + '/' + u.maxhp + '</span></div>'
@@ -1717,7 +1736,7 @@ $('sf-def-info').innerHTML = sfInfoHTML(def);
 $('bo-log').textContent = lines || '';
 }
 async function battleScene(att, def, lines) { sfSetup(att, def, lines); $('battle-overlay').classList.remove('hidden'); await sleep(650); }
-async function closeBattleScene(delay) { await sleep(delay || 500); $('battle-overlay').classList.add('hidden'); }
+async function closeBattleScene(delay) { if(fxEnabled()&&!FAST()) await sleep(delay || 500); $('battle-overlay').classList.add('hidden'); }
 async function stageBattle(att, def, opts) {
 opts = opts || {};
 const log = { kind: opts.kind || 'melee', att: att.cid, def: def? def.cid: null, phases: [] };
@@ -2071,9 +2090,11 @@ if (allies.length) { allies.sort((a, b) => (a.hp / a.maxhp) - (b.hp / b.maxhp));
 }
 if (u.skill && u.skill.type!== 'heal' && u.mp >= u.skill.cost) {
 const ts = targetsFrom(u, u.skill.rmin, u.skill.rmax);
-if (ts.length && Math.random() < 0.65) { ts.sort((a, b) => effHp(a) - effHp(b)); await doSkill(u, ts[0]); return; }
+if (ts.length) { const t=u.skill.type==='aoe'?bestAoeTarget(u,ts):ts.slice().sort((a,b)=>aiTargetScore(u,b,u.skill.power)-aiTargetScore(u,a,u.skill.power))[0];
+ const normalKill=ts.some(v=>{const d=Math.abs(v.x-u.x)+Math.abs(v.y-u.y);return d>=u.rmin&&d<=u.rmax&&predictDamage(u,v,1)>=v.hp;});
+ if(!normalKill && (u.skill.type==='aoe'?aoeVictims(u,t).length>=2||predictDamage(u,t,u.skill.power)>=t.hp:Math.random()<0.75)){ await doSkill(u,t); return; } }
 }
-const bestFrom = (x, y) => { let best = null; G.units.forEach(v => { if (v.side === 'enemy' && v.hp > 0) { const d = Math.abs(v.x - x) + Math.abs(v.y - y); if (d >= u.rmin && d <= u.rmax && (!best || effHp(v) < effHp(best))) best = v; } }); return best; }; /* v45 優先打低防禦地形目標 */
+const bestFrom = (x, y) => { let best=null,bs=-1e9; G.units.forEach(v=>{ if(v.side==='enemy'&&v.hp>0){ const d=Math.abs(v.x-x)+Math.abs(v.y-y); if(d>=u.rmin&&d<=u.rmax){ const sc=aiTargetScore(u,v,1); if(sc>bs){bs=sc;best=v;} } } }); return best; };
 let target = bestFrom(u.x, u.y);
 if (!target &&!wasRooted) {
 const reach = computeReach(u);
@@ -2084,8 +2105,8 @@ const spots = Object.keys(reach).concat([key(u.x, u.y)]);
 for (const k of spots) {
 const [x, y] = k.split(',').map(Number);
 let dMin = 1e9; foes.forEach(f => { dMin = Math.min(dMin, Math.abs(f.x - x) + Math.abs(f.y - y)); });
-let score = -dMin * 2 + terrainAt(x, y).def / 10; /* v45 AI優先站高防禦地形 */
-const t = bestFrom(x, y); if (t) score += 100 - t.hp / 10;
+let score = -dMin * 2 + terrainAt(x, y).def / 8 - aiDangerAt(u,x,y)*0.35;
+const t = bestFrom(x, y); if (t) score += 90 + aiTargetScore(u,t,1)*0.4;
 if (score > bestScore) { bestScore = score; bestKey = [x, y]; }
 }
 if (bestKey && (bestKey[0]!== u.x || bestKey[1]!== u.y)) {
@@ -2093,6 +2114,11 @@ G.busy = true; u.x = bestKey[0]; u.y = bestKey[1]; renderAll(); await sleep(260)
 }
 target = bestFrom(u.x, u.y);
 }
+}
+if (u.skill && u.mp >= u.skill.cost && u.skill.type !== 'heal') {
+ const ts=targetsFrom(u,u.skill.rmin,u.skill.rmax);
+ if(ts.length){ const t=u.skill.type==='aoe'?bestAoeTarget(u,ts):ts.slice().sort((a,b)=>aiTargetScore(u,b,u.skill.power)-aiTargetScore(u,a,u.skill.power))[0];
+  if(u.skill.type==='aoe'?(aoeVictims(u,t).length>=2||predictDamage(u,t,u.skill.power)>=t.hp):(predictDamage(u,t,u.skill.power)>=t.hp&&!(target&&predictDamage(u,target,1)>=target.hp))){ await doSkill(u,t); return; } }
 }
 if (target) { await doBattle(u, target, 1, null); return; }
 if (u.skill && u.skill.type === 'heal' && u.mp >= u.skill.cost) {
@@ -2143,7 +2169,7 @@ for (const k of keys) {
 const parts = k.split(','); const u = unitAt(+parts[0], +parts[1]);
 if (u && u.hp > 0) { const before = u.hp; u.hp = Math.max(0, u.hp - 12); floatText(u, '🔥-12', ''); if (fxEnabled() && u.hp <= 0) floatText(u, '💥擊破！', 'ko'); addStats(null, u, before - u.hp); any = true; }
 }
-if (any) { renderAll(); await sleep(650); }
+if (any) { renderAll(); await sleep(650); if(!G) return true; }
 const rows = G.map.length, cols = G.map[0].length, add = [];
 for (const k of keys) {
 const parts = k.split(','); const x = +parts[0], y = +parts[1];
@@ -2286,7 +2312,7 @@ if (u.side!== 'hero') return null;
 u.exp += amount;
 let leveled = null;
 const need = 100;
-while (u.exp >= need) {
+while (u.exp >= need && u.lv < 99) {
 u.exp -= need; u.lv++;
 const g = HEROES[u.cid].growth;
 u.maxhp += g.hp; u.hp += g.hp; u.maxmp += g.mp; u.mp += g.mp; u.atk += g.atk; u.def += g.def;
@@ -2413,6 +2439,7 @@ $('result-btn').dataset.act = 'retry';
 $('result-overlay').classList.remove('hidden');
 }
 function onResultButton() {
+if (!G) { $('result-overlay').classList.add('hidden'); backToTitle(); return; }
 const act = $('result-btn').dataset.act;
 $('result-overlay').classList.add('hidden');
 if (act === 'next') startStage(G.chapter, G.stageIdx + 1, true);
@@ -2424,6 +2451,8 @@ else backToTitle();
 /* ================= 敵方 AI ================= */
 async function endPlayerPhase() {
 if (G.phase!== 'player' || G.busy || G.over) return;
+if (!autoOn) { const left=G.units.filter(v=>v.side==='hero'&&v.hp>0&&!v.acted); if(left.length && !G._endWarned){ G._endWarned=true; toast('還有 '+left.length+' 位仙人未行動（'+left.map(v=>v.name).join('、')+'）・再按一次結束回合確認',3600); return; } }
+G._endWarned=false;
 G.selected = null; G.mode = 'idle'; G.targets = [];
 $('action-menu').classList.add('hidden');
 clearHighlights(); showPanel(null);
@@ -2437,77 +2466,78 @@ if (checkEnd()) return;
 await sleep(120);
 }
 if (G.over) return;
+const gen=G; G.busy=true;
 G.turn++;
 G.phase = 'player';
-G.units.forEach(u => { if (u.hp > 0) { u.acted = false; if (u.side === 'hero') u.mp = Math.min(u.maxmp, u.mp + 4);}});
-if (await burnTick()) return;
+G.units.forEach(u => { if (u.hp > 0) { u.acted = false; u._px=undefined; u._moved=false; u.mp = Math.min(u.maxmp, u.mp + (u.side === 'hero'? 4: 3)); }});
+const burned=await burnTick(); if (G!==gen) return; if (burned) { G.busy=false; return; }
 renderAll();
-await banner('我方回合', '第 ' + G.turn + ' 回合');
+await banner('我方回合', '第 ' + G.turn + ' 回合'); if (G!==gen) return; G.busy=false; renderAll();
 }
+function aiTargetScore(att,def,mult){ const d=predictDamage(att,def,mult||1); let sc=d*3 - effHp(def)*0.6; if(d>=def.hp) sc+=220; if(def.cid==='taikobo') sc+=70; if(def.skill&&def.skill.type==='heal') sc+=45; if(def.mp>= (def.skill?def.skill.cost:99)) sc+=12; return sc; }
+function aiDangerAt(u,x,y){ let danger=0; G.units.forEach(v=>{ if(v.hp>0&&v.side!==u.side){ const dist=Math.abs(v.x-x)+Math.abs(v.y-y); if(dist<=v.mov+v.rmax) danger+=Math.max(0,v.atk-u.def)*0.55; }}); return danger; }
+function aoeVictims(u,t){ return G.units.filter(v=>v.hp>0&&v.side!==u.side&&Math.abs(v.x-t.x)+Math.abs(v.y-t.y)<=1); }
+function bestAoeTarget(u,ts){ let best=null,bs=-1e9; ts.forEach(t=>{ const vs=aoeVictims(u,t); let sc=vs.length*60; vs.forEach(v=>{ sc+=aiTargetScore(u,v,u.skill.power); }); if(sc>bs){bs=sc;best=t;} }); return best; }
 function nearestHero(e) {
 let best = null, bd = 1e9;
 G.units.forEach(h => { if (h.side === 'hero' && h.hp > 0) { const d = Math.abs(h.x - e.x) + Math.abs(h.y - e.y); if (d < bd) { bd = d; best = h;}}});
 return best;
 }
 function bestAttackFrom(e, x, y) {
-let best = null;
-G.units.forEach(h => {
-if (h.side!== 'hero' || h.hp <= 0) return;
-const d = Math.abs(h.x - x) + Math.abs(h.y - y);
-if (d >= e.rmin && d <= e.rmax) { if (!best || effHp(h) < effHp(best)) best = h;} /* v45 優先打低防禦地形目標 */
-});
+let best=null,bs=-1e9;
+G.units.forEach(h=>{ if(h.side!=='hero'||h.hp<=0)return; const d=Math.abs(h.x-x)+Math.abs(h.y-y);
+ if(d>=e.rmin&&d<=e.rmax){ const sc=aiTargetScore(e,h,1); if(sc>bs){bs=sc;best=h;} } });
 return best;
 }
 async function enemyAct(e) {
-if (e.hp <= 0) return;
+if (e.hp <= 0 || G.over) return;
 showPanel(e);
 const wasRooted = e.rooted; e.rooted = false;
-// 宝貝優先（頭目）
-if (e.skill && e.mp >= e.skill.cost) {
-const ts = targetsFrom(e, e.skill.rmin, e.skill.rmax);
-if (ts.length && Math.random() < 0.65) {
-e.mp -= e.skill.cost;
-const t = ts.sort((a, b) => effHp(a) - effHp(b))[0];
-G.busy = true;
-await strike(e, t, e.skill.power, `宝貝「${e.skill.name}」`);
-await closeBattleScene(500);
-G.busy = false; renderAll();
-return;
-}
-}
-// 原地可攻擊 → 直接打最弱的
+const trySkill = async () => {
+ if (!e.skill || e.mp < e.skill.cost || e.skill.type==='heal') return false;
+ const ts = targetsFrom(e, e.skill.rmin, e.skill.rmax);
+ if (!ts.length) return false;
+ const t = e.skill.type==='aoe'? bestAoeTarget(e,ts) : ts.slice().sort((a,b)=>aiTargetScore(e,b,e.skill.power)-aiTargetScore(e,a,e.skill.power))[0];
+ const victims = e.skill.type==='aoe'? aoeVictims(e,t):[t];
+ const worth = e.skill.type==='aoe'? (victims.length>=2 || predictDamage(e,t,e.skill.power)>=t.hp) : (predictDamage(e,t,e.skill.power)>=t.hp || Math.random()<0.7);
+ if (!worth) return false;
+ e.mp -= e.skill.cost; G.busy = true;
+ if (e.skill.type==='aoe') {
+   let applied=false; const applyAoe=()=>{ if(applied)return; applied=true; victims.forEach(v=>{ const dmg=calcDamage(e,v,e.skill.power); v.hp=Math.max(0,v.hp-dmg); floatText(v,'-'+dmg,(fxEnabled()&&lastCrit)?'crit':''); if(fxEnabled()&&v.hp<=0)floatText(v,'💥擊破！','ko'); addStats(e,v,dmg); }); };
+   if(!G._fxLog)G._fxLog=[]; G._fxLog.push(e.skill.name); speakSkill(e,e.skill);
+   await stageBattle(e,t,{kind:'cast',fx:SKILL_FX[e.skill.name]||{e:'⚡',c:'#FDE047'},label:e.name+' 施展「'+e.skill.name+'」！',applyHit:applyAoe,hold:850,logAfter:()=>victims.map(v=>v.name+' 受到重創'+(v.hp<=0?'，被擊倒！':'')).join('\n')});
+   applyAoe(); if(isFireSkill(e.skill)){ victims.forEach(v=>igniteTile(v.x,v.y)); igniteTile(t.x,t.y); }
+ } else {
+   if(e.skill.type==='bind') t.rooted=true;
+   await strike(e,t,e.skill.power,'宝貝「'+e.skill.name+'」');
+   if(e.skill.type==='bind'&&t.hp>0) toast('🪢 '+t.name+' 被束縛，下回合無法移動！',2400);
+ }
+ await closeBattleScene(500); G.busy=false; renderAll(); return true;
+};
+if (await trySkill()) return;
 let target = bestAttackFrom(e, e.x, e.y);
-if (!target &&!wasRooted) {
-// 移動：找一個能拉近距離（且最好能攻擊）的位置
-const reach = computeReach(e);
-const hero = nearestHero(e);
-if (hero) {
-let bestKey = null, bestScore = -1e9;
-const spots = Object.keys(reach).concat([key(e.x, e.y)]);
-for (const k of spots) {
-const [x, y] = k.split(',').map(Number);
-const dHero = Math.abs(hero.x - x) + Math.abs(hero.y - y);
-let score = -dHero * 2 + terrainAt(x, y).def / 10; /* v45 AI優先站高防禦地形 */
-const t = bestAttackFrom(e, x, y);
-if (t) score += 100 - t.hp / 10;
-if (score > bestScore) { bestScore = score; bestKey = [x, y];}
-}
-if (bestKey && (bestKey[0]!== e.x || bestKey[1]!== e.y)) {
-e.x = bestKey[0]; e.y = bestKey[1];
-renderAll(); await sleep(260);
-}
-target = bestAttackFrom(e, e.x, e.y);
-}
+if (!target && !wasRooted) {
+ const reach = computeReach(e); const hero = nearestHero(e);
+ if (hero) {
+  let bestKey=null,bestScore=-1e9;
+  const spots=Object.keys(reach).concat([key(e.x,e.y)]);
+  for (const k of spots){ const [x,y]=k.split(',').map(Number);
+   const dHero=Math.abs(hero.x-x)+Math.abs(hero.y-y);
+   let score=-dHero*2+terrainAt(x,y).def/8-aiDangerAt(e,x,y)*0.3;
+   if(e.hp<e.maxhp*0.35) score-=aiDangerAt(e,x,y)*0.5; /* 瀕危避開火力圈 */
+   const t=bestAttackFrom(e,x,y); if(t) score+=90+aiTargetScore(e,t,1)*0.4;
+   /* 移動後能放宝貝的位置加分 */
+   if(e.skill&&e.mp>=e.skill.cost&&e.skill.type!=='heal'){ const inR=G.units.some(v=>v.side==='hero'&&v.hp>0&&Math.abs(v.x-x)+Math.abs(v.y-y)>=e.skill.rmin&&Math.abs(v.x-x)+Math.abs(v.y-y)<=e.skill.rmax); if(inR) score+=55; }
+   if(score>bestScore){bestScore=score;bestKey=[x,y];} }
+  if(bestKey&&(bestKey[0]!==e.x||bestKey[1]!==e.y)){ e.x=bestKey[0];e.y=bestKey[1];renderAll();await sleep(260); }
+  if (await trySkill()) return;
+  target=bestAttackFrom(e,e.x,e.y);
+ }
 }
 if (target) {
-G.busy = true;
-await strike(e, target, 1, '攻擊');
-if (target.hp > 0) {
-const d = Math.abs(e.x - target.x) + Math.abs(e.y - target.y);
-if (d >= target.rmin && d <= target.rmax) { await sleep(300); await strike(target, e, 0.9, '反擊');}
-}
-await closeBattleScene(500);
-G.busy = false; renderAll();
+ G.busy=true; await strike(e,target,1,'攻擊');
+ if(target.hp>0){ const d=Math.abs(e.x-target.x)+Math.abs(e.y-target.y); if(d>=target.rmin&&d<=target.rmax){ await sleep(300); await strike(target,e,0.9,'反擊'); } }
+ await closeBattleScene(500); G.busy=false; renderAll();
 }
 }
 
@@ -2697,7 +2727,7 @@ function loadSlots() {
 try { const raw = JSON.parse(localStorage.getItem(SLOTS_KEY)); if (!isPlainObj(raw)) return {};
 const out = {}; for (let n = 1; n <= 3; n++) { const d = sanitizeProgress(raw[n], true); if (d) out[n] = d; }
 return out; } catch (e) { return {}; } }
-function persistSlots(o) { try { localStorage.setItem(SLOTS_KEY, JSON.stringify(o)); } catch (e) {} }
+function persistSlots(o) { try { localStorage.setItem(SLOTS_KEY, JSON.stringify(o)); return true; } catch (e) { toast('⚠️ 存檔欄位寫入失敗（儲存空間不足）'); return false; } }
 function currentProgress() {
 if (typeof G !== 'undefined' && G && G.units && G.units.some(u => u.side === 'hero')) {
 const units = sanitizeUnits(saveData && saveData.units); G.units.filter(u => u.side === 'hero').forEach(u => { units[u.cid] = { lv: u.lv, exp: u.exp || 0 }; });
@@ -2731,7 +2761,7 @@ function saveToSlot(n) {
 const prog = currentProgress(); if (!prog) return;
 const slots = loadSlots();
 if (slots[n] && !confirm('存檔 ' + n + ' 已有紀錄，要覆蓋嗎？')) return;
-prog.ts = Date.now(); slots[n] = prog; persistSlots(slots); renderSlots();
+prog.ts = Date.now(); slots[n] = prog; if(persistSlots(slots)) toast('💾 已儲存到存檔 '+n+'（'+slotStageLabel(prog)+'）'); renderSlots();
 }
 function loadFromSlot(n) {
 const slots = loadSlots(); const d = slots[n]; if (!d) return;
@@ -2758,7 +2788,7 @@ const face = img? '<img class="cxd-face" src="' + img + '" alt="' + d.name + '">
 const chip = camp === 'hero'? '<span class="cx-chip hero">崑崙</span>': (d.boss? '<span class="cx-chip foe">殷商</span><span class="cx-chip bosschip">頭目</span>': '<span class="cx-chip foe">殷商兵種</span>');
 const savedLv = camp === 'hero' && saveData && saveData.units && saveData.units[key]? saveData.units[key].lv: null;
 const lvTxt = savedLv? ' <span style="color:#8FE3A8;font-size:15px;">・目前 Lv' + savedLv + '</span>': '';
-const moveTxt = d.mtype === 'fly'? '✈️ 飛行': d.mtype === 'dig'? '🕳️ 遁地': '🚶 步行';
+const moveTxt = d.mtype === 'fly'? '✈️ 飛行': (d.earth||d.mtype==='dig')? '🕳️ 遁地': '🚶 步行';
 const rangeTxt = d.rmin === d.rmax? '' + d.rmax: d.rmin + '~' + d.rmax;
 const atkPct = Math.min(100, Math.round(d.atk / 30 * 100));
 const defPct = Math.min(100, Math.round(d.def / 30 * 100));
@@ -2785,7 +2815,7 @@ $('cx-pv-name').textContent = d.name + '「' + d.skill.name + '」';
 const parts = $('cx-pv-parts'); parts.innerHTML = '';
 [[-80,-52],[0,-72],[80,-52],[-98,8],[98,8],[0,52]].forEach(([dx, dy], i) => { const sp = document.createElement('span'); sp.textContent = fx.e; sp.style.setProperty('--dx', dx + 'px'); sp.style.setProperty('--dy', dy + 'px'); sp.style.animationDelay = (i * 0.05) + 's'; parts.appendChild(sp);});
 box.classList.remove('hidden');
-speakSkill(d, d.skill);
+speakSkill(Object.assign({cid:key,side:HEROES[key]?'hero':'enemy'},d), d.skill);
 }
 function closeSkillPreview() { $('cx-preview').classList.add('hidden'); if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} } }
 function setCodexFilter(f) { codexFilter = f; renderCodex(); }
@@ -2807,7 +2837,7 @@ let face = img? '<img class="cx-face" src="' + img + '" alt="' + d.name + '">': 
 face = face.replace('class="cx-face"', 'class="cx-face cx-zoom" title="點擊放大" onclick="openCodexDetail(\'' + key + '\')"');
 const savedLv = camp === 'hero' && saveData && saveData.units && saveData.units[key]? saveData.units[key].lv: null;
 const lvTxt = savedLv? ' <span style="color:#8FE3A8;font-size:12px;">・目前 Lv' + savedLv + '</span>': '';
-const moveTxt = d.mtype === 'fly'? '✈️ 飛行': d.mtype === 'dig'? '🕳️ 遁地': '🚶 步行';
+const moveTxt = d.mtype === 'fly'? '✈️ 飛行': (d.earth||d.mtype==='dig')? '🕳️ 遁地': '🚶 步行';
 const rangeTxt = d.rmin === d.rmax? '' + d.rmax: d.rmin + '~' + d.rmax;
 const atkPct = Math.min(100, Math.round(d.atk / 30 * 100));
 const defPct = Math.min(100, Math.round(d.def / 30 * 100));
