@@ -626,16 +626,17 @@ button { font-family:inherit; cursor:pointer;}
 .tile.hl-move .terr-def { display:block; font-size:8.5px; background:rgba(16,80,40,.95); }
 .dmg-float.terr-note { font-size:12px; color:#A7F3C9; top:34%; }
 .dmg-float.terr-note.neg { color:#FFB4B4; }
-/* ===== v77 地形高低差 ===== */
-.tile.elev-n1{box-shadow:inset 0 7px 8px rgba(0,0,0,.55),inset 0 -2px 0 rgba(170,205,255,.35)}
-.tile.elev-1::before,.tile.elev-2::before,.tile.elev-3::before{content:'';position:absolute;left:0;right:0;bottom:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(255,240,200,.28),rgba(60,40,20,.55) 45%,rgba(20,14,8,.78));border-top:1px solid rgba(255,245,210,.65)}
-.tile.elev-1::before{height:11%}.tile.elev-2::before{height:20%}.tile.elev-3::before{height:29%}
-.tile.elev-1{box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -5px 0 rgba(0,0,0,.42)}
-.tile.elev-2{box-shadow:inset 0 3px 0 rgba(255,255,255,.36),inset 0 -9px 0 rgba(0,0,0,.52)}
-.tile.elev-3{box-shadow:inset 0 4px 0 rgba(255,255,255,.42),inset 0 -13px 0 rgba(0,0,0,.6)}
+/* ===== v78 地形高低差：樣張等角方塊地磚風格（草頂＋土石側面厚度） ===== */
+.tile.elev-n1{box-shadow:inset 0 10px 10px rgba(0,0,0,.6),inset 0 -3px 0 rgba(170,205,255,.4),inset 6px 0 8px rgba(70,45,20,.55),inset -6px 0 8px rgba(70,45,20,.55)}
+.tile.elev-1::before,.tile.elev-2::before,.tile.elev-3::before{content:'';position:absolute;left:0;right:0;bottom:0;z-index:1;pointer-events:none;border-top:3px solid rgba(126,200,80,.95);background:repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 5px,transparent 5px 11px),repeating-linear-gradient(0deg,rgba(255,220,170,.10) 0 4px,transparent 4px 9px),linear-gradient(180deg,#8A5A33,#6B4226 45%,#4A2C18)}
+.tile.elev-1::before{height:18%}.tile.elev-2::before{height:30%}.tile.elev-3::before{height:42%}
+.tile.elev-2::before,.tile.elev-3::before{border-top-color:rgba(210,215,220,.95);background:repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 2px,transparent 2px 14px),repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 2px,transparent 2px 10px),linear-gradient(180deg,#9AA0A6,#767C84 50%,#565C64)}
+.tile.elev-1{box-shadow:inset 0 3px 0 rgba(190,240,150,.5),inset 0 -8px 0 rgba(0,0,0,.45)}
+.tile.elev-2{box-shadow:inset 0 4px 0 rgba(255,255,255,.45),inset 0 -14px 0 rgba(0,0,0,.55)}
+.tile.elev-3{box-shadow:inset 0 5px 0 rgba(255,255,255,.5),inset 0 -20px 0 rgba(0,0,0,.62)}
 .tile.hl-move,.tile.hl-atk,.tile.hl-skill{z-index:2}
-.tile.elev-1 .unit.fig{transform:translateY(-7%)}.tile.elev-2 .unit.fig{transform:translateY(-14%)}.tile.elev-3 .unit.fig{transform:translateY(-21%)}.tile.elev-n1 .unit.fig{transform:translateY(5%)}
-.tile.elev-1 .terr,.tile.elev-2 .terr,.tile.elev-3 .terr{transform:translateY(-6%)}
+.tile.elev-1 .unit.fig{transform:translateY(-11%)}.tile.elev-2 .unit.fig{transform:translateY(-20%)}.tile.elev-3 .unit.fig{transform:translateY(-29%)}.tile.elev-n1 .unit.fig{transform:translateY(6%)}
+.tile.elev-1 .terr,.tile.elev-2 .terr,.tile.elev-3 .terr{transform:translateY(-10%);z-index:0}
 
 .terr-legend { display:grid; grid-template-columns:1fr 1fr; gap:3px 10px; font-size:13px; margin:6px 0; }
 .terr-legend b { color:#FFE9A8; }
@@ -813,7 +814,7 @@ button { font-family:inherit; cursor:pointer;}
 <div class="result-title">📖 玩法說明</div>
 <div class="result-body" style="text-align:left;">點我方角色顯示藍色移動範圍，點格子移動；接著選「攻擊」（紅格點敵人）、「宝貝」技能或「待機」。全員行動後自動換敵方回合，也可按「結束回合」。
 
-🛡️地形地物防禦加成（受擊傷害直接減免；點擊單位後移動藍格會顯示該格加成，點任一格也可查看）：<span class="terr-legend"><span>🏯城塞 <b>+30%</b></span><span>🧱城牆 <b>+30%</b></span><span>🏠房屋 <b>+20%</b></span><span>⛰️山岳・石塊 <b>+20%</b></span><span>🌲樹林 <b>+15%</b></span><span>平原・木橋 <b>±0%</b></span><span>🌊河流 <b>-10%</b>（受傷加重）</span></span>🏯城塞・🏠房屋・🧱城牆是建築地物，上方不能行走也不能停留，地面單位必須繞行；只有飛行單位（哪吒・四不像・雷震子）可飛越建築、城牆與河流、停在屋頂或城牆上享受防禦加成。防禦數字不常駐顯示：點任一格可看該格地形與防禦加成，點擊單位後移動藍格上的標示就是停在該格的加成。地圖為平面俯視，建築、樹林、石塊、城牆皆以AI繪製地物呈現；河流與橋樑由底圖自然呈現，不另外疊加方塊（通行與防禦規則照舊，點格可查看）。地形高低差：河流高度-1、平原0、樹林與木橋+1、山岳與房屋+2、城牆與城塞+3；格子下緣厚度與人物抬高表現高度，點格可看高度，數字不常駐。
+🛡️地形地物防禦加成（受擊傷害直接減免；點擊單位後移動藍格會顯示該格加成，點任一格也可查看）：<span class="terr-legend"><span>🏯城塞 <b>+30%</b></span><span>🧱城牆 <b>+30%</b></span><span>🏠房屋 <b>+20%</b></span><span>⛰️山岳・石塊 <b>+20%</b></span><span>🌲樹林 <b>+15%</b></span><span>平原・木橋 <b>±0%</b></span><span>🌊河流 <b>-10%</b>（受傷加重）</span></span>🏯城塞・🏠房屋・🧱城牆是建築地物，上方不能行走也不能停留，地面單位必須繞行；只有飛行單位（哪吒・四不像・雷震子）可飛越建築、城牆與河流、停在屋頂或城牆上享受防禦加成。防禦數字不常駐顯示：點任一格可看該格地形與防禦加成，點擊單位後移動藍格上的標示就是停在該格的加成。地圖為平面俯視，建築、樹林、石塊、城牆皆以AI繪製地物呈現；河流與橋樑由底圖自然呈現，不另外疊加方塊（通行與防禦規則照舊，點格可查看）。地形高低差：河流高度-1、平原0、樹林與木橋+1、山岳與房屋+2、城牆與城塞+3；等角方塊地磚側面厚度與人物抬高表現高度，點格可看高度，數字不常駐。
 
 每位仙人有專屬技能，消耗 MP（霊力），每回合回復 4 點。技能攻擊不會被反擊。
 
