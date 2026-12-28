@@ -636,8 +636,12 @@ button { font-family:inherit; cursor:pointer;}
 .sf-plat{position:absolute;bottom:4%;width:34%;height:15%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(90,74,52,.95),rgba(60,48,34,.85) 62%,rgba(0,0,0,0) 74%)}
 .sf-plat.def{left:3%}.sf-plat.att{right:3%}
 .sf-plat img{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);width:72%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
-.sf-doll{position:absolute;bottom:9%;height:76%;max-width:36%;object-fit:contain;filter:drop-shadow(0 5px 5px rgba(0,0,0,.55));z-index:3}
-.sf-doll.def{left:7%}.sf-doll.att{right:7%}
+/* v70 兩方角色面向對方：左方朝右、右方鏡像朝左，身體以 rotateY 呈 3/4 朝向 */
+.sf-fighter{position:absolute;bottom:9%;height:76%;width:34%;z-index:3;transform-origin:50% 94%}
+.sf-fighter.def{left:5%}.sf-fighter.att{right:5%}
+.sf-doll-img{height:100%;max-width:100%;object-fit:contain;display:block;margin:0 auto;filter:drop-shadow(0 5px 5px rgba(0,0,0,.55));transform-origin:50% 94%}
+.sf-fighter.def .sf-doll-img{transform:perspective(650px) rotateY(26deg)}
+.sf-fighter.att .sf-doll-img{transform:scaleX(-1) perspective(650px) rotateY(26deg)}
 .sf-token{position:absolute;bottom:14%;font-size:72px;z-index:3}.sf-token.def{left:12%}.sf-token.att{right:12%}
 .sf-portrait{position:absolute;left:6px;top:6px;width:23%;aspect-ratio:1/1.08;z-index:5;border:3px solid #D9A441;outline:1px solid #5B3A12;background:#E8D9A8;overflow:hidden}
 .sf-portrait img{width:100%;height:100%;object-fit:cover}
@@ -657,12 +661,13 @@ button { font-family:inherit; cursor:pointer;}
 .sf-dmg{position:absolute;left:16%;top:30%;z-index:7;font-size:30px;font-weight:900;color:#FFE066;text-shadow:2px 2px 0 #000;pointer-events:none}
 .sf-dmg.heal{color:#7CFC9A}
 /* v69 武器動作：出槍/刀砍/劍突刺/法寶出招/受擊反應 */
-.sf-weapon{position:absolute;right:16%;top:36%;width:34%;z-index:6;pointer-events:none;transform-origin:88% 50%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
+/* v70 武器握在角色手上：位於角色容器內、隨身體一起跨步揮擊，永不脫離角色飛出 */
+.sf-weapon{position:absolute;left:2%;top:35%;width:82%;z-index:6;pointer-events:none;transform-origin:88% 50%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
 .sf-weapon svg{width:100%;height:auto;display:block;overflow:visible}
 .sf-move{position:absolute;left:50%;top:6%;transform:translateX(-50%);z-index:8;background:rgba(20,10,40,.88);border:2px solid #F5D67B;color:#FFE9A8;font-size:16px;font-weight:900;letter-spacing:.12em;padding:3px 14px;border-radius:999px;pointer-events:none;white-space:nowrap;text-shadow:1px 1px 0 #000}
 .sf-spark{position:absolute;left:13%;top:30%;z-index:7;font-size:54px;pointer-events:none;filter:drop-shadow(0 0 12px #FDE047)}
-.sf-cast-ring{position:absolute;right:9%;bottom:5%;width:30%;aspect-ratio:2.6;z-index:2;border:3px solid #F5D67B;border-radius:50%;pointer-events:none;box-shadow:0 0 18px currentColor,inset 0 0 14px currentColor;opacity:.9}
-.map-weapon{position:absolute;left:-58%;top:16%;width:150%;z-index:9;pointer-events:none;transform-origin:88% 50%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.sf-cast-ring{position:absolute;left:50%;margin-left:-44%;bottom:-4%;width:88%;aspect-ratio:2.6;z-index:2;border:3px solid #F5D67B;border-radius:50%;pointer-events:none;box-shadow:0 0 18px currentColor,inset 0 0 14px currentColor;opacity:.9}
+.map-weapon{position:absolute;left:-58%;top:16%;width:150%;z-index:9;pointer-events:none;transform-origin:50% 50%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 .map-weapon svg{width:100%;height:auto;display:block;overflow:visible}
 .unit.hurt img.sprite{filter:brightness(2.2) sepia(.7) hue-rotate(-35deg) saturate(2.4)!important}
 @media(max-width:380px){.sf-info{width:178px}.sf-info .si-head{font-size:13px}#bo-log{font-size:11px}}
@@ -2222,8 +2227,8 @@ function sfDollHTML(u, side) {
 const spr = SPRITES[u.cid];
 const terr = terrainAt(u.x, u.y), ok = OBJKEY[G.map[u.y][u.x]];
 const plat = '<div class="sf-plat ' + side + '" title="' + terr.name + '">' + (ok && OBJECTS[ok]? '<img src="' + OBJECTS[ok] + '" alt="">': '') + '</div>';
-if (spr) return plat + '<img class="sf-doll ' + side + '" id="sf-doll-' + side + '" src="' + spr + '" alt="' + u.name + '">';
-return plat + '<div class="sf-token ' + side + '" id="sf-doll-' + side + '">' + (u.token || (u.name? u.name[0]: '🙂')) + '</div>';
+if (spr) return plat + '<div class="sf-fighter ' + side + '" id="sf-doll-' + side + '" data-facing="' + (side === 'att' ? 'left' : 'right') + '"><img class="sf-doll-img" src="' + spr + '" alt="' + u.name + '"></div>';
+return plat + '<div class="sf-fighter ' + side + '" id="sf-doll-' + side + '" data-facing="' + (side === 'att' ? 'left' : 'right') + '"><div class="sf-token" style="position:static;text-align:center">' + (u.token || (u.name? u.name[0]: '🙂')) + '</div></div>';
 }
 let sfSkip = false;
 function sfSetup(att, def, lines) {
@@ -2302,88 +2307,122 @@ opts = opts || {};
 const log = { kind: opts.kind || 'melee', att: att.cid, def: def? def.cid: null, phases: [] };
 if (typeof G !== 'undefined' && G) { if (!G._actLog) G._actLog = []; G._actLog.push(log); }
 const applyHit = () => { if (!log.phases.includes('hit')) { log.phases.push('hit'); const hpB = def ? def.hp : 0; if (opts.applyHit) opts.applyHit(); const kind0 = opts.kind || 'melee'; if (kind0 === 'heal') playBattleSfx('heal'); else if (def && def.hp <= 0 && hpB > 0) playBattleSfx('death'); else playBattleSfx(kind0 === 'cast' ? 'hit' : kind0); } };
-if (FAST() || !fxEnabled()) { if (opts.charge) log.phases.push('charge'); log.phases.push('windup','strike'); applyHit(); log.phases.push('recover'); return; }
+if (FAST() || !fxEnabled()) { if (opts.charge) log.phases.push('charge'); log.phases.push('windup','step','strike'); applyHit(); log.phases.push('recover','return'); return; }
 sfSkip = false;
 sfSetup(att, def, opts.label || '');
 $('battle-overlay').classList.remove('hidden');
 const attEl = $('sf-doll-att'), defEl = $('sf-doll-def'), scene = $('sf-scene');
+const attImg = attEl ? (attEl.querySelector('.sf-doll-img') || attEl) : null;
+const defImg = defEl ? (defEl.querySelector('.sf-doll-img') || defEl) : null;
 const hpBefore = def.hp;
 const anim = (el, frames, dur) => el && el.animate? el.animate(frames, { duration: Math.max(1, dur / (window.__speedMul || 1)), easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {}): sleep(dur);
+/* v70 角色本體連貫動作：根部跨步(root)＋身體姿勢(body)＋武器握持(weapon)三層同步，
+   武器只繞握把旋轉、隨身體移動，絕不脫離角色飛出。att 在右面向左、def 在左面向右。
+   body 姿勢以「面向右」為本地座標撰寫，att 以 scaleX(-1) 鏡像後即面向左，兩方共用同一套動作。 */
+const FACE_ATT = 'scaleX(-1) perspective(650px) rotateY(26deg) ';
+const FACE_DEF = 'perspective(650px) rotateY(26deg) ';
+const body = (frames, dur) => anim(attImg, frames.map(f => Object.assign({}, f, { transform: FACE_ATT + (f.transform || '') })), dur);
+const root = (frames, dur) => anim(attEl, frames, dur);
 try {
 if (opts.charge) log.phases.push('charge');
-log.phases.push('windup');
-await sleep(260); if (sfSkip) throw 'skip';
-log.phases.push('strike');
 const kind = opts.kind || 'melee', fx = opts.fx || {};
 const sk = opts.sk || ((opts.label || '').indexOf('宝貝') >= 0 || kind === 'cast' || kind === 'heal' ? att.skill : null);
 const wtype = kind === 'heal' ? 'heal' : weaponOf(att, sk);
 logMove(att, wtype, sk);
-scene.querySelectorAll('.sf-weapon,.sf-move,.sf-spark,.sf-cast-ring').forEach(e => e.remove());
+scene.querySelectorAll('.sf-move,.sf-spark').forEach(e => e.remove());
+attEl.querySelectorAll('.sf-weapon,.sf-cast-ring').forEach(e => e.remove());
 const chip = document.createElement('div'); chip.className = 'sf-move';
 chip.textContent = (sk ? '「' + sk.name + '」' : '') + (MOVE_LABEL[wtype] || '攻擊！'); scene.appendChild(chip);
 anim(chip, [{ transform: 'translateX(-50%) scale(.6)', opacity: 0 }, { transform: 'translateX(-50%) scale(1.12)', opacity: 1, offset: .4 }, { transform: 'translateX(-50%) scale(1)', opacity: 1 }], 320);
 const wpn = document.createElement('div'); wpn.className = 'sf-weapon'; wpn.innerHTML = weaponSVG(wtype === 'heal' ? 'cast' : wtype, fx.c);
-scene.appendChild(wpn);
+attEl.appendChild(wpn);
 const W = (frames, dur) => anim(wpn, frames, dur);
+const glow = 'drop-shadow(0 0 14px ' + (fx.c || '#FFD54F') + ') brightness(1.3)';
+let recover = null;
 if (kind === 'melee' && !sk) {
-  if (wtype === 'spear' || wtype === 'halberd') { /* 出槍：收槍蓄力→直線突刺 */
-    await Promise.all([anim(attEl, [{ transform: 'translateX(0)' }, { transform: 'translateX(16px) translateY(4px) rotate(5deg)' }], 170),
-      W([{ transform: 'translateX(26px) rotate(7deg)' }, { transform: 'translateX(44px) rotate(10deg)' }], 170)]);
-    await Promise.all([anim(attEl, [{ transform: 'translateX(16px) translateY(4px) rotate(5deg)' }, { transform: 'translateX(-42%) translateY(-4px) rotate(-9deg) scale(1.06)' }], 190),
-      W([{ transform: 'translateX(44px) rotate(10deg)' }, { transform: 'translateX(-190px) rotate(-2deg)' }], 190)]);
-  } else if (wtype === 'blade' || wtype === 'axe') { /* 刀砍/斧劈：高舉過頭→弧線劈下 */
-    await Promise.all([anim(attEl, [{ transform: 'translateY(0)' }, { transform: 'translateY(-16px) rotate(11deg) scale(1.05)' }], 200),
-      W([{ transform: 'rotate(24deg)' }, { transform: 'translateY(-34px) rotate(-128deg)' }], 200)]);
-    await Promise.all([anim(attEl, [{ transform: 'translateY(-16px) rotate(11deg)' }, { transform: 'translateX(-38%) translateY(6px) rotate(-19deg) scale(1.07)' }], 180),
-      W([{ transform: 'translateY(-34px) rotate(-128deg)' }, { transform: 'translateX(-130px) translateY(16px) rotate(38deg)' }], 180)]);
-  } else if (wtype === 'sword') { /* 劍突刺：指向目標→兩段快刺 */
-    await Promise.all([anim(attEl, [{ transform: 'translateX(0)' }, { transform: 'translateX(10px) rotate(4deg)' }], 140),
-      W([{ transform: 'translateX(18px)' }, { transform: 'translateX(34px) rotate(-4deg)' }], 140)]);
-    await Promise.all([anim(attEl, [{ transform: 'translateX(10px) rotate(4deg)' }, { transform: 'translateX(-30%) rotate(-7deg)' }], 130),
-      W([{ transform: 'translateX(34px)' }, { transform: 'translateX(-128px)' }], 130)]);
-    await Promise.all([anim(attEl, [{ transform: 'translateX(-30%) rotate(-7deg)' }, { transform: 'translateX(-18%) rotate(-3deg)' }], 90),
-      W([{ transform: 'translateX(-128px)' }, { transform: 'translateX(-72px)' }], 90)]);
-    await Promise.all([anim(attEl, [{ transform: 'translateX(-18%) rotate(-3deg)' }, { transform: 'translateX(-44%) translateY(-8px) rotate(-11deg) scale(1.06)' }], 150),
-      W([{ transform: 'translateX(-72px)' }, { transform: 'translateX(-182px) rotate(3deg)' }], 150)]);
-  } else if (wtype === 'whip' || wtype === 'staff') { /* 揮鞭/棍擊：繞身蓄勢→橫掃抽擊 */
-    await Promise.all([anim(attEl, [{ transform: 'rotate(0)' }, { transform: 'translateY(-10px) rotate(14deg)' }], 200),
-      W([{ transform: 'rotate(10deg)' }, { transform: 'translateY(-26px) rotate(-96deg)' }], 200)]);
-    await Promise.all([anim(attEl, [{ transform: 'translateY(-10px) rotate(14deg)' }, { transform: 'translateX(-34%) rotate(-16deg) scale(1.06)' }], 180),
-      W([{ transform: 'translateY(-26px) rotate(-96deg)' }, { transform: 'translateX(-150px) translateY(10px) rotate(24deg)' }], 180)]);
-  } else if (wtype === 'bow') {
-    await Promise.all([anim(attEl, [{ transform: 'translateX(0)' }, { transform: 'translateX(8px) rotate(3deg)' }], 220),
-      W([{ transform: 'translateX(10px)' }, { transform: 'translateX(22px)' }], 220)]);
-    await W([{ transform: 'translateX(22px)', opacity: 1 }, { transform: 'translateX(-230px)', opacity: .9 }], 240);
-  } else { /* 撲擊/其他：躍起撲向目標 */
-    await anim(attEl, [{ transform: 'translateY(0)' }, { transform: 'translateY(6px) scale(1.05,.9) rotate(6deg)' }], 160);
-    await Promise.all([anim(attEl, [{ transform: 'translateY(6px) rotate(6deg)' }, { transform: 'translateX(-46%) translateY(-26px) rotate(-16deg) scale(1.08)' }], 210),
-      W([{ transform: 'translateX(10px)' }, { transform: 'translateX(-150px) translateY(-14px) rotate(-12deg)' }], 210)]);
-  }
-} else { /* 法寶/技能/遠程/回復：祭出法寶出招動作 */
-  const ring = document.createElement('div'); ring.className = 'sf-cast-ring'; ring.style.color = fx.c || '#F5D67B'; scene.appendChild(ring);
-  anim(ring, [{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .5 }, { transform: 'scale(1.3)', opacity: .35 }], 760);
-  /* 出招：身體後仰舉手蓄力、法寶浮起旋轉 */
+  /* 普攻：蓄勢退步壓身 → 跨步突進揮擊 → 命中定格 → 收招跳回原位，全程連貫 */
+  const raise = (wtype === 'blade' || wtype === 'axe') ? -122 : (wtype === 'whip' || wtype === 'staff') ? -98 : (wtype === 'bow' ? -8 : 10);
+  const swing = (wtype === 'blade' || wtype === 'axe') ? 40 : (wtype === 'whip' || wtype === 'staff') ? 28 : (wtype === 'bow' ? 4 : -3);
+  log.phases.push('windup');
   await Promise.all([
-    anim(attEl, [{ transform: 'translateY(0)' }, { transform: 'translateY(-20px) rotate(8deg) scale(1.07)', filter: 'drop-shadow(0 0 16px ' + (fx.c || '#FFD54F') + ') brightness(1.35)' }], 340),
-    W([{ transform: 'translateY(16px) scale(.6) rotate(0deg)', opacity: 0 }, { transform: 'translateY(-52px) scale(1.15) rotate(180deg)', opacity: 1 }], 340)]);
+    root([{ transform: 'translate(0,0)' }, { transform: 'translate(15px,3px)', offset: .7 }, { transform: 'translate(18px,4px)' }], 250),
+    body([{ transform: 'translateY(0) rotate(0deg)' },
+          { transform: 'translateY(7px) scale(1.07,.87) rotate(-8deg)', offset: .65 },
+          { transform: 'translateY(8px) scale(1.08,.86) rotate(-10deg)', filter: glow }], 250),
+    W([{ transform: 'rotate(0deg)' },
+       { transform: 'translateX(13px) rotate(' + raise + 'deg)', offset: .7 },
+       { transform: 'translateX(15px) rotate(' + (raise - 6) + 'deg)' }], 250)]);
   if (sfSkip) throw 'skip';
-  /* 放出：身體前推、法寶飛向目標（劍類旋轉飛劍、重寶先升後砸、束縛纏繞） */
-  const push = anim(attEl, [{ transform: 'translateY(-20px) rotate(8deg) scale(1.07)' }, { transform: 'translateX(-16%) translateY(-8px) rotate(-12deg) scale(1.08)', filter: 'drop-shadow(0 0 16px ' + (fx.c || '#FFD54F') + ') brightness(1.3)' }], 200);
-  if (wtype === 'crush') {
-    await W([{ transform: 'translateY(-52px) scale(1.15)' }, { transform: 'translateX(-46vw) translateY(-120px) scale(1.7) rotate(12deg)' }], 330);
-    await W([{ transform: 'translateX(-46vw) translateY(-120px) scale(1.7) rotate(12deg)' }, { transform: 'translateX(-46vw) translateY(6px) scale(1.85) rotate(-4deg)' }], 170);
-  } else if (wtype === 'sword' || wtype === 'shear') {
-    await W([{ transform: 'translateY(-52px) rotate(180deg)' }, { transform: 'translateX(-46vw) translateY(-16px) rotate(540deg) scale(1.25)' }], 400);
-  } else if (wtype === 'rope') {
-    await W([{ transform: 'translateY(-52px) scale(1.1)' }, { transform: 'translateX(-46vw) translateY(-6px) scale(2.1) rotate(200deg)' }], 420);
-  } else {
-    const proj = document.createElement('div'); proj.className = 'sf-fx'; proj.textContent = fx.e || '✨'; proj.style.color = fx.c || '#FFD54F';
-    proj.style.right = '24%'; proj.style.top = '26%'; scene.appendChild(proj);
-    await Promise.all([W([{ transform: 'translateY(-52px) scale(1.15)', opacity: 1 }, { transform: 'translateX(-46vw) translateY(-10px) scale(1.5)', opacity: .95 }], 400),
-      anim(proj, [{ transform: 'translate(0,0) scale(.7)', opacity: 1 }, { transform: 'translate(-46vw,-4vh) scale(1.6)', opacity: 1 }], 400)]);
-    proj.remove();
-  }
-  await push;
+  log.phases.push('step','strike');
+  const lunge = wtype === 'bow' ? -26 : -72;
+  const strikeFrames = wtype === 'sword'
+    ? [{ transform: 'translate(18px,4px)' }, { transform: 'translate(-30%,-6px)', offset: .34 }, { transform: 'translate(-16%,0)', offset: .52 }, { transform: 'translate(-74%,-4px)', offset: .82 }, { transform: 'translate(-76%,0)' }]
+    : [{ transform: 'translate(18px,4px)' }, { transform: 'translate(-18%,-12px)', offset: .42 }, { transform: 'translate(' + lunge + '%,-2px)', offset: .8 }, { transform: 'translate(' + (lunge - 2) + '%,2px)' }];
+  const bodyStrike = wtype === 'sword'
+    ? [{ transform: 'translateY(8px) scale(1.08,.86) rotate(-10deg)' },
+       { transform: 'translateY(-4px) scale(.95,1.07) rotate(13deg)', offset: .34 },
+       { transform: 'translateY(3px) scale(1.04,.94) rotate(6deg)', offset: .52 },
+       { transform: 'translateY(-5px) scale(.94,1.08) rotate(16deg)', offset: .82 },
+       { transform: 'translateY(2px) scale(1.06,.93) rotate(18deg)', filter: glow }]
+    : [{ transform: 'translateY(8px) scale(1.08,.86) rotate(-10deg)' },
+       { transform: 'translateY(-9px) scale(.94,1.09) rotate(7deg)', offset: .42 },
+       { transform: 'translateY(-3px) scale(.96,1.05) rotate(15deg)', offset: .8 },
+       { transform: 'translateY(3px) scale(1.07,.92) rotate(19deg)', filter: glow }];
+  const wpnStrike = wtype === 'sword'
+    ? [{ transform: 'translateX(15px) rotate(4deg)' }, { transform: 'translateX(-15px) rotate(-2deg)', offset: .34 },
+       { transform: 'translateX(2px) rotate(2deg)', offset: .52 }, { transform: 'translateX(-17px) rotate(-3deg)', offset: .82 },
+       { transform: 'translateX(-15px) rotate(1deg)' }]
+    : [{ transform: 'translateX(15px) rotate(' + (raise - 6) + 'deg)' },
+       { transform: 'translateX(-4px) rotate(' + Math.round((raise + swing) / 2) + 'deg)', offset: .42 },
+       { transform: 'translateX(-15px) rotate(' + swing + 'deg)', offset: .8 },
+       { transform: 'translateX(-13px) rotate(' + (swing + 7) + 'deg)' }];
+  await Promise.all([root(strikeFrames, 330), body(bodyStrike, 330), W(wpnStrike, 330)]);
+  recover = () => Promise.all([
+    root([{ transform: 'translate(' + (wtype === 'sword' ? -76 : lunge - 2) + '%,2px)' },
+          { transform: 'translate(-30%,-13px)', offset: .45 }, { transform: 'translate(0,0)' }], 340),
+    body([{ transform: 'translateY(3px) scale(1.07,.92) rotate(19deg)' },
+          { transform: 'translateY(-6px) scale(.97,1.05) rotate(-5deg)', offset: .45 },
+          { transform: 'translateY(0) rotate(0deg)' }], 340),
+    W([{ transform: 'translateX(-13px) rotate(' + (swing + 7) + 'deg)' },
+       { transform: 'translateX(4px) rotate(-14deg)', offset: .45 }, { transform: 'rotate(0deg)' }], 340)]);
+} else {
+  /* 法寶/技能/遠程/回復：角色雙手祭寶蓄力 → 跨步前推施放，法寶始終在角色手邊，
+     只有能量特效抵達目標，角色本體完成整套出招再收招回位 */
+  const ring = document.createElement('div'); ring.className = 'sf-cast-ring'; ring.style.color = fx.c || '#F5D67B'; attEl.appendChild(ring);
+  anim(ring, [{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: .5 }, { transform: 'scale(1.28)', opacity: .35 }], 900);
+  log.phases.push('windup');
+  await Promise.all([
+    root([{ transform: 'translate(0,0)' }, { transform: 'translate(12px,2px)', offset: .7 }, { transform: 'translate(14px,3px)' }], 360),
+    body([{ transform: 'translateY(0) rotate(0deg)' },
+          { transform: 'translateY(-13px) scale(1.05) rotate(-9deg)', offset: .65 },
+          { transform: 'translateY(-16px) scale(1.07) rotate(-11deg)', filter: glow }], 360),
+    W([{ transform: 'translateY(10px) scale(.65) rotate(0deg)', opacity: 0 },
+       { transform: 'translateY(-34px) scale(1.08) rotate(160deg)', opacity: 1, offset: .7 },
+       { transform: 'translateY(-40px) scale(1.14) rotate(200deg)', opacity: 1 }], 360)]);
+  if (sfSkip) throw 'skip';
+  log.phases.push('step','strike');
+  const proj = document.createElement('div'); proj.className = 'sf-fx'; proj.textContent = fx.e || '✨'; proj.style.color = fx.c || '#FFD54F';
+  proj.style.right = '30%'; proj.style.top = '24%'; scene.appendChild(proj);
+  await Promise.all([
+    root([{ transform: 'translate(14px,3px)' }, { transform: 'translate(-14%,-10px)', offset: .45 }, { transform: 'translate(-42%,0)' }], 330),
+    body([{ transform: 'translateY(-16px) scale(1.07) rotate(-11deg)' },
+          { transform: 'translateY(-6px) scale(.96,1.06) rotate(8deg)', offset: .45 },
+          { transform: 'translateY(3px) scale(1.06,.94) rotate(17deg)', filter: glow }], 330),
+    W([{ transform: 'translateY(-40px) scale(1.14) rotate(200deg)' },
+       { transform: 'translateX(-16px) translateY(-30px) scale(1.2) rotate(320deg)', offset: .5 },
+       { transform: 'translateX(-20px) translateY(-18px) scale(1.24) rotate(380deg)' }], 330),
+    anim(proj, [{ transform: 'translate(0,0) scale(.7)', opacity: 0 },
+                { transform: 'translate(-16vw,-2vh) scale(1.15)', opacity: 1, offset: .4 },
+                { transform: 'translate(-40vw,1vh) scale(1.65)', opacity: 1 }], 330)]);
+  proj.remove();
+  recover = () => Promise.all([
+    root([{ transform: 'translate(-42%,0)' }, { transform: 'translate(-14%,-11px)', offset: .45 }, { transform: 'translate(0,0)' }], 340),
+    body([{ transform: 'translateY(3px) scale(1.06,.94) rotate(17deg)' },
+          { transform: 'translateY(-5px) scale(.98,1.04) rotate(-4deg)', offset: .45 },
+          { transform: 'translateY(0) rotate(0deg)' }], 340),
+    W([{ transform: 'translateX(-20px) translateY(-18px) scale(1.24) rotate(380deg)', opacity: 1 },
+       { transform: 'translateY(-6px) scale(.9) rotate(430deg)', opacity: .85, offset: .5 },
+       { transform: 'translateY(6px) scale(.7) rotate(470deg)', opacity: 0 }], 340)]);
 }
 if (sfSkip) throw 'skip';
 applyHit();
@@ -2395,26 +2434,34 @@ dmgEl.textContent = delta > 0? '+' + delta: (delta < 0? String(delta): '');
 scene.appendChild(dmgEl);
 anim(dmgEl, [{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'translateY(-18px)', opacity: 1 }], 650);
 if (opts.logAfter) $('bo-log').textContent = typeof opts.logAfter === 'function'? opts.logAfter(): opts.logAfter;
+log.phases.push('recover');
+let defReact;
 if (def.hp <= 0) {
-await anim(defEl, [{ transform: 'rotate(0)', filter: 'brightness(2.4)' }, { transform: 'translateY(18px) rotate(-72deg)', opacity: .25 }], 520);
+defReact = Promise.all([
+  anim(defEl, [{ transform: 'translate(0,0) rotate(0deg)' }, { transform: 'translate(-16px,10px) rotate(-64deg)', opacity: .3 }], 540),
+  anim(defImg, [{ transform: FACE_DEF + 'rotate(0deg)', filter: 'brightness(2.4)' }, { transform: FACE_DEF + 'rotate(-8deg)', filter: 'brightness(1.1)' }], 540)]);
 } else if (kind === 'heal') {
-await anim(defEl, [{ transform: 'translateY(0)' }, { transform: 'translateY(-14px) scale(1.06)', filter: 'brightness(1.5) drop-shadow(0 0 14px #4ADE80)' }, { transform: 'translateY(0)' }], 520);
-} else { /* v69 受擊反應：閃爍＋擊退後仰＋抖動＋命中火花 */
+defReact = anim(defImg, [{ transform: FACE_DEF + 'translateY(0)' }, { transform: FACE_DEF + 'translateY(-14px) scale(1.06)', filter: 'brightness(1.5) drop-shadow(0 0 14px #4ADE80)', offset: .45 }, { transform: FACE_DEF + 'translateY(0)' }], 540);
+} else { /* 受擊反應：面向攻擊者被擊退後仰、閃爍抖動、站穩回正 */
 const spark = document.createElement('div'); spark.className = 'sf-spark'; spark.textContent = '💥'; scene.appendChild(spark);
 anim(spark, [{ transform: 'scale(.4) rotate(0deg)', opacity: 1 }, { transform: 'scale(1.5) rotate(24deg)', opacity: 0 }], 460);
-await anim(defEl, [
-{ transform: 'translateX(0)', filter: 'brightness(3) sepia(.8) hue-rotate(-40deg) saturate(3)' },
-{ transform: 'translateX(-38px) translateY(-8px) rotate(-15deg)', filter: 'brightness(1.6) sepia(.6) hue-rotate(-30deg)', offset: .3 },
-{ transform: 'translateX(-30px) rotate(-11deg)', filter: 'brightness(2.6)', offset: .48 },
-{ transform: 'translateX(-14px) rotate(-6deg)', filter: 'brightness(1.2)', offset: .68 },
-{ transform: 'translateX(6px) rotate(4deg)', offset: .86 },
-{ transform: 'translateX(0) rotate(0)' }], 560);
-spark.remove();
+defReact = Promise.all([
+  anim(defEl, [{ transform: 'translate(0,0)' }, { transform: 'translate(-34px,-7px)', offset: .28 },
+               { transform: 'translate(-27px,0)', offset: .5 }, { transform: 'translate(-11px,-3px)', offset: .72 },
+               { transform: 'translate(5px,0)', offset: .88 }, { transform: 'translate(0,0)' }], 560),
+  anim(defImg, [{ transform: FACE_DEF + 'rotate(0deg)', filter: 'brightness(3) sepia(.8) hue-rotate(-40deg) saturate(3)' },
+                { transform: FACE_DEF + 'rotate(-16deg) scale(1.04,.95)', filter: 'brightness(1.6) sepia(.6) hue-rotate(-30deg)', offset: .28 },
+                { transform: FACE_DEF + 'rotate(-12deg)', filter: 'brightness(2.6)', offset: .48 },
+                { transform: FACE_DEF + 'rotate(6deg)', filter: 'brightness(1.2)', offset: .72 },
+                { transform: FACE_DEF + 'rotate(0deg)' }], 560)]).then(() => spark.remove());
 }
-log.phases.push('recover');
-await sleep(opts.hold || 340);
-} catch (e) { if (e !== 'skip') throw e; scene.querySelectorAll('.sf-weapon,.sf-move,.sf-spark,.sf-cast-ring').forEach(x => x.remove()); applyHit(); $('sf-def-info').innerHTML = sfInfoHTML(def); if (opts.logAfter) $('bo-log').textContent = typeof opts.logAfter === 'function'? opts.logAfter(): opts.logAfter; }
-scene.querySelectorAll('.sf-weapon,.sf-move,.sf-spark,.sf-cast-ring').forEach(x => x.remove());
+/* 攻擊者收招跳回原位與受擊反應同步進行，動作連貫不斷 */
+await Promise.all([defReact, recover ? recover() : Promise.resolve()]);
+log.phases.push('return');
+await sleep(opts.hold || 300);
+} catch (e) { if (e !== 'skip') throw e; applyHit(); $('sf-def-info').innerHTML = sfInfoHTML(def); if (opts.logAfter) $('bo-log').textContent = typeof opts.logAfter === 'function'? opts.logAfter(): opts.logAfter; }
+scene.querySelectorAll('.sf-move,.sf-spark').forEach(x => x.remove());
+if (attEl) attEl.querySelectorAll('.sf-weapon,.sf-cast-ring').forEach(x => x.remove());
 $('battle-overlay').classList.add('hidden');
 }
 document.addEventListener('DOMContentLoaded', () => { const ov = $('battle-overlay'); if (ov) ov.addEventListener('click', () => { sfSkip = true; }); });
@@ -2580,21 +2627,22 @@ function hurtAnim(def, fx, ox, oy) {
 const D = poseEl(def); if (!D.el) return;
 D.el.classList.add('hurt');
 const len = Math.hypot(ox, oy) || 1, kx = ox / len * 7, ky = oy / len * 7;
-const dir = Math.sign((def.x) - (def.x - ox)) || 1;
+const dir = Math.sign(ox) || 1;
+const FB = 'scaleX(' + (ox > 0 ? -1 : 1) + ') '; /* v70 受擊者面向攻擊者（本地座標面向右） */
 if (def.hp <= 0) {
 dollAnim(D.spr, [
-{ transform: D.base + 'rotate(0deg)', filter: 'brightness(2.4)' },
-{ transform: D.base + 'translateY(4px) rotate(' + (34 * dir) + 'deg)', filter: 'brightness(1.2)', offset: .45 },
-{ transform: D.base + 'translateY(10px) rotate(' + (72 * dir) + 'deg) scale(.92)', opacity: .3 }
+{ transform: FB + 'rotate(0deg)', filter: 'brightness(2.4)' },
+{ transform: FB + 'translateY(4px) rotate(-34deg)', filter: 'brightness(1.2)', offset: .45 },
+{ transform: FB + 'translateY(10px) rotate(-72deg) scale(.92)', opacity: .3 }
 ], 460, 'ease-in', true);
 } else {
-dollAnim(D.spr, [ /* v69 受擊：紅白閃爍＋後仰＋抖動 */
-{ transform: D.base, filter: 'brightness(3) sepia(.8) hue-rotate(-40deg) saturate(3)' },
-{ transform: D.base + 'translateX(' + (9 * dir) + 'px) translateY(-3px) rotate(' + (16 * dir) + 'deg)', filter: 'brightness(1.6) sepia(.6) hue-rotate(-30deg)', offset: .3 },
-{ transform: D.base + 'translateX(' + (7 * dir) + 'px) rotate(' + (12 * dir) + 'deg)', filter: 'brightness(2.6)', offset: .48 },
-{ transform: D.base + 'translateX(' + (-5 * dir) + 'px) rotate(' + (-7 * dir) + 'deg)', offset: .7 },
-{ transform: D.base }
-], 520, 'ease-out');
+dollAnim(D.spr, [ /* v70 受擊：面向攻擊者、紅白閃爍＋擊退後仰＋抖動站穩 */
+{ transform: FB + 'rotate(0deg)', filter: 'brightness(3) sepia(.8) hue-rotate(-40deg) saturate(3)' },
+{ transform: FB + 'translateX(-9px) translateY(-3px) rotate(-16deg)', filter: 'brightness(1.6) sepia(.6) hue-rotate(-30deg)', offset: .3 },
+{ transform: FB + 'translateX(-7px) rotate(-12deg)', filter: 'brightness(2.6)', offset: .48 },
+{ transform: FB + 'translateX(4px) rotate(6deg)', offset: .72 },
+{ transform: FB + 'rotate(0deg)' }
+], 540, 'ease-out');
 dollAnim(D.el, [ /* 擊退 */
 { transform: 'translate(0,0)' },
 { transform: 'translate(' + (kx * 1.9) + 'px,' + (ky * 1.9) + 'px)', offset: .3 },
@@ -2628,7 +2676,7 @@ const dir = def ? (Math.sign((def.x - att.x) - (def.y - att.y)) || 1) : 1;
 const at = tileEl(att.x, att.y), dt = def ? tileEl(def.x, def.y) : null;
 const ox = dt ? dt.offsetLeft - at.offsetLeft : 0, oy = dt ? dt.offsetTop - at.offsetTop : 0;
 const glow = 'drop-shadow(0 0 11px ' + ((fx && fx.c) || '#FFD54F') + ') brightness(1.28)';
-const B = A.base;
+const B = 'scaleX(' + (dir < 0 ? -1 : 1) + ') '; /* v70 地圖公仔面向目標：本地座標面向右，目標在左時鏡像 */
 A.el.classList.add('acting');
 /* v69 地圖公仔武器動作 */
 const wtype = kind === 'heal' ? 'heal' : weaponOf(att, opts.sk || null);
@@ -2636,32 +2684,35 @@ logMove(att, wtype, opts.sk || null);
 A.el.querySelectorAll('.map-weapon').forEach(e => e.remove());
 const mwpn = document.createElement('div'); mwpn.className = 'map-weapon';
 mwpn.innerHTML = weaponSVG(wtype === 'heal' ? 'cast' : wtype, fx && fx.c);
-if (dir < 0) mwpn.style.transform = 'scaleX(-1)';
+if (dir > 0) mwpn.style.transform = 'scaleX(-1)'; /* 槍尖朝向目標 */
 A.el.appendChild(mwpn);
-const MW = (frames, dur) => dollAnim(mwpn, frames.map(f => Object.assign({}, f, { transform: (dir < 0 ? 'scaleX(-1) ' : '') + (f.transform || '') })), dur, 'ease-out', true);
+const MW = (frames, dur) => dollAnim(mwpn, frames.map(f => Object.assign({}, f, { transform: (dir > 0 ? 'scaleX(-1) ' : '') + (f.transform || '') })), dur, 'ease-out', true);
 try {
 if (opts.delay) { phase('charge'); await sleep(opts.delay); if (actSkip) throw 'skip'; }
 phase('windup');
 if (kind === 'melee') {
 await dollAnim(A.spr, [
-{ transform: B },
-{ transform: B + 'translateY(3px) scale(1.05,.89) rotate(' + (-11 * dir) + 'deg)', filter: glow }
-], 175, 'ease-out');
+{ transform: B + 'rotate(0deg)' },
+{ transform: B + 'translateY(3px) scale(1.06,.88) rotate(-11deg)', filter: glow, offset: .7 },
+{ transform: B + 'translateY(4px) scale(1.07,.87) rotate(-13deg)', filter: glow }
+], 200, 'ease-out');
 if (actSkip) throw 'skip';
 phase('strike');
 const lx = ox * .74, ly = oy * .74;
 await Promise.all([
 dollAnim(A.el, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + lx + 'px,' + ly + 'px)' }], 195, 'cubic-bezier(.3,1.5,.5,1)'),
 dollAnim(A.spr, [
-{ transform: B + 'translateY(3px) scale(1.05,.89) rotate(' + (-11 * dir) + 'deg)' },
-{ transform: B + 'translateY(-17px) scale(1.11) rotate(' + (15 * dir) + 'deg)', offset: .55 },
-{ transform: B + 'translateY(2px) scale(1.09,.93) rotate(' + (23 * dir) + 'deg)', filter: glow }
-], 195, 'ease-in')
+{ transform: B + 'translateY(4px) scale(1.07,.87) rotate(-13deg)' },
+{ transform: B + 'translateY(-15px) scale(.95,1.1) rotate(8deg)', offset: .45 },
+{ transform: B + 'translateY(-4px) scale(1.02,1.02) rotate(17deg)', offset: .78 },
+{ transform: B + 'translateY(2px) scale(1.09,.93) rotate(22deg)', filter: glow }
+], 230, 'ease-in')
 ]);
 A.el.style.transform = 'translate(' + lx + 'px,' + ly + 'px)';
-if (wtype === 'spear' || wtype === 'halberd' || wtype === 'sword') MW([{ transform: 'translateX(14px)' }, { transform: 'translateX(-34px)' }], 150);
-else if (wtype === 'blade' || wtype === 'axe' || wtype === 'whip' || wtype === 'staff') MW([{ transform: 'translateY(-16px) rotate(-110deg)' }, { transform: 'translateX(-16px) translateY(6px) rotate(34deg)' }], 170);
-else MW([{ transform: 'translateX(8px)' }, { transform: 'translateX(-26px) rotate(-14deg)' }], 160);
+/* v70 武器握在手上隨身體揮擊：只繞握把旋轉＋小幅手部位移，不脫離角色 */
+if (wtype === 'spear' || wtype === 'halberd' || wtype === 'sword') MW([{ transform: 'translateX(7px) rotate(6deg)' }, { transform: 'translateX(-9px) rotate(-2deg)', offset: .7 }, { transform: 'translateX(-7px) rotate(2deg)' }], 200);
+else if (wtype === 'blade' || wtype === 'axe' || wtype === 'whip' || wtype === 'staff') MW([{ transform: 'translateY(-9px) rotate(-108deg)' }, { transform: 'translateX(-5px) translateY(-2px) rotate(-30deg)', offset: .5 }, { transform: 'translateX(-7px) translateY(4px) rotate(34deg)' }], 210);
+else MW([{ transform: 'translateX(5px) rotate(8deg)' }, { transform: 'translateX(-8px) rotate(-16deg)' }], 190);
 hit();
 if (def) { spawnImpact(def, fx || { s: 'sword', c: '#FACC15' }); hurtAnim(def, fx, ox, oy); }
 await sleep(155);
@@ -2669,54 +2720,58 @@ phase('recover');
 A.el.style.transition = 'transform ' + Math.round(230 / (window.__speedMul || 1)) + 'ms ease-out';
 A.el.style.transform = '';
 await dollAnim(A.spr, [
-{ transform: B + 'translateY(2px) rotate(' + (23 * dir) + 'deg)' },
-{ transform: B + 'translateY(-4px) rotate(' + (-4 * dir) + 'deg)', offset: .6 },
-{ transform: B }
-], 230, 'ease-out');
+{ transform: B + 'translateY(2px) rotate(22deg)' },
+{ transform: B + 'translateY(-5px) rotate(-5deg)', offset: .5 },
+{ transform: B + 'translateY(1px) rotate(2deg)', offset: .8 },
+{ transform: B + 'rotate(0deg)' }
+], 260, 'ease-out');
 } else if (kind === 'ranged') {
 await dollAnim(A.spr, [
-{ transform: B },
-{ transform: B + 'translateY(2px) scale(1.04,.92) rotate(' + (-13 * dir) + 'deg)', filter: glow }
+{ transform: B + 'rotate(0deg)' },
+{ transform: B + 'translateY(2px) scale(1.05,.91) rotate(-13deg)', filter: glow }
 ], 205, 'ease-out');
 if (actSkip) throw 'skip';
 phase('strike');
 const throwP = dollAnim(A.spr, [
-{ transform: B + 'translateY(2px) rotate(' + (-13 * dir) + 'deg)' },
-{ transform: B + 'translateY(-12px) scale(1.1) rotate(' + (18 * dir) + 'deg)', filter: glow, offset: .5 },
-{ transform: B + 'translateY(1px) rotate(' + (10 * dir) + 'deg)' }
-], 240, 'ease-in');
+{ transform: B + 'translateY(2px) rotate(-13deg)' },
+{ transform: B + 'translateY(-12px) scale(.96,1.09) rotate(9deg)', filter: glow, offset: .5 },
+{ transform: B + 'translateY(2px) scale(1.06,.94) rotate(18deg)', filter: glow }
+], 260, 'ease-in');
 if (def) launchProjectile(att, def, fx);
 await Promise.all([throwP, sleep(445)]);
 hit();
 if (def) { spawnImpact(def, fx || { s: 'ring', c: '#FACC15' }); hurtAnim(def, fx, ox, oy); }
 phase('recover');
 await dollAnim(A.spr, [
-{ transform: B + 'rotate(' + (10 * dir) + 'deg)' },
-{ transform: B }
-], 185, 'ease-out');
+{ transform: B + 'rotate(18deg)' },
+{ transform: B + 'translateY(-4px) rotate(-4deg)', offset: .55 },
+{ transform: B + 'rotate(0deg)' }
+], 220, 'ease-out');
 } else {
 await dollAnim(A.spr, [
-{ transform: B },
-{ transform: B + 'translateY(-11px) scale(1.07) rotate(' + (-5 * dir) + 'deg)', filter: glow, offset: .55 },
-{ transform: B + 'translateY(-7px) scale(1.05) rotate(' + (3 * dir) + 'deg)', filter: glow }
+{ transform: B + 'rotate(0deg)' },
+{ transform: B + 'translateY(-11px) scale(1.06) rotate(-9deg)', filter: glow, offset: .55 },
+{ transform: B + 'translateY(-14px) scale(1.08) rotate(-11deg)', filter: glow }
 ], 430, 'ease-in-out');
 if (actSkip) throw 'skip';
 phase('strike');
 await dollAnim(A.spr, [
-{ transform: B + 'translateY(-7px) scale(1.05) rotate(' + (3 * dir) + 'deg)' },
-{ transform: B + 'translateY(3px) scale(1.13,.95) rotate(' + (14 * dir) + 'deg)', filter: glow }
-], 165, 'ease-in');
-MW([{ transform: 'translateY(6px) scale(.6) rotate(0deg)', opacity: 0 }, { transform: 'translateY(-30px) scale(1.1) rotate(180deg)', opacity: 1, offset: .45 }, { transform: 'translateX(' + (ox * .8) + 'px) translateY(' + (oy * .8 - 10) + 'px) scale(1.3) rotate(420deg)', opacity: .95 }], 430);
+{ transform: B + 'translateY(-14px) scale(1.08) rotate(-11deg)' },
+{ transform: B + 'translateY(-5px) scale(.97,1.05) rotate(8deg)', offset: .5 },
+{ transform: B + 'translateY(3px) scale(1.1,.94) rotate(17deg)', filter: glow }
+], 240, 'ease-in');
+/* v70 法寶在角色手邊祭起旋轉施放，不飛離角色 */
+MW([{ transform: 'translateY(4px) scale(.6) rotate(0deg)', opacity: 0 }, { transform: 'translateY(-24px) scale(1.08) rotate(170deg)', opacity: 1, offset: .45 }, { transform: 'translateX(-7px) translateY(-16px) scale(1.18) rotate(330deg)', opacity: .98 }], 430);
 await sleep(opts.castHold || 215);
 hit();
 if (kind === 'heal') healAnim(def);
 else if (def && !opts.noHurt) hurtAnim(def, fx, ox, oy);
 phase('recover');
 await dollAnim(A.spr, [
-{ transform: B + 'translateY(3px) rotate(' + (14 * dir) + 'deg)' },
-{ transform: B + 'translateY(-3px) rotate(' + (-3 * dir) + 'deg)', offset: .6 },
-{ transform: B }
-], 245, 'ease-out');
+{ transform: B + 'translateY(3px) rotate(17deg)' },
+{ transform: B + 'translateY(-4px) rotate(-4deg)', offset: .55 },
+{ transform: B + 'rotate(0deg)' }
+], 260, 'ease-out');
 }
 } catch (e) {
 if (e !== 'skip') throw e;
