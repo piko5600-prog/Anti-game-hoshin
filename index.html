@@ -820,7 +820,7 @@ button { font-family:inherit; cursor:pointer;}
 <div class="result-title">📖 玩法說明</div>
 <div class="result-body" style="text-align:left;">點我方角色顯示藍色移動範圍，點格子移動；接著選「攻擊」（紅格點敵人）、「寶貝」技能或「待機」。全員行動後自動換敵方回合，也可按「結束回合」。
 
-🛡️地形地物防禦加成（受擊傷害直接減免；點擊單位後移動藍格會顯示該格加成，點任一格也可查看）：<span class="terr-legend"><span>🏯城塞 <b>+30%</b></span><span>🧱城牆 <b>+30%</b></span><span>🏠房屋 <b>+20%</b></span><span>⛰️山岳・石塊 <b>+20%</b></span><span>🌲樹林 <b>+15%</b></span><span>平原・木橋 <b>±0%</b></span><span>🌊河流 <b>-10%</b>（受傷加重）</span></span>🏯城塞・🏠房屋・🧱城牆是建築地物，上方不能行走也不能停留，地面單位必須繞行；只有飛行單位（哪吒・四不像・雷震子）可飛越建築、城牆與河流、停在屋頂或城牆上享受防禦加成。防禦數字不常駐顯示：點任一格可看該格地形與防禦加成，點擊單位後移動藍格上的標示就是停在該格的加成。地圖為平面俯視，建築、樹林、石塊、城牆皆以AI繪製地物呈現；河流與橋樑由底圖自然呈現，不另外疊加方塊（通行與防禦規則照舊，點格可查看）。地形高低差：河流高度-1、平原0、樹林與木橋+1、山岳與房屋+2、城牆與城塞+3；等角方塊地磚側面厚度與人物抬高表現高度，點格可看高度，數字不常駐。
+🛡️地形地物防禦加成（受擊傷害直接減免；點擊單位後移動藍格會顯示該格加成，點任一格也可查看）：<span class="terr-legend"><span>🏯城塞 <b>+30%</b></span><span>🧱城牆 <b>+30%</b></span><span>🏠房屋 <b>+20%</b></span><span>⛰️山岳・石塊 <b>+20%</b></span><span>🌲樹林 <b>+15%</b></span><span>平原・木橋 <b>±0%</b></span><span>🌊河流 <b>-10%</b>（受傷加重）</span></span>🏯城塞・🏠房屋・🧱城牆是建築地物，上方不能行走也不能停留，地面單位必須繞行；只有飛行單位（哪吒・四不像・雷震子）可飛越建築、城牆與河流、停在屋頂或城牆上享受防禦加成。防禦數字不常駐顯示：點任一格可看該格地形與防禦加成，點擊單位後移動藍格上的標示就是停在該格的加成。地圖為平面俯視，建築、樹林、石塊、城牆皆以AI繪製地物呈現；河流以半透明水紋、木橋以木板紋標示實際格位，不另外疊加方塊（通行與防禦規則照舊，點格可查看）。地形高低差：河流高度-1、平原0、樹林與木橋+1、山岳與房屋+2、城牆與城塞+3；等角方塊地磚側面厚度與人物抬高表現高度，點格可看高度，數字不常駐。
 
 每位仙人有專屬技能，消耗 MP（靈力），每回合回復 4 點。技能攻擊不會被反擊。
 
@@ -933,6 +933,27 @@ button { font-family:inherit; cursor:pointer;}
 @media (orientation:portrait){
  #map-wrap{padding:10px 14px}
  .unit.fig{height:148%}
+}
+
+/* ===== v82 地圖尺寸正方放大＋直向不裁切＋橋/水紋標示＋地物不溢出 ===== */
+#game-screen{max-width:100dvw;overflow:hidden}
+#map-wrap{min-width:0;width:100%;box-sizing:border-box}
+#map{aspect-ratio:12/9;grid-template-rows:repeat(9,1fr);background-size:100% 100%!important}
+.tile{min-width:0;min-height:0;aspect-ratio:auto}
+.tile .terr img.obj{width:90%;height:auto;max-width:90%;max-height:92%;object-fit:contain}
+.tile.building .terr img.obj{width:94%;max-width:94%;max-height:96%;transform:none}
+.t-forest .terr img.obj,.t-mount .terr img.obj{width:92%;max-width:92%}
+#map.aimap .t-water{background-color:rgba(24,105,205,.42);background-image:repeating-linear-gradient(0deg,rgba(190,230,255,.34) 0 2px,rgba(190,230,255,0) 2px 9px)!important}
+#map.aimap .t-bridge{background-color:rgba(146,96,44,.55);background-image:repeating-linear-gradient(90deg,rgba(70,42,16,.85) 0 2px,rgba(255,214,150,.28) 2px 4px,rgba(0,0,0,0) 4px 11px),linear-gradient(180deg,rgba(70,42,16,.9) 0 3px,rgba(0,0,0,0) 3px calc(100% - 3px),rgba(70,42,16,.9) calc(100% - 3px))!important}
+#map.aimap .t-bridge.bridge-v{background-image:repeating-linear-gradient(0deg,rgba(70,42,16,.85) 0 2px,rgba(255,214,150,.28) 2px 4px,rgba(0,0,0,0) 4px 11px),linear-gradient(90deg,rgba(70,42,16,.9) 0 3px,rgba(0,0,0,0) 3px calc(100% - 3px),rgba(70,42,16,.9) calc(100% - 3px))!important}
+@media (orientation:portrait){
+ #map-wrap{padding:8px 6px!important}
+ #map{width:min(calc(100dvw - 12px),calc((100dvh - 190px)*1.3333))!important;height:auto!important;margin:0 auto!important}
+}
+@media (orientation:landscape) and (max-height:540px){
+ #map{position:absolute;top:88px;bottom:auto;left:0;right:0;transform:none;width:min(calc(100dvw - 12px),calc((100dvh - 94px)*1.3333))!important;height:auto!important;margin:0 auto!important}
+ .tile .terr img.obj{width:auto;height:90%;max-width:90%;max-height:92%}
+ .tile.building .terr img.obj{width:auto;height:94%;max-width:94%;max-height:96%}
 }
 </style>
 <div id="rotate-hint"><div class="rh-icon">📱</div><div class="rh-title">進入遊戲・請將手機轉成橫向</div><div class="rh-desc">開機選單為直向，關卡戰場為橫向滿版。<br>轉成橫向後棋盤更大、資訊更清楚。<br>若沒有跟著轉，請先關閉「直向鎖定」。</div><button onclick="dismissRotateHint()">仍要直向遊玩</button></div>
@@ -2012,6 +2033,7 @@ if (x > 0 && ELEV[G.map[y][x - 1]] - eHere >= 1) d.classList.add('castl');
 if (eHere > 0 || G.map[y][x] === 'B') { const f1 = document.createElement('i'); f1.className = 'face s'; d.appendChild(f1); const f2 = document.createElement('i'); f2.className = 'face w'; d.appendChild(f2); }
 d.dataset.x = x; d.dataset.y = y;
 if (BUILDING[G.map[y][x]]) d.classList.add('building');
+if (G.map[y][x] === 'B') { const bw = (x>0&&'BW'.includes(G.map[y][x-1]))||(x<11&&'BW'.includes(G.map[y][x+1])); const bn = (y>0&&'BW'.includes(G.map[y-1][x]))||(y<8&&'BW'.includes(G.map[y+1][x])); if (bn && !bw) d.classList.add('bridge-v'); }
 const t = TERRAIN[G.map[y][x]];
 d.title = t.name + '（高度 ' + (t.h>0?'+':'') + t.h + '）：' + terrainDefLabel(t.def) + (BUILDING[G.map[y][x]]? '，地面不可行走，飛行可停留屋頂': '');
 if (t.def !== 0) { const bd = document.createElement('span'); bd.className = 'terr-def' + (t.def < 0? ' neg': ''); bd.textContent = (t.def > 0? '+': '') + t.def + '%'; d.appendChild(bd);}
@@ -3571,10 +3593,8 @@ nuwa2: '女媧的決戰型態。歷史改寫・終焉之力全開，妄圖把整
 const BZ = { s: 1.5, x: 0, y: 0 };
 function defaultBoardScale() {
   if ((window.innerWidth || 0) > (window.innerHeight || 0)) return 1; // v51 橫向：棋盤填滿高度，不再預設放大裁切
-  const h = window.innerHeight || 0;
-  if (!h) return 1.95;
-  // v44 平面俯視：390x844 約 1.36、360x740 約 1.19，單指拖曳／雙指縮放看遍棋盤。
-  return Math.min(1.6, Math.max(1.05, h / 620));
+  // v82 直向預設完整顯示棋盤不裁切，需要時再雙指縮放／拖曳。
+  return 1;
 }
 function clampBoardPan() {
   const wrap = document.getElementById('map-wrap');
